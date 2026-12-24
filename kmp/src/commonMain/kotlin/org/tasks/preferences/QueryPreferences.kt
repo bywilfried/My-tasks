@@ -31,19 +31,24 @@ interface QueryPreferences {
 
     var completedTasksAtBottom: Boolean
 
-    val showEmptyTagGroups: Boolean
+    var showEmptyTagGroups: Boolean
         get() = false
+        set(_) {}
 
-    val emptyTagGroupSelection: Set<String>?
+    var emptyTagGroupSelection: Set<String>?
         get() = null
+        set(_) {}
 
     val isPerListSortEnabled: Boolean
         get() = false
 }
 
-fun QueryPreferences.forFilter(tasksPreferences: TasksPreferences, filterKey: String?): QueryPreferences =
-    if (filterKey != null && isPerListSortEnabled) {
-        FilterPreferences(this, tasksPreferences, filterKey)
-    } else {
-        this
-    }
+fun QueryPreferences.forFilter(
+    tasksPreferences: TasksPreferences,
+    filterKey: String?,
+    perListSort: Boolean = isPerListSortEnabled,
+): QueryPreferences {
+    if (filterKey == null) return this
+    val sortPreferences = if (perListSort) FilterPreferences(this, tasksPreferences, filterKey) else this
+    return ListTagGroupPreferences(sortPreferences, this, tasksPreferences, filterKey)
+}

@@ -36,7 +36,7 @@ import org.tasks.filters.showsSortGroups
 import org.tasks.filters.key
 import org.tasks.kmp.org.tasks.time.DateFormatter
 import org.tasks.preferences.DefaultQueryPreferences
-import org.tasks.preferences.FilterPreferences
+import org.tasks.preferences.forFilter
 import org.tasks.preferences.QueryPreferences
 import org.tasks.preferences.TasksPreferences
 import org.tasks.service.TaskCompleter
@@ -124,11 +124,7 @@ open class TaskListViewModel(
     }
 
     open fun queryPreferences(filter: Filter): QueryPreferences =
-        if (isPerListSortEnabled) {
-            FilterPreferences(queryPreferences, tasksPreferences, filter.key())
-        } else {
-            queryPreferences
-        }
+        queryPreferences.forFilter(tasksPreferences, filter.key(), isPerListSortEnabled)
 
     fun onCompleteTask(taskContainer: TaskContainer, newState: Boolean) {
         if (taskContainer.isReadOnly) {

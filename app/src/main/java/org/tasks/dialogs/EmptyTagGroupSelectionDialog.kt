@@ -12,6 +12,7 @@ fun showEmptyTagGroupSelectionDialog(
     context: Context,
     tags: List<TagData>,
     selection: Set<String>?,
+    onManage: (() -> Unit)? = null,
     onSave: (Set<String>?) -> Unit,
 ) {
     val choices = tags.mapNotNull { tag ->
@@ -24,6 +25,11 @@ fun showEmptyTagGroupSelectionDialog(
         index == 0 && selection == null ||
             index > 0 && (selection == null || choices[index - 1].first in selection)
     }
+    fun selectedTags(): Set<String>? =
+        if (checked[0]) null else choices.filterIndexed { index, _ ->
+            checked[index + 1]
+        }.map { it.first }.toSet()
+
     MaterialAlertDialogBuilder(context)
         .setTitle(R.string.show_empty_tag_groups)
         .setMultiChoiceItems(labels, checked) { dialog, index, enabled ->
@@ -41,10 +47,15 @@ fun showEmptyTagGroupSelectionDialog(
             }
         }
         .setNegativeButton(R.string.cancel, null)
-        .setPositiveButton(R.string.ok) { _, _ ->
-            onSave(if (checked[0]) null else choices.filterIndexed { index, _ ->
-                checked[index + 1]
-            }.map { it.first }.toSet())
+        .setPositiveButton(R.string.ok) { _, _ -> onSave(selectedTags()) }
+        .apply {
+            if (onManage != null) {
+                setNeutralButton(R.string.tag_settings) { _, _ ->
+                    // Keep the user's current selection before editing or adding tags.
+                    onSave(selectedTags())
+                    onManage()
+                }
+            }
         }
         .show()
 }

@@ -9,7 +9,7 @@ import org.tasks.analytics.Firebase
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.dialogs.SortSettingsActivity.Companion.EXTRA_FILTER_KEY
 import org.tasks.dialogs.SortSettingsActivity.Companion.WIDGET_NONE
-import org.tasks.preferences.FilterPreferences
+import org.tasks.preferences.forFilter
 import org.tasks.preferences.Preferences
 import org.tasks.preferences.TasksPreferences
 import org.tasks.tasklist.SectionedDataSource.Companion.HEADER_COMPLETED
@@ -29,10 +29,7 @@ class SortSettingsViewModel @Inject constructor(
         .get<Int>(SortSettingsActivity.EXTRA_WIDGET_ID)
         ?.takeIf { it != WIDGET_NONE }
         ?.let { WidgetPreferences(context, appPreferences, it) }
-        ?: savedStateHandle.get<String>(EXTRA_FILTER_KEY)
-            ?.takeIf { appPreferences.isPerListSortEnabled }
-            ?.let { FilterPreferences(appPreferences, tasksPreferences, it) }
-        ?: appPreferences,
+        ?: appPreferences.forFilter(tasksPreferences, savedStateHandle.get<String>(EXTRA_FILTER_KEY)),
     reporting = firebase,
     refreshBroadcaster = refreshBroadcaster,
     source = savedStateHandle.get<String>(SortSettingsActivity.EXTRA_SOURCE),

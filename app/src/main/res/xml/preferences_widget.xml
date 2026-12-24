@@ -161,14 +161,6 @@
       android:defaultValue="false"
       android:key="@string/p_widget_tag_group_color"
       android:title="@string/tag_group_use_color" />
-    <SwitchPreferenceCompat
-      android:defaultValue="false"
-      android:key="@string/p_widget_show_empty_tag_groups"
-      android:title="@string/show_empty_tag_groups" />
-    <Preference
-      android:key="@string/p_widget_empty_tag_group_selection"
-      android:persistent="false"
-      android:title="@string/tags" />
   </PreferenceCategory>
 
   <PreferenceCategory

@@ -245,15 +245,13 @@ class WidgetPreferences(
         set(sortMode) {
             setInt(R.string.p_widget_sort, sortMode)
         }
-    override val showEmptyTagGroups: Boolean
+    override var showEmptyTagGroups: Boolean
         get() = getBoolean(R.string.p_widget_show_empty_tag_groups, false)
+        set(value) { setBoolean(R.string.p_widget_show_empty_tag_groups, value) }
 
-    override val emptyTagGroupSelection: Set<String>?
+    override var emptyTagGroupSelection: Set<String>?
         get() = EmptyTagGroupSelection.decode(getString(R.string.p_widget_empty_tag_group_selection))
-
-    fun setEmptyTagGroupSelection(selection: Set<String>?) {
-        preferences.setString(getKey(R.string.p_widget_empty_tag_group_selection), EmptyTagGroupSelection.encode(selection))
-    }
+        set(value) { preferences.setString(getKey(R.string.p_widget_empty_tag_group_selection), EmptyTagGroupSelection.encode(value)) }
 
     override var groupMode: Int
         get() = getInt(R.string.p_widget_group, SortHelper.SORT_DUE)

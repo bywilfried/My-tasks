@@ -8,8 +8,23 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import org.tasks.R
+import org.tasks.activities.TagSettingsActivity
+import org.tasks.data.dao.TagDataDao
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.stringResource
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -50,6 +65,11 @@ import tasks.kmp.generated.resources.Res
 class SortSettingsActivity : ComponentActivity() {
 
     @Inject lateinit var theme: Theme
+    @Inject lateinit var tagDataDao: TagDataDao
+
+    private val tagEditor = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        showTagManagement()
+    }
 
     private val viewModel: SortSettingsViewModel by viewModels()
 
@@ -126,6 +146,33 @@ class SortSettingsActivity : ComponentActivity() {
                                 clickSortMode = { showSortPicker = true },
                                 clickCompletedMode = { showCompletedPicker = true },
                                 clickSubtaskMode = { showSubtaskPicker = true },
+                                tagGroupOptions = {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth()
+                                            .clickable { viewModel.setShowEmptyTagGroups(!state.showEmptyTagGroups) }
+                                            .padding(horizontal = 16.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.show_empty_tag_groups),
+                                            modifier = Modifier.weight(1f),
+                                            style = MaterialTheme.typography.bodyLarge,
+                                        )
+                                        Switch(
+                                            checked = state.showEmptyTagGroups,
+                                            onCheckedChange = viewModel::setShowEmptyTagGroups,
+                                        )
+                                    }
+                                    if (state.showEmptyTagGroups) {
+                                        TextButton(
+                                            onClick = { showEmptyTagGroupsPicker() },
+                                            modifier = Modifier.padding(horizontal = 16.dp),
+                                        ) {
+                                            val count = state.emptyTagGroupSelection?.size
+                                            Text(stringResource(R.string.tags) + (count?.let { " ($it)" } ?: ""))
+                                        }
+                                    }
+                                },
                             )
                         }
                     }
@@ -204,6 +251,40 @@ class SortSettingsActivity : ComponentActivity() {
                     mainSheetState.show()
                 }
             }
+        }
+    }
+
+    private fun showEmptyTagGroupsPicker() {
+        lifecycleScope.launch {
+            if (isFinishing || isDestroyed) return@launch
+            val tags = tagDataDao.tagDataOrderedByName()
+            if (isFinishing || isDestroyed) return@launch
+            showEmptyTagGroupSelectionDialog(
+                this@SortSettingsActivity,
+                tags,
+                viewModel.state.value.emptyTagGroupSelection,
+                onManage = ::showTagManagement,
+                onSave = viewModel::setEmptyTagGroupSelection,
+            )
+        }
+    }
+
+    /** Existing tag editor handles creation, name/color/icon changes and deletion. */
+    private fun showTagManagement() {
+        lifecycleScope.launch {
+            val tags = tagDataDao.tagDataOrderedByName()
+            if (isFinishing || isDestroyed) return@launch
+            val labels = tags.map { it.name.orEmpty() } + getString(R.string.new_tag)
+            MaterialAlertDialogBuilder(this@SortSettingsActivity)
+                .setTitle(R.string.tag_settings)
+                .setItems(labels.toTypedArray()) { _, index ->
+                    val intent = Intent(this@SortSettingsActivity, TagSettingsActivity::class.java)
+                    tags.getOrNull(index)?.let { intent.putExtra(TagSettingsActivity.EXTRA_TAG_DATA, it) }
+                    tagEditor.launch(intent)
+                }
+                .setPositiveButton(R.string.ok) { _, _ -> showEmptyTagGroupsPicker() }
+                .setOnCancelListener { showEmptyTagGroupsPicker() }
+                .show()
         }
     }
 

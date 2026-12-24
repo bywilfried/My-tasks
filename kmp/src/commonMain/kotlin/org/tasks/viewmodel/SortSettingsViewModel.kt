@@ -31,6 +31,8 @@ open class SortSettingsViewModel(
         val showCompleted: Boolean,
         val showCompletedSubtasks: Boolean,
         val showHidden: Boolean,
+        val showEmptyTagGroups: Boolean = false,
+        val emptyTagGroupSelection: Set<String>? = null,
     )
 
     private val initialState = ViewState(
@@ -48,6 +50,8 @@ open class SortSettingsViewModel(
         showCompleted = preferences.showCompleted,
         showCompletedSubtasks = preferences.showCompletedSubtasks,
         showHidden = preferences.showHidden,
+        showEmptyTagGroups = preferences.showEmptyTagGroups,
+        emptyTagGroupSelection = preferences.emptyTagGroupSelection,
     )
     private val _viewState = MutableStateFlow(initialState)
     val state = _viewState.asStateFlow()
@@ -92,6 +96,16 @@ open class SortSettingsViewModel(
     fun setShowCompletedSubtasks(showCompletedSubtasks: Boolean) {
         preferences.showCompletedSubtasks = showCompletedSubtasks
         updateAndRefresh { it.copy(showCompletedSubtasks = showCompletedSubtasks) }
+    }
+
+    fun setShowEmptyTagGroups(enabled: Boolean) {
+        preferences.showEmptyTagGroups = enabled
+        updateAndRefresh { it.copy(showEmptyTagGroups = enabled) }
+    }
+
+    fun setEmptyTagGroupSelection(selection: Set<String>?) {
+        preferences.emptyTagGroupSelection = selection
+        updateAndRefresh { it.copy(emptyTagGroupSelection = selection) }
     }
 
     fun setShowHidden(showHidden: Boolean) {

@@ -238,6 +238,7 @@ fun BottomSheetContent(
     clickSortMode: () -> Unit,
     clickCompletedMode: () -> Unit,
     clickSubtaskMode: () -> Unit,
+    tagGroupOptions: @Composable () -> Unit = {},
 ) {
     SortRow(
         title = Res.string.sort_grouping,
@@ -248,6 +249,7 @@ fun BottomSheetContent(
         onClick = clickGroupMode,
         setAscending = setGroupAscending
     )
+    if (SortHelper.isTagGroup(groupMode)) tagGroupOptions()
     SortRow(
         title = Res.string.sort_sorting,
         body = remember(manualSort, astridSort, sortMode) {
