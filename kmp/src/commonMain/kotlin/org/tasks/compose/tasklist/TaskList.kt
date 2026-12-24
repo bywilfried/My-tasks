@@ -65,7 +65,7 @@ fun TaskList(
         header()
         items(
             count = tasks.size,
-            key = { if (tasks.isHeader(it)) -it.toLong() else tasks.getItem(it).id },
+            key = { tasks.rowKey(it) },
         ) { index ->
             if (tasks.isHeader(index)) {
                 val section = tasks.getSection(index)
@@ -83,6 +83,7 @@ fun TaskList(
             }
             TaskRow(
                 task = task,
+                displayTitle = tasks.displayTitle(index),
                 doomed = state == RowState.Doomed,
                 filter = view,
                 highlight = highlight,

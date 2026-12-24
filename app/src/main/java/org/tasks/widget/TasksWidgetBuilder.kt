@@ -115,6 +115,7 @@ internal class TasksWidgetBuilder(
     private fun buildUpdate(
         taskContainer: TaskContainer,
         dateFormatter: DateFormatter,
+        displayTitle: String?,
     ): RemoteViews? {
         return try {
             val task = taskContainer.task
@@ -138,7 +139,7 @@ internal class TasksWidgetBuilder(
                 }
                 setTextViewText(
                     R.id.widget_text,
-                    markdown.toMarkdown(task.title)
+                    markdown.toMarkdown(displayTitle)
                 )
                 setTextColor(R.id.widget_text, textColorTitle)
                 if (settings.showDescription && task.hasNotes()) {
@@ -235,7 +236,7 @@ internal class TasksWidgetBuilder(
 
     private suspend fun getQuery(filter: Filter): String {
         subtasksHelper.applySubtasksToWidgetFilter(filter, widgetPreferences)
-        return getQuery(widgetPreferences, filter, MAX_ITEMS)
+        return getQuery(widgetPreferences, filter, MAX_ITEMS, showCollapsed = !disableGroups && (settings.groupMode == SortHelper.GROUP_TAG_INDEPENDENT || settings.groupMode == SortHelper.GROUP_TAG_HYBRID))
     }
 
     private fun formatDueDate(
@@ -298,6 +299,8 @@ internal class TasksWidgetBuilder(
             widgetPreferences.subtaskMode,
             collapsed,
             widgetPreferences.completedTasksAtBottom,
+            tags = headerFormatter.tagGroups(settings.groupMode),
+            groupAscending = widgetPreferences.groupAscending,
         )
         if (filter.supportsSorting()) {
             tasks.formatHeaders {
@@ -322,7 +325,9 @@ internal class TasksWidgetBuilder(
         data class WidgetItem(val id: Long, val view: RemoteViews, val isHeader: Boolean)
         val items = mutableListOf<WidgetItem>()
         var truncated = false
-        val maxToDisplay = if (hasMoreItems) tasks.size - 1 else tasks.size
+        val maxToDisplay = if (SortHelper.isTagGroup(settings.groupMode)) {
+            minOf(MAX_ITEMS, if (hasMoreItems) tasks.size - 1 else tasks.size)
+        } else if (hasMoreItems) tasks.size - 1 else tasks.size
 
         for (position in 0 until tasks.size) {
             if (items.size >= maxToDisplay) {
@@ -330,7 +335,9 @@ internal class TasksWidgetBuilder(
                 break
             }
             val isHeader = tasks.isHeader(position)
-            val id = if (isHeader) {
+            val id = if (SortHelper.isTagGroup(settings.groupMode)) {
+                position.toLong() + 1L // UI occurrence ID, not the underlying task ID
+            } else if (isHeader) {
                 tasks.getSection(position).value
             } else {
                 tasks.getItem(position).id
@@ -338,7 +345,7 @@ internal class TasksWidgetBuilder(
             val view = if (isHeader) {
                 buildHeader(tasks.getSection(position))
             } else {
-                buildUpdate(tasks.getItem(position), dateFormatter)
+                buildUpdate(tasks.getItem(position), dateFormatter, tasks.displayTitle(position))
             } ?: continue
 
             val viewSize = view.estimateParcelSize()
@@ -353,7 +360,7 @@ internal class TasksWidgetBuilder(
         }
 
         val builder = RemoteCollectionItems.Builder()
-            .setHasStableIds(true)
+            .setHasStableIds(!SortHelper.isTagGroup(settings.groupMode))
             .setViewTypeCount(VIEW_TYPE_COUNT)
 
         items.forEach { builder.addItem(it.id, it.view) }

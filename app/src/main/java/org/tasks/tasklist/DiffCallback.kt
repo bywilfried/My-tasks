@@ -32,7 +32,7 @@ internal class DiffCallback(
             if (isHeader) {
                 old.groupMode == new.groupMode && old.getHeaderValue(oldPosition) == new.getHeaderValue(newPosition)
             } else {
-                old.getItem(oldPosition).id == new.getItem(newPosition).id
+                old.rowKey(oldPosition) == new.rowKey(newPosition)
             }
         } catch (e: IndexOutOfBoundsException) {
             Timber.w(e, "areItemsTheSame: old=$oldPosition/${old.size} new=$newPosition/${new.size}")
@@ -50,7 +50,7 @@ internal class DiffCallback(
             } else {
                 val oldItem = old.getItem(oldPosition)
                 val newItem = new.getItem(newPosition)
-                !refreshDates && oldItem == newItem && oldItem.indent == adapter.getIndent(newItem)
+                !refreshDates && old.displayTitle(oldPosition) == new.displayTitle(newPosition) && oldItem == newItem && oldItem.indent == adapter.getIndent(newItem)
             }
         } catch (e: IndexOutOfBoundsException) {
             Timber.w(e, "areContentsTheSame: old=$oldPosition/${old.size} new=$newPosition/${new.size}")

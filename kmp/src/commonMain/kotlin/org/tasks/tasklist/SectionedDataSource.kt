@@ -12,16 +12,36 @@ class SectionedDataSource(
     val subtaskMode: Int = SortHelper.SORT_MANUAL,
     private val collapsed: Set<Long> = emptySet(),
     private val completedAtBottom: Boolean = true,
+    private val tags: List<org.tasks.data.entity.TagData> = emptyList(),
+    private val groupAscending: Boolean = true,
 ): List<UiItem> {
     private val tasks = tasks.toMutableList()
 
+    private val tagParentTitles = mutableMapOf<Pair<Long, Long>, String>()
     private val sections = if (disableHeaders || groupMode == SortHelper.GROUP_NONE) {
         mutableMapOf<Int, AdapterSection>()
+    } else if (SortHelper.isTagGroup(groupMode)) {
+        getTagSections()
     } else {
         getSections()
     }
 
     fun getItem(position: Int): TaskContainer = tasks[sectionedPositionToPosition(position)]
+
+    fun rowKey(position: Int): String = if (isHeader(position)) {
+        "header_${getHeaderValue(position)}"
+    } else if (SortHelper.isTagGroup(groupMode)) {
+        "task_${getNearestHeader(position)}_${getItem(position).id}"
+    } else {
+        getItem(position).id.toString()
+    }
+
+    fun displayTitle(position: Int): String? {
+        val task = getItem(position)
+        if (!SortHelper.isTagGroup(groupMode)) return task.title
+        val parent = tagParentTitles[getNearestHeader(position) to task.id]
+        return if (parent == null) task.title else "${task.title.orEmpty()} · ↳ $parent"
+    }
 
     fun getHeaderValue(position: Int): Long = getSection(position).value
 
@@ -94,6 +114,22 @@ class SectionedDataSource(
     fun add(position: Int, task: TaskContainer) = tasks.add(sectionedPositionToPosition(position), task)
 
     fun removeAt(position: Int): TaskContainer = tasks.removeAt(sectionedPositionToPosition(position))
+
+    private fun getTagSections(): MutableMap<Int, AdapterSection> {
+        val groups = TagGrouping.group(tasks, tags, groupMode, groupAscending, completedAtBottom)
+        tasks.clear()
+        val headers = groups.map { group ->
+            val section = AdapterSection(tasks.size, group.id, 0, group.id in collapsed, group.title)
+            if (!section.collapsed) {
+                group.rows.forEach { row ->
+                    tasks.add(row.task)
+                    row.parentTitle?.let { tagParentTitles[group.id to row.task.id] = it }
+                }
+            }
+            section
+        }
+        return setSections(headers)
+    }
 
     private fun getSections(): MutableMap<Int, AdapterSection> {
         val sections = ArrayList<AdapterSection>()
@@ -194,7 +230,7 @@ class SectionedDataSource(
     fun getSectionValues(): List<Long> = sections.entries.sortedBy { it.key }.map { it.value.value }
 
     suspend fun formatHeaders(format: suspend (Long) -> String?) {
-        sections.values.forEach { it.header = format(it.value) }
+        sections.values.forEach { if (!SortHelper.isTagGroup(groupMode) || it.header == null) it.header = format(it.value) }
     }
 
     companion object {
