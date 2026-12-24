@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
 import timber.log.Timber
 import javax.inject.Inject
@@ -24,6 +25,7 @@ class AppWidgetManager @Inject constructor(
         if (appWidgetIds.isEmpty()) {
             return
         }
+        Log.i("TasksWidgetRefresh", "request ids=${appWidgetIds.joinToString()}")
         Timber.d("rebuildWidgets(${appWidgetIds.joinToString()})")
         val intent = Intent(context, TasksWidget::class.java)
             .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, appWidgetIds)

@@ -9,6 +9,7 @@ import android.text.Spanned
 import android.text.format.Formatter
 import android.text.style.StyleSpan
 import android.util.TypedValue
+import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.graphics.ColorUtils
@@ -353,6 +354,12 @@ internal class TasksWidgetBuilder(
             }
         }
         val hasMoreItems = tasks.taskCount >= MAX_ITEMS
+        val coloredHeaderCount = (0 until tasks.size).count { position ->
+            tasks.isHeader(position) && tasks.getSection(position).tagColor != null
+        }
+        Log.i("TasksWidgetRefresh", "build widget=$widgetId group=${settings.groupMode} " +
+            "rows=${tasks.size} tagColorEnabled=${settings.tagGroupColor} " +
+            "coloredHeaders=$coloredHeaderCount headerFont=${settings.tagGroupFontSize} headerPadding=${settings.tagGroupPadding}")
         Timber.d("buildItems loaded ${tasks.size} items for widget $widgetId")
 
         data class WidgetItem(val id: Long, val view: RemoteViews, val isHeader: Boolean)

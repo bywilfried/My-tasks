@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.text.format.Formatter
+import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.widget.RemoteViewsCompat
@@ -52,7 +53,7 @@ class TasksWidget : AppWidgetProvider() {
     @Inject @ApplicationScope lateinit var scope: CoroutineScope
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
-        Timber.d("onUpdate appWidgetIds=${appWidgetIds.joinToString { it.toString() }}")
+        Log.i("TasksWidgetRefresh", "onUpdate ids=${appWidgetIds.joinToString()}")
         update(context, appWidgetManager, appWidgetIds.toList()) { appWidgetManager.getAppWidgetOptions(it) }
     }
 
@@ -86,9 +87,16 @@ class TasksWidget : AppWidgetProvider() {
                         val remoteViews = createWidget(context, id, options(id))
                         Timber.d("Widget $id main layout: ${Formatter.formatShortFileSize(context, remoteViews.estimateParcelSize().toLong())}")
                         appWidgetManager.updateAppWidget(id, remoteViews)
+                        // AndroidX notifies before updateAppWidget. On older Android versions,
+                        // also invalidate AFTER the new adapter/layout has been published.
+                        if (!atLeastS()) {
+                            appWidgetManager.notifyAppWidgetViewDataChanged(id, R.id.list_view)
+                        }
+                        Log.i("TasksWidgetRefresh", "published widget=$id legacy=${!atLeastS()}")
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
+                        Log.e("TasksWidgetRefresh", "failed widget=$id", e)
                         Timber.e(e)
                     }
                 }
