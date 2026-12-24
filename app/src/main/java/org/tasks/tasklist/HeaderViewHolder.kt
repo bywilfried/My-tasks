@@ -1,6 +1,12 @@
 package org.tasks.tasklist
 
 import android.content.Context
+import android.graphics.Color
+import android.graphics.Typeface
+import android.util.TypedValue
+import androidx.core.graphics.ColorUtils
+import com.google.android.material.color.MaterialColors
+import com.todoroo.astrid.core.SortHelper
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
@@ -16,6 +22,8 @@ class HeaderViewHolder(
     private val title: TextView = view.findViewById(R.id.header)
     private val chevron: ImageView = view.findViewById(R.id.chevron)
     private val row = view.findViewById<View>(R.id.header_row)
+    private val defaultTypeface = title.typeface
+    private val defaultTextSize = title.textSize
     private var sortGroup = -1L
     private var rotation = 0f
 
@@ -28,7 +36,17 @@ class HeaderViewHolder(
         } else {
             row.visibility = View.VISIBLE
             this.title.text = header
-            this.title.setTextColor(section.headerColor(context, groupMode))
+            val isTagHeader = SortHelper.isTagGroup(groupMode) && section.value != SectionedDataSource.HEADER_COMPLETED
+            val color = if (isTagHeader) {
+                MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurface, 0)
+            } else {
+                section.headerColor(context, groupMode)
+            }
+            this.title.setTextColor(color)
+            title.typeface = if (isTagHeader) Typeface.create(defaultTypeface, Typeface.BOLD) else defaultTypeface
+            title.setTextSize(TypedValue.COMPLEX_UNIT_PX, if (isTagHeader) defaultTextSize * 1.15f else defaultTextSize)
+            row.setBackgroundColor(if (isTagHeader) ColorUtils.setAlphaComponent(color, 20) else Color.TRANSPARENT)
+            chevron.setColorFilter(if (isTagHeader) color else MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant, 0))
             rotation = if (section.collapsed) -180f else 0f
             chevron.rotation = rotation
         }

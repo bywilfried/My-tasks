@@ -1,11 +1,17 @@
 package org.tasks.widget
 
 import android.content.Context
-import androidx.core.content.ContextCompat
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
+import android.text.SpannableString
+import android.text.Spanned
 import android.text.format.Formatter
+import android.text.style.StyleSpan
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
+import androidx.core.graphics.ColorUtils
 import androidx.core.widget.RemoteViewsCompat.RemoteCollectionItems
 import com.todoroo.andlib.utility.AndroidUtilities.atLeastAndroid16
 import com.todoroo.astrid.core.SortHelper
@@ -81,8 +87,22 @@ internal class TasksWidgetBuilder(
     private fun buildHeader(section: AdapterSection): RemoteViews {
         val sortGroup = section.value
         val header: String? = if (filter.supportsSorting()) section.header else null
+        val isTagHeader = SortHelper.isTagGroup(settings.groupMode) && section.value != SectionedDataSource.HEADER_COMPLETED
+        val headerColor = if (isTagHeader) onSurface else onSurfaceVariant
         return RemoteViews(BuildConfig.APPLICATION_ID, R.layout.widget_header).apply {
-            setTextViewText(R.id.header, header)
+            val title = if (isTagHeader && header != null) {
+                SpannableString(header).apply {
+                    setSpan(StyleSpan(Typeface.BOLD), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
+            } else header
+            setTextViewText(R.id.header, title)
+            setMaxLines(R.id.header, if (isTagHeader) 2 else 1)
+            setInt(R.id.row, "setBackgroundColor", if (isTagHeader) ColorUtils.setAlphaComponent(onSurface, 20) else Color.TRANSPARENT)
+            if (isTagHeader) {
+                setTextSize(R.id.header, max(14f, settings.textSize + 1f))
+            } else {
+                setTextViewTextSize(R.id.header, TypedValue.COMPLEX_UNIT_PX, context.resources.getDimension(R.dimen.sku_details_row_text_size))
+            }
             setImageViewResource(
                 R.id.arrow, if (section.collapsed) {
                     R.drawable.ic_keyboard_arrow_down_black_18dp
@@ -90,13 +110,13 @@ internal class TasksWidgetBuilder(
                     R.drawable.ic_keyboard_arrow_up_black_18dp
                 }
             )
-            setColorFilter(R.id.arrow, onSurfaceVariant)
+            setColorFilter(R.id.arrow, headerColor)
             setTextColor(
                 R.id.header,
                 section.headerColor(
                     context,
                     settings.groupMode,
-                    ContextCompat.getColor(context, if (settings.isDark) R.color.white_60 else R.color.black_60)
+                    headerColor
                 )
             )
             if (!settings.showDividers) {
