@@ -54,12 +54,10 @@ internal object TagGrouping {
             val ownTags = tagIds(task)
             val rootTags = tagIds(top).ifEmpty { setOf(UNTAGGED) }
             val hiddenByCollapse = ancestors.any { it.isCollapsed }
-            val completed = if (mode == SortHelper.GROUP_TAG_INDEPENDENT) {
-                task.isCompleted
-            } else {
-                task.parentComplete
-            }
-            val completedGroup = completedAtBottom && completed
+            // parentComplete describes the root of the SQL hierarchy, not the
+            // completion status of an individual subtask.
+            val completedGroup = completedAtBottom &&
+                (task.isCompleted || (mode != SortHelper.GROUP_TAG_INDEPENDENT && task.parentComplete))
             when (mode) {
                 SortHelper.GROUP_TAG_INDEPENDENT -> {
                     val groups = if (completedGroup) {
@@ -72,13 +70,28 @@ internal object TagGrouping {
                     }
                 }
                 else -> {
-                    if (!hiddenByCollapse) {
-                        val groups = if (completedGroup) {
-                            setOf(SectionedDataSource.HEADER_COMPLETED)
-                        } else rootTags
-                        groups.forEach { id ->
-                            add(id, task.copy(indent = (task.indent - top.indent).coerceAtLeast(0)))
+                    if (completedGroup) {
+                        // Only ancestors that are themselves in Completed can
+                        // collapse this completed branch. A collapsed active
+                        // parent must not hide a completed child in another group.
+                        val completedAncestors = ancestors.takeLastWhile { it.isCompleted || it.parentComplete }
+                        if (completedAncestors.none { it.isCollapsed }) {
+                            val completedRoot = completedAncestors.firstOrNull() ?: task
+                            add(
+                                SectionedDataSource.HEADER_COMPLETED,
+                                task.copy(indent = (task.indent - completedRoot.indent).coerceAtLeast(0)),
+                                if (completedRoot.id == task.id) parentTitle else null,
+                            )
                         }
+                    } else if (!hiddenByCollapse) {
+                        // A completed ancestor can have moved to another group;
+                        // never leave an active child with a phantom indentation.
+                        val indent = if (completedAtBottom) {
+                            ancestors.count { !it.isCompleted && !it.parentComplete }
+                        } else {
+                            (task.indent - top.indent).coerceAtLeast(0)
+                        }
+                        rootTags.forEach { id -> add(id, task.copy(indent = indent)) }
                     }
                     if (mode == SortHelper.GROUP_TAG_HYBRID && !completedGroup && task.id != top.id) {
                         (ownTags - rootTags).forEach { id ->
