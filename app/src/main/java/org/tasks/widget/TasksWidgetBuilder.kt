@@ -2,6 +2,7 @@ package org.tasks.widget
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.graphics.Typeface
 import android.text.SpannableString
 import android.text.Spanned
@@ -46,6 +47,7 @@ import org.tasks.time.startOfDay
 import org.tasks.ui.CheckBoxProvider.Companion.getCheckboxRes
 import timber.log.Timber
 import kotlin.math.max
+import kotlin.math.roundToInt
 
 internal class TasksWidgetBuilder(
     private val subtasksHelper: SubtasksHelper,
@@ -88,8 +90,8 @@ internal class TasksWidgetBuilder(
         val header: String? = if (filter.supportsSorting()) section.header else null
         val isTagHeader = SortHelper.isTagGroup(settings.groupMode) && section.value != SectionedDataSource.HEADER_COMPLETED
         val headerColor = if (isTagHeader) onSurface else onSurfaceVariant
-        val layout = if (isTagHeader) R.layout.widget_tag_header else R.layout.widget_header
-        return RemoteViews(BuildConfig.APPLICATION_ID, layout).apply {
+        // Keep one header view type for legacy RemoteViews adapters.
+        return RemoteViews(BuildConfig.APPLICATION_ID, R.layout.widget_tag_header).apply {
             val title = if (isTagHeader && header != null) {
                 SpannableString(header).apply {
                     setSpan(StyleSpan(Typeface.BOLD), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -97,8 +99,10 @@ internal class TasksWidgetBuilder(
             } else header
             setTextViewText(R.id.header, title)
             setMaxLines(R.id.header, if (isTagHeader) 2 else 1)
+            val gap = if (isTagHeader) (5 * context.resources.displayMetrics.density).roundToInt() else 0
+            setViewPadding(R.id.row, 0, gap, 0, gap)
+            setInt(R.id.tag_header_content, "setBackgroundColor", if (isTagHeader) ColorUtils.setAlphaComponent(onSurface, 20) else Color.TRANSPARENT)
             if (isTagHeader) {
-                setInt(R.id.tag_header_content, "setBackgroundColor", ColorUtils.setAlphaComponent(onSurface, 20))
                 setTextSize(R.id.header, max(14f, settings.textSize + 1f))
             } else {
                 setTextViewTextSize(R.id.header, TypedValue.COMPLEX_UNIT_PX, context.resources.getDimension(R.dimen.sku_details_row_text_size))
@@ -395,7 +399,7 @@ internal class TasksWidgetBuilder(
     }
 
     companion object {
-        const val VIEW_TYPE_COUNT = 4
+        const val VIEW_TYPE_COUNT = 3
         const val MAX_ITEMS = 100
         val MAX_PARCEL_SIZE = if (atLeastAndroid16()) 200_000 else Int.MAX_VALUE
         const val FOOTER_ID = 0L

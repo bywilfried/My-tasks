@@ -106,8 +106,8 @@ class TasksWidget : AppWidgetProvider() {
         val filter = defaultFilterProvider.getFilterFromPreference(filterId)
         Timber.d("createWidget id=$id filter=$filter")
 
-        // A new layout ID prevents widget hosts from reapplying the old, clipped hierarchy.
-        val remoteViews = RemoteViews(context.packageName, R.layout.scrollable_widget_v2).apply {
+        // A new layout and collection ID force hosts to reconnect the legacy RemoteViews adapter.
+        val remoteViews = RemoteViews(context.packageName, R.layout.scrollable_widget_v3).apply {
             if (settings.showHeader) {
                 setViewVisibility(R.id.widget_header, View.VISIBLE)
                 setupHeader(settings, filter, id)
@@ -115,7 +115,7 @@ class TasksWidget : AppWidgetProvider() {
                 setViewVisibility(R.id.widget_header, View.GONE)
             }
             setBackgroundColor(
-                viewId = R.id.list_view,
+                viewId = R.id.widget_task_list_v3,
                 color = settings.backgroundColor,
                 opacity = widgetPreferences.rowOpacity,
             )
@@ -125,7 +125,7 @@ class TasksWidget : AppWidgetProvider() {
                 opacity = widgetPreferences.footerOpacity,
             )
             setOnClickPendingIntent(R.id.empty_view, getOpenListIntent(context, filter, id))
-            setPendingIntentTemplate(R.id.list_view, getPendingIntentTemplate(context))
+            setPendingIntentTemplate(R.id.widget_task_list_v3, getPendingIntentTemplate(context))
         }
 
         val builder = TasksWidgetBuilder(
@@ -144,7 +144,7 @@ class TasksWidget : AppWidgetProvider() {
             context = context,
             remoteViews = remoteViews,
             appWidgetId = id,
-            viewId = R.id.list_view,
+            viewId = R.id.widget_task_list_v3,
             items = items
         )
 
