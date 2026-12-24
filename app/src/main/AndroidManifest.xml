@@ -343,6 +343,11 @@
     <!-- ======================================================= Receivers = -->
 
     <!-- widgets -->
+    <service
+      android:name=".widget.LegacyWidgetService"
+      android:permission="android.permission.BIND_REMOTEVIEWS"
+      android:exported="false" />
+
     <receiver
       android:label="@string/app_name"
       android:name=".widget.TasksWidget"

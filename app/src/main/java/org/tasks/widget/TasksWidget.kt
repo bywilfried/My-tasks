@@ -12,7 +12,6 @@ import android.widget.RemoteViews
 import androidx.core.widget.RemoteViewsCompat
 import com.todoroo.andlib.utility.AndroidUtilities.atLeastS
 import com.todoroo.astrid.activity.MainActivity.Companion.FINISH_AFFINITY
-import com.todoroo.astrid.subtasks.SubtasksHelper
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
@@ -22,7 +21,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.tasks.R
 import org.tasks.compose.FilterSelectionActivity
-import org.tasks.data.dao.TaskDao
 import org.tasks.extensions.estimateParcelSize
 import org.tasks.extensions.launchAsync
 import org.tasks.extensions.setBackgroundColor
@@ -31,10 +29,8 @@ import org.tasks.extensions.setRipple
 import org.tasks.filters.Filter
 import org.tasks.injection.ApplicationScope
 import org.tasks.intents.TaskIntents
-import org.tasks.markdown.MarkdownProvider
 import org.tasks.preferences.DefaultFilterProvider
 import org.tasks.preferences.Preferences
-import org.tasks.tasklist.HeaderFormatter
 import org.tasks.themes.ThemeColor
 import timber.log.Timber
 import javax.inject.Inject
@@ -43,12 +39,8 @@ import javax.inject.Inject
 class TasksWidget : AppWidgetProvider() {
     @Inject lateinit var preferences: Preferences
     @Inject lateinit var defaultFilterProvider: DefaultFilterProvider
+    @Inject lateinit var widgetRows: WidgetRows
     @Inject @ApplicationContext lateinit var context: Context
-    @Inject lateinit var subtasksHelper: SubtasksHelper
-    @Inject lateinit var taskDao: TaskDao
-    @Inject lateinit var chipProvider: WidgetChipProvider
-    @Inject lateinit var markdownProvider: MarkdownProvider
-    @Inject lateinit var headerFormatter: HeaderFormatter
     @Inject @ApplicationScope lateinit var scope: CoroutineScope
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
@@ -86,6 +78,9 @@ class TasksWidget : AppWidgetProvider() {
                         val remoteViews = createWidget(context, id, options(id))
                         Timber.d("Widget $id main layout: ${Formatter.formatShortFileSize(context, remoteViews.estimateParcelSize().toLong())}")
                         appWidgetManager.updateAppWidget(id, remoteViews)
+                        if (!atLeastS()) {
+                            appWidgetManager.notifyAppWidgetViewDataChanged(id, R.id.widget_task_list_v3)
+                        }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
@@ -128,25 +123,20 @@ class TasksWidget : AppWidgetProvider() {
             setPendingIntentTemplate(R.id.widget_task_list_v3, getPendingIntentTemplate(context))
         }
 
-        val builder = TasksWidgetBuilder(
-            subtasksHelper = subtasksHelper,
-            widgetPreferences = widgetPreferences,
-            filter = filter,
-            context = context,
-            widgetId = id,
-            taskDao = taskDao,
-            chipProvider = chipProvider,
-            markdown = markdownProvider.markdown(false),
-            headerFormatter = headerFormatter,
-        )
-        val items = builder.buildItems()
-        RemoteViewsCompat.setRemoteAdapter(
-            context = context,
-            remoteViews = remoteViews,
-            appWidgetId = id,
-            viewId = R.id.widget_task_list_v3,
-            items = items
-        )
+        if (atLeastS()) {
+            RemoteViewsCompat.setRemoteAdapter(
+                context = context,
+                remoteViews = remoteViews,
+                appWidgetId = id,
+                viewId = R.id.widget_task_list_v3,
+                items = widgetRows.build(id, widgetPreferences, filter),
+            )
+        } else {
+            remoteViews.setRemoteAdapter(
+                R.id.widget_task_list_v3,
+                LegacyWidgetService.adapterIntent(context, id),
+            )
+        }
 
         return remoteViews
     }
