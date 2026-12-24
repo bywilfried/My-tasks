@@ -101,6 +101,9 @@ class WidgetSettings : InjectingPreferenceFragment() {
         }
 
         setupSlider(R.string.p_widget_font_size, 16)
+        setupSlider(R.string.p_widget_tag_group_font_size, 14)
+        setupSlider(R.string.p_widget_tag_group_padding, 3)
+        setupCheckbox(R.string.p_widget_tag_group_color, false)
         setupCheckbox(R.string.p_widget_show_checkboxes)
         setupCheckbox(R.string.p_widget_show_dividers)
         setupCheckbox(R.string.p_widget_show_subtasks)

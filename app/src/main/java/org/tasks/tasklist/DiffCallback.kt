@@ -47,6 +47,7 @@ internal class DiffCallback(
                 val newSection = new.getSection(newPosition)
                 oldSection.collapsed == newSection.collapsed
                         && oldSection.header == newSection.header
+                        && oldSection.tagColor == newSection.tagColor
             } else {
                 val oldItem = old.getItem(oldPosition)
                 val newItem = new.getItem(newPosition)

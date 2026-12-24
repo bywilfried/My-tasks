@@ -117,9 +117,10 @@ class SectionedDataSource(
 
     private fun getTagSections(): MutableMap<Int, AdapterSection> {
         val groups = TagGrouping.group(tasks, tags, groupMode, groupAscending, completedAtBottom)
+        val tagColors = tags.associate { it.id to it.color }
         tasks.clear()
         val headers = groups.map { group ->
-            val section = AdapterSection(tasks.size, group.id, 0, group.id in collapsed, group.title)
+            val section = AdapterSection(tasks.size, group.id, 0, group.id in collapsed, group.title, tagColors[group.id]?.takeIf { it != 0 })
             if (!section.collapsed) {
                 group.rows.forEach { row ->
                     tasks.add(row.task)
@@ -214,7 +215,7 @@ class SectionedDataSource(
         val newSectionedPosition = old.sectionedPosition + offset
         val previousSection = if (isHeader(newSectionedPosition - 1)) sections[newSectionedPosition - 1] else null
         val newFirstPosition = previousSection?.firstPosition ?: (old.firstPosition + offset)
-        val new = AdapterSection(newFirstPosition, old.value, newSectionedPosition, old.collapsed, old.header)
+        val new = AdapterSection(newFirstPosition, old.value, newSectionedPosition, old.collapsed, old.header, old.tagColor)
         sections[new.sectionedPosition] = new
     }
 

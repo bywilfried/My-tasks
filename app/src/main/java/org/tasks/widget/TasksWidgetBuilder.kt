@@ -89,7 +89,10 @@ internal class TasksWidgetBuilder(
         val sortGroup = section.value
         val header: String? = if (filter.supportsSorting()) section.header else null
         val isTagHeader = SortHelper.isTagGroup(settings.groupMode) && section.value != SectionedDataSource.HEADER_COMPLETED
-        val headerColor = if (isTagHeader) onSurface else onSurfaceVariant
+        val background = section.tagColor?.takeIf { isTagHeader && settings.tagGroupColor }?.or(Color.BLACK)
+        val headerColor = if (background != null) {
+            if (ColorUtils.calculateLuminance(background) > 0.179) Color.BLACK else Color.WHITE
+        } else if (isTagHeader) onSurface else onSurfaceVariant
         // Keep one header view type for legacy RemoteViews adapters.
         return RemoteViews(BuildConfig.APPLICATION_ID, R.layout.widget_tag_header).apply {
             val title = if (isTagHeader && header != null) {
@@ -99,11 +102,17 @@ internal class TasksWidgetBuilder(
             } else header
             setTextViewText(R.id.header, title)
             setMaxLines(R.id.header, if (isTagHeader) 2 else 1)
-            val gap = if (isTagHeader) (5 * context.resources.displayMetrics.density).roundToInt() else 0
+            val density = context.resources.displayMetrics.density
+            val gap = if (isTagHeader) (3 * density).roundToInt() else 0
+            val pad = if (isTagHeader) (settings.tagGroupPadding * density).roundToInt() else context.resources.getDimensionPixelSize(R.dimen.half_keyline_first)
+            val horizontal = context.resources.getDimensionPixelSize(R.dimen.keyline_first)
+            val rtl = context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
             setViewPadding(R.id.row, 0, gap, 0, gap)
-            setInt(R.id.tag_header_content, "setBackgroundColor", if (isTagHeader) ColorUtils.setAlphaComponent(onSurface, 20) else Color.TRANSPARENT)
+            setViewPadding(R.id.header, if (rtl) 0 else horizontal, pad, if (rtl) horizontal else 0, pad)
+            setViewPadding(R.id.arrow, if (rtl) horizontal else 0, pad, if (rtl) 0 else horizontal, pad)
+            setInt(R.id.tag_header_content, "setBackgroundColor", background ?: if (isTagHeader) ColorUtils.setAlphaComponent(onSurface, 20) else Color.TRANSPARENT)
             if (isTagHeader) {
-                setTextSize(R.id.header, max(14f, settings.textSize + 1f))
+                setTextSize(R.id.header, settings.tagGroupFontSize)
             } else {
                 setTextViewTextSize(R.id.header, TypedValue.COMPLEX_UNIT_PX, context.resources.getDimension(R.dimen.sku_details_row_text_size))
             }
@@ -117,7 +126,7 @@ internal class TasksWidgetBuilder(
             setColorFilter(R.id.arrow, headerColor)
             setTextColor(
                 R.id.header,
-                section.headerColor(
+                if (isTagHeader) headerColor else section.headerColor(
                     context,
                     settings.groupMode,
                     headerColor
