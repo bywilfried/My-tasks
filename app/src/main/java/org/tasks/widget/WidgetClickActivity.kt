@@ -159,7 +159,7 @@ class WidgetClickActivity : AppCompatActivity(), OnDismissHandler {
 
     private fun refreshClickedWidget(action: String, id: Long) {
         Log.i("TasksWidgetRefresh", "click applied widget=$widgetId action=$action id=$id")
-        if (widgetId > 0) widgetManager.rebuildWidgets(widgetId)
+        if (widgetId > 0) widgetManager.refreshContents(widgetId)
     }
 
     private fun logWidgetClick(type: String) {

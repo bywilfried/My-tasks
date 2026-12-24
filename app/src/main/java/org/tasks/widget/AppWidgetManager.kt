@@ -25,16 +25,20 @@ class AppWidgetManager @Inject constructor(
                 ?.getAppWidgetIds(ComponentName(context, TasksWidget::class.java))
                 ?: intArrayOf()
 
-    fun rebuildWidgets(vararg appWidgetIds: Int) {
+    fun rebuildWidgets(vararg appWidgetIds: Int) = requestUpdate(appWidgetIds, full = true)
+
+    fun refreshContents(vararg appWidgetIds: Int) = requestUpdate(appWidgetIds, full = false)
+
+    private fun requestUpdate(appWidgetIds: IntArray, full: Boolean) {
         if (appWidgetIds.isEmpty()) {
             return
         }
-        Log.i("TasksWidgetRefresh", "request ids=${appWidgetIds.joinToString()}")
+        Log.i("TasksWidgetRefresh", "request ids=${appWidgetIds.joinToString()} full=$full")
         Timber.d("rebuildWidgets(${appWidgetIds.joinToString()})")
         if (appWidgetManager == null) return
         EntryPointAccessors.fromApplication(context.applicationContext, WidgetRendererEntryPoint::class.java)
             .widgetRenderer()
-            .requestUpdate(appWidgetIds)
+            .requestUpdate(appWidgetIds, full)
     }
 
     // Keep platform delivery for package replacement, when no activity is running.

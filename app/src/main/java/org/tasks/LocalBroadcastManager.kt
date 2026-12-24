@@ -39,7 +39,7 @@ class LocalBroadcastManager @Inject constructor(
             .throttleLatest(1000)
             .onEach {
                 localBroadcastManager.sendBroadcast(Intent(REFRESH))
-                appWidgetManager.updateWidgets()
+                appWidgetManager.refreshContents(*appWidgetManager.widgetIds)
             }
             .launchIn(scope)
     }

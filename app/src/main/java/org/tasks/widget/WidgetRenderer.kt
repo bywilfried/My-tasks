@@ -5,11 +5,13 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.os.Parcel
 import android.text.format.Formatter
 import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.widget.RemoteViewsCompat
+import androidx.core.widget.RemoteViewsCompat.RemoteCollectionItems
 import com.todoroo.andlib.utility.AndroidUtilities.atLeastS
 import com.todoroo.astrid.activity.MainActivity.Companion.FINISH_AFFINITY
 import com.todoroo.astrid.subtasks.SubtasksHelper
@@ -37,6 +39,7 @@ import org.tasks.preferences.Preferences
 import org.tasks.tasklist.HeaderFormatter
 import org.tasks.themes.ThemeColor
 import timber.log.Timber
+import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -55,26 +58,33 @@ class WidgetRenderer @Inject constructor(
     private val updateLock = Mutex()
 
     // Merge duplicate direct requests while a render is in progress. Never delay the first request.
-    private val pendingIds = linkedSetOf<Int>()
+    private val pendingUpdates = linkedMapOf<Int, Boolean>()
+    // Only trust an adapter that has been fully published in this process.
+    private val published = mutableMapOf<Int, PublishedWidget>()
     private val refreshSignal = Channel<Unit>(Channel.CONFLATED)
 
     init {
         scope.launch(Dispatchers.IO) {
             for (ignored in refreshSignal) {
-                val ids = synchronized(pendingIds) {
-                    pendingIds.toList().also { pendingIds.clear() }
+                val updates = synchronized(pendingUpdates) {
+                    pendingUpdates.toMap().also { pendingUpdates.clear() }
                 }
-                if (ids.isEmpty()) continue
+                if (updates.isEmpty()) continue
                 val manager = AppWidgetManager.getInstance(context) ?: continue
-                Log.i("TasksWidgetRefresh", "direct start ids=${ids.joinToString()}")
-                update(manager, ids) { manager.getAppWidgetOptions(it) }
+                Log.i("TasksWidgetRefresh", "direct start ids=${updates.keys.joinToString()}")
+                render(manager, updates) { manager.getAppWidgetOptions(it) }
             }
         }
     }
 
     /** Internal refreshes do not need to wait for an Android broadcast to be delivered. */
-    fun requestUpdate(ids: IntArray) {
-        synchronized(pendingIds) { ids.forEach { pendingIds.add(it) } }
+    fun requestUpdate(ids: IntArray, full: Boolean = true) {
+        synchronized(pendingUpdates) {
+            ids.forEach { id ->
+                // Configuration updates must not be downgraded by a subsequent task refresh.
+                pendingUpdates[id] = full || pendingUpdates[id] == true
+            }
+        }
         refreshSignal.trySend(Unit)
     }
 
@@ -82,24 +92,60 @@ class WidgetRenderer @Inject constructor(
         appWidgetManager: AppWidgetManager,
         appWidgetIds: List<Int>,
         options: (Int) -> Bundle,
+    ) = render(appWidgetManager, appWidgetIds.associateWith { true }, options)
+
+    private suspend fun render(
+        appWidgetManager: AppWidgetManager,
+        updates: Map<Int, Boolean>,
+        options: (Int) -> Bundle,
     ) {
         updateLock.withLock {
-            appWidgetIds.forEach { id ->
+            updates.forEach { (id, forceFull) ->
                 try {
                     // A queued refresh may outlive a removed widget.
-                    if (appWidgetManager.getAppWidgetInfo(id) == null) return@forEach
-                    val remoteViews = createWidget(context, id, options(id))
-                    Timber.d("Widget $id main layout: ${Formatter.formatShortFileSize(context, remoteViews.estimateParcelSize().toLong())}")
-                    appWidgetManager.updateAppWidget(id, remoteViews)
-                    // AndroidX notifies before updateAppWidget. On older Android versions,
-                    // also invalidate AFTER the new adapter/layout has been published.
-                    if (!atLeastS()) {
-                        appWidgetManager.notifyAppWidgetViewDataChanged(id, R.id.list_view)
+                    if (appWidgetManager.getAppWidgetInfo(id) == null) {
+                        published.remove(id)
+                        return@forEach
                     }
-                    Log.i("TasksWidgetRefresh", "published widget=$id legacy=${!atLeastS()}")
+                    val widget = createWidget(context, id, options(id))
+                    val previous = published[id]
+                    val fingerprint = widget.items.fingerprint()
+                    val needsFull = forceFull || previous?.header != widget.header
+                    if (!needsFull && fingerprint != null &&
+                        previous?.fingerprint?.contentEquals(fingerprint) == true
+                    ) {
+                        Log.i("TasksWidgetRefresh", "unchanged widget=$id")
+                        return@forEach
+                    }
+
+                    // On Android 11 and older, AndroidX stores the collection for the
+                    // existing adapter and notifies the host here. Replacing the whole
+                    // layout on every task change causes unnecessary rebinds and flicker.
+                    RemoteViewsCompat.setRemoteAdapter(
+                        context = context,
+                        remoteViews = widget.views,
+                        appWidgetId = id,
+                        viewId = R.id.list_view,
+                        items = widget.items,
+                    )
+                    if (needsFull || atLeastS()) {
+                        Timber.d("Widget $id main layout: ${Formatter.formatShortFileSize(context, widget.views.estimateParcelSize().toLong())}")
+                        appWidgetManager.updateAppWidget(id, widget.views)
+                        // Preserve the post-publish invalidation for initial binding,
+                        // package updates and configuration changes.
+                        if (!atLeastS()) {
+                            appWidgetManager.notifyAppWidgetViewDataChanged(id, R.id.list_view)
+                        }
+                        Log.i("TasksWidgetRefresh", "published widget=$id legacy=${!atLeastS()} full=true")
+                    } else {
+                        Log.i("TasksWidgetRefresh", "published widget=$id legacy=true full=false")
+                    }
+                    published[id] = PublishedWidget(widget.header, fingerprint)
                 } catch (e: CancellationException) {
+                    published.remove(id)
                     throw e
                 } catch (e: Exception) {
+                    published.remove(id)
                     Log.e("TasksWidgetRefresh", "failed widget=$id", e)
                     Timber.e(e)
                 }
@@ -107,7 +153,52 @@ class WidgetRenderer @Inject constructor(
         }
     }
 
-    private suspend fun createWidget(context: Context, id: Int, options: Bundle): RemoteViews {
+    // Hash the rendered rows, including their fill-in intents, so a delayed broadcast
+    // of an already-rendered task mutation does not invalidate the same list again.
+    // If a row cannot be marshalled, refresh normally rather than skipping it.
+    private fun RemoteCollectionItems.fingerprint(): ByteArray? {
+        val parcel = Parcel.obtain()
+        return try {
+            parcel.writeInt(itemCount)
+            parcel.writeInt(viewTypeCount)
+            parcel.writeInt(if (hasStableIds()) 1 else 0)
+            repeat(itemCount) { position ->
+                parcel.writeLong(getItemId(position))
+                getItemView(position).writeToParcel(parcel, 0)
+            }
+            MessageDigest.getInstance("SHA-256").digest(parcel.marshall())
+        } catch (e: Exception) {
+            Timber.d(e, "Could not fingerprint widget rows")
+            null
+        } finally {
+            parcel.recycle()
+        }
+    }
+
+    private data class HeaderKey(
+        val settings: WidgetPreferences.WidgetHeaderSettings,
+        val filterId: String?,
+        val filterTitle: String,
+        val writable: Boolean,
+        val rowOpacity: Int,
+        val footerOpacity: Int,
+        val densityDpi: Int,
+        val fontScale: Float,
+        val layoutDirection: Int,
+    )
+
+    private data class WidgetContent(
+        val views: RemoteViews,
+        val items: RemoteCollectionItems,
+        val header: HeaderKey,
+    )
+
+    private data class PublishedWidget(
+        val header: HeaderKey,
+        val fingerprint: ByteArray?,
+    )
+
+    private suspend fun createWidget(context: Context, id: Int, options: Bundle): WidgetContent {
         val widgetPreferences = WidgetPreferences(context, preferences, id)
         val settings = widgetPreferences.getWidgetHeaderSettings()
         widgetPreferences.setCompact(
@@ -150,15 +241,22 @@ class WidgetRenderer @Inject constructor(
             headerFormatter = headerFormatter,
         )
         val items = builder.buildItems()
-        RemoteViewsCompat.setRemoteAdapter(
-            context = context,
-            remoteViews = remoteViews,
-            appWidgetId = id,
-            viewId = R.id.list_view,
-            items = items
+        val configuration = context.resources.configuration
+        return WidgetContent(
+            views = remoteViews,
+            items = items,
+            header = HeaderKey(
+                settings = settings,
+                filterId = filterId,
+                filterTitle = filter.title.toString(),
+                writable = filter.isWritable,
+                rowOpacity = widgetPreferences.rowOpacity,
+                footerOpacity = widgetPreferences.footerOpacity,
+                densityDpi = configuration.densityDpi,
+                fontScale = configuration.fontScale,
+                layoutDirection = configuration.layoutDirection,
+            ),
         )
-
-        return remoteViews
     }
 
     private fun RemoteViews.setupHeader(
