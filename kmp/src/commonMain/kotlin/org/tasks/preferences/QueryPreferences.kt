@@ -31,6 +31,9 @@ interface QueryPreferences {
 
     var completedTasksAtBottom: Boolean
 
+    val showEmptyTagGroups: Boolean
+        get() = false
+
     val isPerListSortEnabled: Boolean
         get() = false
 }

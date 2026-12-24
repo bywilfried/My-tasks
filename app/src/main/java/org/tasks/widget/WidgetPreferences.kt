@@ -244,6 +244,9 @@ class WidgetPreferences(
         set(sortMode) {
             setInt(R.string.p_widget_sort, sortMode)
         }
+    override val showEmptyTagGroups: Boolean
+        get() = getBoolean(R.string.p_widget_show_empty_tag_groups, false)
+
     override var groupMode: Int
         get() = getInt(R.string.p_widget_group, SortHelper.SORT_DUE)
         set(groupMode) {
@@ -327,6 +330,7 @@ class WidgetPreferences(
             R.string.p_widget_tag_group_font_size,
             R.string.p_widget_tag_group_padding,
             R.string.p_widget_tag_group_color,
+            R.string.p_widget_show_empty_tag_groups,
             R.string.p_widget_show_due_date,
             R.string.p_widget_show_full_task_title,
             R.string.p_widget_show_dividers,

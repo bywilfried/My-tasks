@@ -591,6 +591,9 @@ class Preferences @JvmOverloads constructor(
         get() = getInt(R.string.p_sort_mode, SortHelper.SORT_DUE)
         set(value) { setInt(R.string.p_sort_mode, value) }
 
+    override val showEmptyTagGroups: Boolean
+        get() = getBoolean(R.string.p_show_empty_tag_groups, false)
+
     override var groupMode: Int
         get() = getInt(R.string.p_group_mode, SortHelper.SORT_DUE)
         set(value) { setInt(R.string.p_group_mode, value) }

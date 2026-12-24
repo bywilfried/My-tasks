@@ -378,4 +378,6 @@
   <string name="p_widget_tag_group_font_size">widget_tag_group_font_size</string>
   <string name="p_widget_tag_group_padding">widget_tag_group_padding</string>
   <string name="p_widget_tag_group_color">widget_tag_group_color</string>
+  <string name="p_show_empty_tag_groups">show_empty_tag_groups</string>
+  <string name="p_widget_show_empty_tag_groups">widget_show_empty_tag_groups</string>
 </resources>

@@ -24,6 +24,7 @@ internal object TagGrouping {
         mode: Int,
         ascending: Boolean = true,
         completedAtBottom: Boolean = true,
+        showEmptyGroups: Boolean = false,
     ): List<Group> {
         require(SortHelper.isTagGroup(mode))
         val byUid = tags.mapNotNull { tag ->
@@ -101,6 +102,16 @@ internal object TagGrouping {
                 }
             }
             ancestors.add(task)
+        }
+        if (showEmptyGroups) {
+            // Tags are global; a selected list restricts task rows, not which
+            // existing tag can be used to create a new task in that list.
+            byUid.values.forEach { id ->
+                if (!byId[id]?.name.isNullOrBlank()) {
+                    sections.getOrPut(id) { linkedMapOf() }
+                }
+            }
+            sections.getOrPut(UNTAGGED) { linkedMapOf() }
         }
         val ordered = sections.keys.filter { it > 0 }.sortedWith(
             compareBy<Long> { byId[it]?.name.orEmpty().lowercase() }.thenBy { it },

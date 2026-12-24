@@ -116,6 +116,11 @@ class WidgetSettings : InjectingPreferenceFragment() {
             localBroadcastManager.reconfigureWidget(appWidgetId)
             true
         }
+        setupCheckbox(R.string.p_widget_show_empty_tag_groups, false).setOnPreferenceChangeListener { preference, value ->
+            preferences.setBoolean(preference.key, value as Boolean)
+            localBroadcastManager.reconfigureWidget(appWidgetId)
+            true
+        }
         setupCheckbox(R.string.p_widget_show_checkboxes)
         setupCheckbox(R.string.p_widget_show_dividers)
         setupCheckbox(R.string.p_widget_show_subtasks)

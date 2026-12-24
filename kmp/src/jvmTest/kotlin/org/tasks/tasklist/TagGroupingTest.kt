@@ -23,6 +23,36 @@ class TagGroupingTest {
     private fun group(mode: Int) = TagGrouping.group(tasks, tags, mode).associateBy { it.id }
 
     @Test
+    fun emptyGroupsAreOptionalInAllThreeModes() {
+        for (mode in listOf(SortHelper.GROUP_TAG_PARENT, SortHelper.GROUP_TAG_INDEPENDENT, SortHelper.GROUP_TAG_HYBRID)) {
+            assertTrue(TagGrouping.group(emptyList(), tags, mode).isEmpty())
+            val data = SectionedDataSource(
+                groupMode = mode, tags = tags, showEmptyTagGroups = true,
+            )
+            assertEquals(4, data.size)
+            assertEquals(0, data.taskCount)
+            assertEquals(listOf(10L, 20L, 30L, 0L), data.getSectionValues())
+            assertTrue((0 until data.size).all(data::isHeader))
+        }
+    }
+
+    @Test
+    fun completingLastTaskKeepsEmptyTagWhenEnabled() {
+        val completed = root.copy(task = root.task.copy(completionDate = 100L))
+        val groups = TagGrouping.group(
+            listOf(completed), tags, SortHelper.GROUP_TAG_PARENT, showEmptyGroups = true,
+        ).associateBy { it.id }
+        assertTrue(groups.getValue(10).rows.isEmpty())
+        assertEquals(1, groups.getValue(SectionedDataSource.HEADER_COMPLETED).rows.size)
+    }
+
+    @Test
+    fun emptyGroupsDoNotInventCompletedGroup() {
+        val groups = TagGrouping.group(emptyList(), tags, SortHelper.GROUP_TAG_PARENT, showEmptyGroups = true)
+        assertTrue(groups.none { it.id == SectionedDataSource.HEADER_COMPLETED })
+    }
+
+    @Test
     fun parentModeKeepsAllDescendantsUnderEachRootTag() {
         val groups = group(SortHelper.GROUP_TAG_PARENT)
         assertEquals(setOf(10L, 30L), groups.keys)
