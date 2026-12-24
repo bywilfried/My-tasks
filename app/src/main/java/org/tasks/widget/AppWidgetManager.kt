@@ -31,10 +31,10 @@ class AppWidgetManager @Inject constructor(
         }
         Log.i("TasksWidgetRefresh", "request ids=${appWidgetIds.joinToString()}")
         Timber.d("rebuildWidgets(${appWidgetIds.joinToString()})")
-        val manager = appWidgetManager ?: return
+        if (appWidgetManager == null) return
         EntryPointAccessors.fromApplication(context.applicationContext, WidgetRendererEntryPoint::class.java)
             .widgetRenderer()
-            .requestUpdate(manager, appWidgetIds)
+            .requestUpdate(appWidgetIds)
     }
 
     // Keep platform delivery for package replacement, when no activity is running.

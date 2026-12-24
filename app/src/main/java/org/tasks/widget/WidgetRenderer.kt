@@ -18,6 +18,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.tasks.R
@@ -53,12 +54,28 @@ class WidgetRenderer @Inject constructor(
 ) {
     private val updateLock = Mutex()
 
-    /** Internal refreshes do not need to wait for an Android broadcast to be delivered. */
-    fun requestUpdate(appWidgetManager: AppWidgetManager, ids: IntArray) {
+    // Merge duplicate direct requests while a render is in progress. Never delay the first request.
+    private val pendingIds = linkedSetOf<Int>()
+    private val refreshSignal = Channel<Unit>(Channel.CONFLATED)
+
+    init {
         scope.launch(Dispatchers.IO) {
-            Log.i("TasksWidgetRefresh", "direct start ids=${ids.joinToString()}")
-            update(appWidgetManager, ids.toList()) { appWidgetManager.getAppWidgetOptions(it) }
+            for (ignored in refreshSignal) {
+                val ids = synchronized(pendingIds) {
+                    pendingIds.toList().also { pendingIds.clear() }
+                }
+                if (ids.isEmpty()) continue
+                val manager = AppWidgetManager.getInstance(context) ?: continue
+                Log.i("TasksWidgetRefresh", "direct start ids=${ids.joinToString()}")
+                update(manager, ids) { manager.getAppWidgetOptions(it) }
+            }
         }
+    }
+
+    /** Internal refreshes do not need to wait for an Android broadcast to be delivered. */
+    fun requestUpdate(ids: IntArray) {
+        synchronized(pendingIds) { ids.forEach { pendingIds.add(it) } }
+        refreshSignal.trySend(Unit)
     }
 
     suspend fun update(

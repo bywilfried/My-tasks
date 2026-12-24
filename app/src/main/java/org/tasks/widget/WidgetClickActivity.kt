@@ -1,6 +1,7 @@
 package org.tasks.widget
 
 import android.os.Bundle
+import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.todoroo.astrid.activity.MainActivity.Companion.FINISH_AFFINITY
@@ -13,7 +14,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.tasks.R
 import org.tasks.analytics.Firebase
-import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.dialogs.BaseDateTimePicker.OnDismissHandler
 import org.tasks.dialogs.DateTimePicker.Companion.newDateTimePicker
 import org.tasks.filters.Filter
@@ -28,7 +28,7 @@ class WidgetClickActivity : AppCompatActivity(), OnDismissHandler {
     @Inject lateinit var taskCompleter: TaskCompleter
     @Inject lateinit var taskDao: TaskDao
     @Inject lateinit var taskSaver: TaskSaver
-    @Inject lateinit var refreshBroadcaster: RefreshBroadcaster
+    @Inject lateinit var widgetManager: AppWidgetManager
     @Inject lateinit var preferences: Preferences
     @Inject lateinit var firebase: Firebase
     @Inject lateinit var defaultFilterProvider: DefaultFilterProvider
@@ -50,6 +50,7 @@ class WidgetClickActivity : AppCompatActivity(), OnDismissHandler {
             finish()
             return
         }
+        Log.i("TasksWidgetRefresh", "click widget=$widgetId action=$action task=${intent.getLongExtra(EXTRA_TASK_ID, 0L)}")
         when (action) {
             COMPLETE_TASK -> {
                 val taskId = intent.getLongExtra(EXTRA_TASK_ID, 0L)
@@ -58,6 +59,7 @@ class WidgetClickActivity : AppCompatActivity(), OnDismissHandler {
                 if (taskId > 0) {
                     appScope.launch {
                         taskCompleter.setComplete(taskId, completed)
+                        refreshClickedWidget("complete_task", taskId)
                         firebase.completeTask("widget")
                     }
                 }
@@ -102,6 +104,7 @@ class WidgetClickActivity : AppCompatActivity(), OnDismissHandler {
                 if (taskId > 0) {
                     appScope.launch {
                         taskSaver.setCollapsed(taskId, collapsed)
+                        refreshClickedWidget("toggle_subtasks", taskId)
                     }
                 }
                 finish()
@@ -143,7 +146,8 @@ class WidgetClickActivity : AppCompatActivity(), OnDismissHandler {
                     collapsed.remove(group)
                 }
                 widgetPreferences.collapsed = collapsed
-                refreshBroadcaster.broadcastRefresh()
+                // Group expansion is a preference of this widget, not a task change.
+                refreshClickedWidget("toggle_group", group)
                 finish()
             }
             else -> {
@@ -151,6 +155,11 @@ class WidgetClickActivity : AppCompatActivity(), OnDismissHandler {
                 finish()
             }
         }
+    }
+
+    private fun refreshClickedWidget(action: String, id: Long) {
+        Log.i("TasksWidgetRefresh", "click applied widget=$widgetId action=$action id=$id")
+        if (widgetId > 0) widgetManager.rebuildWidgets(widgetId)
     }
 
     private fun logWidgetClick(type: String) {
