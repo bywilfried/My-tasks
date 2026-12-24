@@ -885,11 +885,17 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         }
     }
 
-    private fun createNewTask() = lifecycleScope.launch {
+    fun createTaskInTagGroup(groupId: Long) {
+        createNewTask(groupId)
+    }
+
+    private fun createNewTask(groupId: Long? = null) = lifecycleScope.launch {
         if (hasWritableList) {
+            val task = if (groupId == null) addTask("")
+                else taskCreator.createInTagGroup(filter, groupId) ?: return@launch
             shortcutManager.reportShortcutUsed(ShortcutManager.SHORTCUT_NEW_TASK)
-            onTaskListItemClicked(addTask(""))
-            firebase.addTask("fab")
+            onTaskListItemClicked(task)
+            firebase.addTask(if (groupId == null) "fab" else "tag_group")
         } else {
             Timber.e("createNewTask(): No writable list")
             val account = caldavDao.getOrCreateAccountForNewList(tasksAccountDataRepository)

@@ -16,6 +16,7 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.widget.RemoteViewsCompat.RemoteCollectionItems
 import com.todoroo.andlib.utility.AndroidUtilities.atLeastAndroid16
 import com.todoroo.astrid.core.SortHelper
+import com.todoroo.astrid.service.TaskCreator
 import com.todoroo.astrid.subtasks.SubtasksHelper
 import org.tasks.BuildConfig
 import org.tasks.R
@@ -124,6 +125,19 @@ internal class TasksWidgetBuilder(
                     R.drawable.ic_keyboard_arrow_up_black_18dp
                 }
             )
+            val canAdd = isTagHeader && header != null && TaskCreator.canCreateInTagGroup(filter, sortGroup)
+            setViewVisibility(R.id.add_group_task, if (canAdd) View.VISIBLE else View.GONE)
+            if (canAdd) {
+                val buttonPadding = (8 * density).roundToInt()
+                setViewPadding(R.id.add_group_task, buttonPadding, pad, buttonPadding, pad)
+                setColorFilter(R.id.add_group_task, headerColor)
+                setOnClickFillInIntent(
+                    R.id.add_group_task,
+                    Intent(WidgetClickActivity.ADD_GROUP_TASK)
+                        .putExtra(WidgetClickActivity.EXTRA_WIDGET, widgetId)
+                        .putExtra(WidgetClickActivity.EXTRA_GROUP, sortGroup)
+                )
+            }
             setColorFilter(R.id.arrow, headerColor)
             setTextColor(
                 R.id.header,

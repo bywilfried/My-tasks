@@ -785,7 +785,11 @@ class MainActivity : AppCompatActivity() {
             firebase.addTask(source ?: "unknown")
             intent.removeExtra(CREATE_TASK)
             intent.removeExtra(CREATE_SOURCE)
-            taskCreator.createWithValues(filter ?: defaultFilterProvider.getDefaultList(), "")
+            val groupId = if (intent.hasExtra(CREATE_TAG_GROUP)) intent.getLongExtra(CREATE_TAG_GROUP, -1) else null
+            intent.removeExtra(CREATE_TAG_GROUP)
+            val target = filter ?: defaultFilterProvider.getDefaultList()
+            if (groupId == null) taskCreator.createWithValues(target, "")
+            else taskCreator.createInTagGroup(target, groupId)
         }
 
         intent.hasExtra(OPEN_TASK) -> {
@@ -881,6 +885,7 @@ class MainActivity : AppCompatActivity() {
         const val LOAD_FILTER = "load_filter"
         const val CREATE_TASK = "open_task" // $NON-NLS-1$
         const val CREATE_SOURCE = "create_source"
+        const val CREATE_TAG_GROUP = "create_tag_group"
         const val OPEN_TASK = "open_new_task" // $NON-NLS-1$
         const val REMOVE_TASK = "remove_task"
         const val FINISH_AFFINITY = "finish_affinity"

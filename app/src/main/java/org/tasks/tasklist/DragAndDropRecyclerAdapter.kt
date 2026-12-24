@@ -75,7 +75,7 @@ class DragAndDropRecyclerAdapter(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder = if (viewType == 1) {
-        viewHolderFactory.newHeaderViewHolder(parent, this::toggleGroup)
+        viewHolderFactory.newHeaderViewHolder(parent, this::toggleGroup, taskList::createTaskInTagGroup)
     } else {
         super.onCreateViewHolder(parent, viewType)
     }

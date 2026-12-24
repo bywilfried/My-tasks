@@ -138,6 +138,23 @@ class TaskCreator @Inject constructor(
         create(mapFromSerializedString(filter?.valuesForNewTasks), title, parseTitle, applyDefaults)
 
     /**
+     * Create a draft for an explicit tag section, keeping all other defaults from
+     * the selected filter (in particular its calendar/list).
+     */
+    suspend fun createInTagGroup(filter: Filter?, groupId: Long): Task? {
+        if (!canCreateInTagGroup(filter, groupId)) return null
+        val requiredTag = mapFromSerializedString(filter?.valuesForNewTasks)?.get(Tag.KEY) as? String
+        val groupTag = if (groupId > 0) {
+            tagDataDao.getById(groupId)?.name?.takeIf { it.isNotBlank() } ?: return null
+        } else null
+        val task = createWithValues(filter, "", parseTitle = false)
+        // Explicit sections override default tags, but retain a tag required by
+        // the current filter. "Without tag" intentionally bypasses default tags.
+        task.putTransitory(Tag.KEY, ArrayList(listOfNotNull(requiredTag, groupTag).distinct()))
+        return task
+    }
+
+    /**
      * Create task from the given content values, saving it. This version doesn't need to start with a
      * base task model.
      */
@@ -212,6 +229,10 @@ class TaskCreator @Inject constructor(
     }
 
     companion object {
+        fun canCreateInTagGroup(filter: Filter?, groupId: Long): Boolean =
+            filter?.isWritable != false && groupId >= 0 &&
+                (groupId != 0L || mapFromSerializedString(filter?.valuesForNewTasks)?.get(Tag.KEY) == null)
+
         private fun Any?.substitute(): String? =
             (this as? String)?.let { PermaSql.replacePlaceholdersForNewTask(it) }
     }

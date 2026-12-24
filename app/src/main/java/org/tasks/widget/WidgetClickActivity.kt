@@ -5,6 +5,8 @@ import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.todoroo.astrid.activity.MainActivity.Companion.FINISH_AFFINITY
+import com.todoroo.astrid.activity.MainActivity.Companion.CREATE_TAG_GROUP
+import com.todoroo.astrid.service.TaskCreator
 import org.tasks.data.dao.TaskDao
 import org.tasks.data.TaskSaver
 import org.tasks.injection.ApplicationScope
@@ -132,6 +134,20 @@ class WidgetClickActivity : AppCompatActivity(), OnDismissHandler {
                     }
                 }
             }
+            ADD_GROUP_TASK -> {
+                val group = intent.getLongExtra(EXTRA_GROUP, -1)
+                lifecycleScope.launch {
+                    val filter = widgetFilter()
+                    if (TaskCreator.canCreateInTagGroup(filter, group)) {
+                        startActivity(
+                            TaskIntents.getNewTaskIntent(this@WidgetClickActivity, filter, "widget_tag_group")
+                                .putExtra(CREATE_TAG_GROUP, group)
+                                .putExtra(FINISH_AFFINITY, true)
+                        )
+                    }
+                    finish()
+                }
+            }
             TOGGLE_GROUP -> {
                 val group = intent.getLongExtra(EXTRA_GROUP, -1)
                 val setCollapsed = intent.getBooleanExtra(EXTRA_COLLAPSED, false)
@@ -181,6 +197,7 @@ class WidgetClickActivity : AppCompatActivity(), OnDismissHandler {
         const val TOGGLE_SUBTASKS = "TOGGLE_SUBTASKS"
         const val RESCHEDULE_TASK = "RESCHEDULE_TASK"
         const val TOGGLE_GROUP = "TOGGLE_GROUP"
+        const val ADD_GROUP_TASK = "ADD_GROUP_TASK"
         const val EXTRA_TASK_ID = "extra_task_id"
         const val EXTRA_COLLAPSED = "extra_collapsed"
         const val EXTRA_COMPLETED = "extra_completed"

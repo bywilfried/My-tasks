@@ -7,6 +7,7 @@ import android.util.TypedValue
 import androidx.core.graphics.ColorUtils
 import com.google.android.material.color.MaterialColors
 import com.todoroo.astrid.core.SortHelper
+import com.todoroo.astrid.service.TaskCreator
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
@@ -20,9 +21,11 @@ class HeaderViewHolder(
         private val context: Context,
         view: View,
         private val preferences: Preferences,
-        callback: (Long) -> Unit
+        callback: (Long) -> Unit,
+        onAddTask: (Long) -> Unit,
 ) : RecyclerView.ViewHolder(view) {
     private val title: TextView = view.findViewById(R.id.header)
+    private val add: ImageView = view.findViewById(R.id.add_group_task)
     private val chevron: ImageView = view.findViewById(R.id.chevron)
     private val row = view.findViewById<View>(R.id.header_row)
     private val defaultTypeface = title.typeface
@@ -62,6 +65,9 @@ class HeaderViewHolder(
             val padding = (preferences.getInt(R.string.p_tag_group_padding, 4).coerceIn(0, 16) * context.resources.displayMetrics.density).roundToInt()
             title.setPaddingRelative(title.paddingStart, if (isTagHeader) padding else titlePadding.first, title.paddingEnd, if (isTagHeader) padding else titlePadding.second)
             chevron.setPaddingRelative(chevron.paddingStart, if (isTagHeader) padding else chevronPadding.first, chevron.paddingEnd, if (isTagHeader) padding else chevronPadding.second)
+            add.visibility = if (isTagHeader && TaskCreator.canCreateInTagGroup(filter, section.value)) View.VISIBLE else View.GONE
+            add.setColorFilter(color)
+            add.setPaddingRelative(add.paddingStart, padding, add.paddingEnd, padding)
             row.setBackgroundColor(background ?: if (isTagHeader) ColorUtils.setAlphaComponent(color, 20) else Color.TRANSPARENT)
             chevron.setColorFilter(if (isTagHeader) color else MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant, 0))
             rotation = if (section.collapsed) -180f else 0f
@@ -75,6 +81,7 @@ class HeaderViewHolder(
     }
 
     init {
+        add.setOnClickListener { onAddTask(sortGroup) }
         row.setOnClickListener {
             rotate()
             callback(sortGroup)

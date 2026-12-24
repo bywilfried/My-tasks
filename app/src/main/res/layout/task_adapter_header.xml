@@ -21,6 +21,17 @@
         app:fontFamily="sans-serif-medium" />
 
     <ImageView
+        android:id="@+id/add_group_task"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/action_create_new_task"
+        android:src="@drawable/ic_outline_add_24px"
+        android:visibility="gone" />
+
+    <ImageView
         android:id="@+id/chevron"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
