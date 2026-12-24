@@ -23,6 +23,29 @@ class TagGroupingTest {
     private fun group(mode: Int) = TagGrouping.group(tasks, tags, mode).associateBy { it.id }
 
     @Test
+    fun selectedEmptyGroupsDoNotHidePopulatedGroups() {
+        for (mode in listOf(SortHelper.GROUP_TAG_PARENT, SortHelper.GROUP_TAG_INDEPENDENT, SortHelper.GROUP_TAG_HYBRID)) {
+            val groups = TagGrouping.group(
+                listOf(root), tags, mode, showEmptyGroups = true,
+                emptyTagGroupSelection = setOf("shopping"),
+            ).associateBy { it.id }
+            assertEquals(setOf(10L, 20L, 30L), groups.keys)
+            assertTrue(groups.getValue(20L).rows.isEmpty())
+            assertEquals(1, groups.getValue(10L).rows.size)
+        }
+    }
+
+    @Test
+    fun explicitEmptySelectionAndUntaggedSelection() {
+        val noGroups = TagGrouping.group(emptyList(), tags, SortHelper.GROUP_TAG_PARENT,
+            showEmptyGroups = true, emptyTagGroupSelection = emptySet())
+        assertTrue(noGroups.isEmpty())
+        val untagged = TagGrouping.group(emptyList(), tags, SortHelper.GROUP_TAG_PARENT,
+            showEmptyGroups = true, emptyTagGroupSelection = setOf(org.tasks.preferences.EmptyTagGroupSelection.UNTAGGED))
+        assertEquals(listOf(0L), untagged.map { it.id })
+    }
+
+    @Test
     fun emptyGroupsAreOptionalInAllThreeModes() {
         for (mode in listOf(SortHelper.GROUP_TAG_PARENT, SortHelper.GROUP_TAG_INDEPENDENT, SortHelper.GROUP_TAG_HYBRID)) {
             assertTrue(TagGrouping.group(emptyList(), tags, mode).isEmpty())

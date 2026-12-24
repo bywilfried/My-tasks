@@ -15,6 +15,7 @@ class SectionedDataSource(
     private val tags: List<org.tasks.data.entity.TagData> = emptyList(),
     private val groupAscending: Boolean = true,
     private val showEmptyTagGroups: Boolean = false,
+    private val emptyTagGroupSelection: Set<String>? = null,
 ): List<UiItem> {
     private val tasks = tasks.toMutableList()
 
@@ -117,7 +118,7 @@ class SectionedDataSource(
     fun removeAt(position: Int): TaskContainer = tasks.removeAt(sectionedPositionToPosition(position))
 
     private fun getTagSections(): MutableMap<Int, AdapterSection> {
-        val groups = TagGrouping.group(tasks, tags, groupMode, groupAscending, completedAtBottom, showEmptyTagGroups)
+        val groups = TagGrouping.group(tasks, tags, groupMode, groupAscending, completedAtBottom, showEmptyTagGroups, emptyTagGroupSelection)
         val tagColors = tags.associate { it.id to it.color }
         tasks.clear()
         val headers = groups.map { group ->

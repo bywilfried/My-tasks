@@ -19,6 +19,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import org.tasks.data.dao.TagDataDao
+import org.tasks.dialogs.showEmptyTagGroupSelectionDialog
 import androidx.fragment.compose.content
 import dagger.hilt.android.AndroidEntryPoint
 import org.tasks.R
@@ -31,6 +35,7 @@ import javax.inject.Inject
 class TaskListPreferences : Fragment() {
 
     @Inject lateinit var theme: Theme
+    @Inject lateinit var tagDataDao: TagDataDao
 
     private val viewModel: TaskListPreferencesViewModel by viewModels()
 
@@ -47,6 +52,15 @@ class TaskListPreferences : Fragment() {
                 tagGroupPadding = viewModel.tagGroupPadding,
                 tagGroupColor = viewModel.tagGroupColor,
                 showEmptyTagGroups = viewModel.showEmptyTagGroups,
+                emptyTagGroupSelectionCount = viewModel.emptyTagGroupSelection?.size,
+                onSelectEmptyTagGroups = {
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        showEmptyTagGroupSelectionDialog(
+                            requireContext(), tagDataDao.tagDataOrderedByName(),
+                            viewModel.emptyTagGroupSelection, viewModel::updateEmptyTagGroupSelection,
+                        )
+                    }
+                },
                 showFullTitle = viewModel.showFullTitle,
                 showDescription = viewModel.showDescription,
                 showFullDescription = viewModel.showFullDescription,

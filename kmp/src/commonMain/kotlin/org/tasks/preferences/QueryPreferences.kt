@@ -34,6 +34,9 @@ interface QueryPreferences {
     val showEmptyTagGroups: Boolean
         get() = false
 
+    val emptyTagGroupSelection: Set<String>?
+        get() = null
+
     val isPerListSortEnabled: Boolean
         get() = false
 }

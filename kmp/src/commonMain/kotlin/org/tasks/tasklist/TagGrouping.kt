@@ -3,6 +3,7 @@ package org.tasks.tasklist
 import com.todoroo.astrid.core.SortHelper
 import org.tasks.data.TaskContainer
 import org.tasks.data.entity.TagData
+import org.tasks.preferences.EmptyTagGroupSelection
 
 /**
  * Presentation-only grouping. The same task ID can appear in several sections;
@@ -25,6 +26,7 @@ internal object TagGrouping {
         ascending: Boolean = true,
         completedAtBottom: Boolean = true,
         showEmptyGroups: Boolean = false,
+        emptyTagGroupSelection: Set<String>? = null,
     ): List<Group> {
         require(SortHelper.isTagGroup(mode))
         val byUid = tags.mapNotNull { tag ->
@@ -106,12 +108,16 @@ internal object TagGrouping {
         if (showEmptyGroups) {
             // Tags are global; a selected list restricts task rows, not which
             // existing tag can be used to create a new task in that list.
-            byUid.values.forEach { id ->
-                if (!byId[id]?.name.isNullOrBlank()) {
+            byUid.forEach { (uid, id) ->
+                if (!byId[id]?.name.isNullOrBlank() &&
+                    (emptyTagGroupSelection == null || uid in emptyTagGroupSelection)
+                ) {
                     sections.getOrPut(id) { linkedMapOf() }
                 }
             }
-            sections.getOrPut(UNTAGGED) { linkedMapOf() }
+            if (emptyTagGroupSelection == null || EmptyTagGroupSelection.UNTAGGED in emptyTagGroupSelection) {
+                sections.getOrPut(UNTAGGED) { linkedMapOf() }
+            }
         }
         val ordered = sections.keys.filter { it > 0 }.sortedWith(
             compareBy<Long> { byId[it]?.name.orEmpty().lowercase() }.thenBy { it },

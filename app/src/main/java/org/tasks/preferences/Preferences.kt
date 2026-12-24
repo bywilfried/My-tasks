@@ -594,6 +594,13 @@ class Preferences @JvmOverloads constructor(
     override val showEmptyTagGroups: Boolean
         get() = getBoolean(R.string.p_show_empty_tag_groups, false)
 
+    override val emptyTagGroupSelection: Set<String>?
+        get() = EmptyTagGroupSelection.decode(getStringValue(R.string.p_empty_tag_group_selection))
+
+    fun setEmptyTagGroupSelection(selection: Set<String>?) {
+        setString(R.string.p_empty_tag_group_selection, EmptyTagGroupSelection.encode(selection))
+    }
+
     override var groupMode: Int
         get() = getInt(R.string.p_group_mode, SortHelper.SORT_DUE)
         set(value) { setInt(R.string.p_group_mode, value) }

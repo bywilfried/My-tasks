@@ -380,4 +380,6 @@
   <string name="p_widget_tag_group_color">widget_tag_group_color</string>
   <string name="p_show_empty_tag_groups">show_empty_tag_groups</string>
   <string name="p_widget_show_empty_tag_groups">widget_show_empty_tag_groups</string>
+  <string name="p_empty_tag_group_selection">empty_tag_group_selection</string>
+  <string name="p_widget_empty_tag_group_selection">widget_empty_tag_group_selection</string>
 </resources>

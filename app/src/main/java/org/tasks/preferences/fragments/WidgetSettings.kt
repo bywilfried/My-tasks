@@ -11,6 +11,8 @@ import androidx.preference.SwitchPreferenceCompat
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import org.tasks.LocalBroadcastManager
+import org.tasks.data.dao.TagDataDao
+import org.tasks.dialogs.showEmptyTagGroupSelectionDialog
 import org.tasks.R
 import org.tasks.compose.FilterSelectionActivity.Companion.launch
 import org.tasks.compose.FilterSelectionActivity.Companion.registerForFilterPickerResult
@@ -51,6 +53,7 @@ class WidgetSettings : InjectingPreferenceFragment() {
 
     @Inject lateinit var defaultFilterProvider: DefaultFilterProvider
     @Inject lateinit var preferences: Preferences
+    @Inject lateinit var tagDataDao: TagDataDao
     @Inject lateinit var localBroadcastManager: LocalBroadcastManager
 
     private lateinit var widgetPreferences: WidgetPreferences
@@ -116,7 +119,24 @@ class WidgetSettings : InjectingPreferenceFragment() {
             localBroadcastManager.reconfigureWidget(appWidgetId)
             true
         }
-        setupCheckbox(R.string.p_widget_show_empty_tag_groups, false).setOnPreferenceChangeListener { preference, value ->
+        val showEmptyTagGroups = setupCheckbox(R.string.p_widget_show_empty_tag_groups, false)
+        val emptyTagSelection = findPreference(R.string.p_widget_empty_tag_group_selection)
+        emptyTagSelection.dependency = showEmptyTagGroups.key
+        emptyTagSelection.summary = widgetPreferences.emptyTagGroupSelection?.size?.toString()
+        emptyTagSelection.setOnPreferenceClickListener {
+            lifecycleScope.launch {
+                showEmptyTagGroupSelectionDialog(
+                    requireContext(), tagDataDao.tagDataOrderedByName(),
+                    widgetPreferences.emptyTagGroupSelection,
+                ) { selection ->
+                    widgetPreferences.setEmptyTagGroupSelection(selection)
+                    emptyTagSelection.summary = selection?.size?.toString()
+                    localBroadcastManager.reconfigureWidget(appWidgetId)
+                }
+            }
+            true
+        }
+        showEmptyTagGroups.setOnPreferenceChangeListener { preference, value ->
             preferences.setBoolean(preference.key, value as Boolean)
             localBroadcastManager.reconfigureWidget(appWidgetId)
             true

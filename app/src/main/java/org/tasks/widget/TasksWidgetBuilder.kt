@@ -350,6 +350,7 @@ internal class TasksWidgetBuilder(
             tags = headerFormatter.tagGroups(settings.groupMode),
             groupAscending = widgetPreferences.groupAscending,
             showEmptyTagGroups = widgetPreferences.showEmptyTagGroups,
+            emptyTagGroupSelection = widgetPreferences.emptyTagGroupSelection,
         )
         if (filter.supportsSorting()) {
             tasks.formatHeaders {

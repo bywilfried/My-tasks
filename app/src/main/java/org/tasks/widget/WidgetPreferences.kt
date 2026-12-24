@@ -9,6 +9,7 @@ import com.todoroo.astrid.service.Upgrader.Companion.getLegacyColor
 import org.tasks.R
 import org.tasks.extensions.Context.isNightMode
 import org.tasks.preferences.Preferences
+import org.tasks.preferences.EmptyTagGroupSelection
 import org.tasks.preferences.QueryPreferences
 import org.tasks.tasklist.SectionedDataSource.Companion.HEADER_COMPLETED
 import timber.log.Timber
@@ -247,6 +248,13 @@ class WidgetPreferences(
     override val showEmptyTagGroups: Boolean
         get() = getBoolean(R.string.p_widget_show_empty_tag_groups, false)
 
+    override val emptyTagGroupSelection: Set<String>?
+        get() = EmptyTagGroupSelection.decode(getString(R.string.p_widget_empty_tag_group_selection))
+
+    fun setEmptyTagGroupSelection(selection: Set<String>?) {
+        preferences.setString(getKey(R.string.p_widget_empty_tag_group_selection), EmptyTagGroupSelection.encode(selection))
+    }
+
     override var groupMode: Int
         get() = getInt(R.string.p_widget_group, SortHelper.SORT_DUE)
         set(groupMode) {
@@ -331,6 +339,7 @@ class WidgetPreferences(
             R.string.p_widget_tag_group_padding,
             R.string.p_widget_tag_group_color,
             R.string.p_widget_show_empty_tag_groups,
+            R.string.p_widget_empty_tag_group_selection,
             R.string.p_widget_show_due_date,
             R.string.p_widget_show_full_task_title,
             R.string.p_widget_show_dividers,

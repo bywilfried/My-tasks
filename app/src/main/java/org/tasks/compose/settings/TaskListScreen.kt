@@ -65,6 +65,8 @@ fun TaskListScreen(
     onTagChips: (Boolean) -> Unit,
     showEmptyTagGroups: Boolean = false,
     onShowEmptyTagGroups: (Boolean) -> Unit = {},
+    emptyTagGroupSelectionCount: Int? = null,
+    onSelectEmptyTagGroups: () -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -188,12 +190,21 @@ fun TaskListScreen(
                     onCheckedChange = onTagGroupColor,
                 )
             }
-            SettingsItemCard(position = CardPosition.Last) {
+            SettingsItemCard(position = if (showEmptyTagGroups) CardPosition.Middle else CardPosition.Last) {
                 SwitchPreferenceRow(
                     title = stringResource(R.string.show_empty_tag_groups),
                     checked = showEmptyTagGroups,
                     onCheckedChange = onShowEmptyTagGroups,
                 )
+            }
+            if (showEmptyTagGroups) {
+                SettingsItemCard(position = CardPosition.Last) {
+                    PreferenceRow(
+                        title = stringResource(R.string.tags),
+                        summary = emptyTagGroupSelectionCount?.toString() ?: "",
+                        onClick = onSelectEmptyTagGroups,
+                    )
+                }
             }
         }
 

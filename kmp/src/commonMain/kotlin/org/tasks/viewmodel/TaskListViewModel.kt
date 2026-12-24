@@ -200,6 +200,7 @@ open class TaskListViewModel(
                     tags = headerFormatter.tagGroups(prefs.groupMode),
                     groupAscending = prefs.groupAscending,
                     showEmptyTagGroups = prefs.showEmptyTagGroups,
+                    emptyTagGroupSelection = prefs.emptyTagGroupSelection,
                 )
                 if (queriedState.filter.supportsSorting()) {
                     val dateFormatter = DateFormatter.create(is24HourFormat = false)
