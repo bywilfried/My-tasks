@@ -7,6 +7,7 @@
 
   <RelativeLayout
     android:id="@+id/widget_header"
+    android:background="@color/widget_background_follow_system"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal">
@@ -38,6 +39,7 @@
         android:id="@+id/widget_title"
         android:layout_height="wrap_content"
         style="@style/WidgetTitle"
+        android:text="@string/app_name"
         android:layout_toEndOf="@id/widget_change_list"
         android:layout_toStartOf="@id/widget_reconfigure"
         android:maxLines="1"
@@ -48,6 +50,7 @@
 
   <ListView
     android:id="@+id/widget_task_list_v3"
+    android:background="@color/widget_background_follow_system"
     android:layout_below="@id/widget_header"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
