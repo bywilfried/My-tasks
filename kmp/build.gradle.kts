@@ -271,9 +271,16 @@ android {
         minSdk = libs.versions.android.minSdk.get().toInt()
         buildConfigField("int", "VERSION_CODE", "$appVersionCode")
         buildConfigField("String", "VERSION_NAME", "\"$appVersionName\"")
-        buildConfigField("String", "APPLICATION_ID", "\"${libs.versions.applicationId.get()}\"")
+        buildConfigField("String", "APPLICATION_ID", "\"com.bywilfried.tasks\"")
         val tasks_dev_url: String? by project
         buildConfigField("String", "DEV_URL", "\"${tasks_dev_url ?: ""}\"")
+    }
+
+    buildTypes {
+        debug {
+            buildConfigField("String", "APPLICATION_ID", "\"com.bywilfried.tasksdev\"")
+            buildConfigField("String", "VERSION_NAME", "\"$appVersionName-dev\"")
+        }
     }
 
     packaging {

@@ -51,8 +51,8 @@ android {
     compileSdkMinor = libs.versions.android.compileSdkMinor.get().toInt()
 
     defaultConfig {
-        testApplicationId = "org.tasks.test"
-        applicationId = libs.versions.applicationId.get()
+        testApplicationId = "com.bywilfried.tasks.test"
+        applicationId = "com.bywilfried.tasks"
         versionCode = appVersionCode
         versionName = appVersionName
         targetSdk = libs.versions.android.targetSdk.get().toInt()
@@ -86,6 +86,12 @@ android {
     @Suppress("LocalVariableName")
     buildTypes {
         debug {
+            versionNameSuffix = "-dev"
+            resValue("string", "opentasks_authority", "com.bywilfried.tasksdev.opentasks")
+            // Use the same persistent fork key for CI debug and release APKs.
+            if (project.findProperty("tasksStoreFile") != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             configure<CrashlyticsExtension> {
                 mappingFileUploadEnabled = false
             }
@@ -98,6 +104,9 @@ android {
             enableAndroidTestCoverage = project.hasProperty("coverage")
         }
         release {
+            configure<CrashlyticsExtension> {
+                mappingFileUploadEnabled = false
+            }
             val tasks_mapbox_key: String? by project
             val tasks_google_key: String? by project
             val tasks_posthog_key: String? by project
@@ -163,6 +172,10 @@ android {
 }
 
 androidComponents {
+    onVariants(selector().withBuildType("debug")) { variant ->
+        // applicationIdSuffix would insert a dot; the fork uses tasksdev.
+        variant.applicationId.set("com.bywilfried.tasksdev")
+    }
     onVariants(selector().withBuildType("nonMinifiedRelease")) { variant ->
         variant.sources.java?.addStaticSourceDirectory("src/release/java")
         variant.sources.res?.addStaticSourceDirectory("src/release/res")
@@ -170,6 +183,11 @@ androidComponents {
             variant.sources.res?.addStaticSourceDirectory("src/${flavor}Release/res")
         }
     }
+}
+
+// Generic/F-Droid builds do not use Firebase and must not require upstream OAuth configuration.
+tasks.matching { it.name.startsWith("processGeneric") && it.name.endsWith("GoogleServices") }.configureEach {
+    enabled = false
 }
 
 configurations.all {

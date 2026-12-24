@@ -1,0 +1,79 @@
+name: Build My Tasks (Android)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - 'chore/fork-identity'
+      - 'feature/**'
+      - 'fix/**'
+      - 'dev/**'
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: Debug
+            artifact: Tasks-dev
+            path: app/build/outputs/apk/generic/debug/app-generic-debug.apk
+          - variant: Release
+            artifact: Tasks
+            path: app/build/outputs/apk/generic/release/app-generic-release.apk
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-gradle
+      - name: Configure signing
+        env:
+          KEY_STORE: ${{ secrets.GENERIC_KEY_STORE }}
+          KEY_ALIAS: ${{ secrets.GENERIC_KEY_ALIAS }}
+          STORE_PASSWORD: ${{ secrets.GENERIC_KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.GENERIC_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$KEY_STORE" || -z "$KEY_ALIAS" || -z "$STORE_PASSWORD" || -z "$KEY_PASSWORD" ]]; then
+            echo "::error::Configure the four GENERIC_KEY_* repository secrets before building."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$KEY_STORE" | base64 --decode > "$RUNNER_TEMP/tasks-signing.jks"
+      - name: Build signed APK
+        env:
+          ORG_GRADLE_PROJECT_tasksStoreFile: ${{ runner.temp }}/tasks-signing.jks
+          ORG_GRADLE_PROJECT_tasksKeyAlias: ${{ secrets.GENERIC_KEY_ALIAS }}
+          ORG_GRADLE_PROJECT_tasksStorePassword: ${{ secrets.GENERIC_KEY_STORE_PASSWORD }}
+          ORG_GRADLE_PROJECT_tasksKeyPassword: ${{ secrets.GENERIC_KEY_PASSWORD }}
+        run: ./gradlew :app:assembleGeneric${{ matrix.variant }} --no-daemon
+      - name: Verify APK signature and identity
+        env:
+          APK_PATH: ${{ matrix.path }}
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          set -euo pipefail
+          sdktools="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)"
+          "$sdktools" verify --print-certs "$APK_PATH"
+          aapt="$(dirname "$sdktools")/aapt"
+          if [[ "$VARIANT" == Debug ]]; then
+            expected=com.bywilfried.tasksdev
+            label=Tasks-dev
+          else
+            expected=com.bywilfried.tasks
+            label=Tasks
+          fi
+          badging="$("$aapt" dump badging "$APK_PATH")"
+          grep -F "package: name='$expected'" <<< "$badging"
+          grep -F "application-label:'$label'" <<< "$badging"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.path }}
+          if-no-files-found: error
+      - name: Remove temporary keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/tasks-signing.jks"
