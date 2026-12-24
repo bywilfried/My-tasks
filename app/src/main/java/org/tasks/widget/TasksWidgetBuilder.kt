@@ -93,8 +93,8 @@ internal class TasksWidgetBuilder(
         val headerColor = if (background != null) {
             if (ColorUtils.calculateLuminance(background) > 0.179) Color.BLACK else Color.WHITE
         } else if (isTagHeader) onSurface else onSurfaceVariant
-        // Keep one header view type for legacy RemoteViews adapters.
-        return RemoteViews(BuildConfig.APPLICATION_ID, R.layout.widget_tag_header).apply {
+        // Reuse the original header layout ID and the original three collection view types.
+        return RemoteViews(BuildConfig.APPLICATION_ID, R.layout.widget_header).apply {
             val title = if (isTagHeader && header != null) {
                 SpannableString(header).apply {
                     setSpan(StyleSpan(Typeface.BOLD), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
