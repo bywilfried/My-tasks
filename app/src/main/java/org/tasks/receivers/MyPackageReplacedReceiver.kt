@@ -14,6 +14,6 @@ class MyPackageReplacedReceiver : BroadcastReceiver() {
         Timber.d("Package replaced, re-registering geofences")
         RegisterGeofencesWork.enqueue(context)
         // Refresh existing widgets once, without changing the standard adapter.
-        AppWidgetManager(context).updateWidgets()
+        AppWidgetManager(context).updateWidgetsViaBroadcast()
     }
 }

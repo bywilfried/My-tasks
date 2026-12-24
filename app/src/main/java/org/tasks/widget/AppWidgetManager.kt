@@ -5,7 +5,11 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -27,8 +31,18 @@ class AppWidgetManager @Inject constructor(
         }
         Log.i("TasksWidgetRefresh", "request ids=${appWidgetIds.joinToString()}")
         Timber.d("rebuildWidgets(${appWidgetIds.joinToString()})")
+        val manager = appWidgetManager ?: return
+        EntryPointAccessors.fromApplication(context.applicationContext, WidgetRendererEntryPoint::class.java)
+            .widgetRenderer()
+            .requestUpdate(manager, appWidgetIds)
+    }
+
+    // Keep platform delivery for package replacement, when no activity is running.
+    fun updateWidgetsViaBroadcast() {
+        val ids = widgetIds
+        if (ids.isEmpty()) return
         val intent = Intent(context, TasksWidget::class.java)
-            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, appWidgetIds)
+            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
             .apply { action = AppWidgetManager.ACTION_APPWIDGET_UPDATE }
         context.sendBroadcast(intent)
     }
@@ -38,4 +52,10 @@ class AppWidgetManager @Inject constructor(
     }
 
     fun exists(id: Int) = appWidgetManager?.getAppWidgetInfo(id) != null
+}
+
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+interface WidgetRendererEntryPoint {
+    fun widgetRenderer(): WidgetRenderer
 }
