@@ -233,10 +233,10 @@ fun TaskRow(
                 ?.mapNotNull { chipDataProvider.getTag(it) }
                 ?.sortedBy { it.title }
                 ?: emptyList()
-            val hasChips = task.hasChildren() || showStartDate || showList || showPlace || tags.isNotEmpty()
+            val hasChips = task.chipCount > 0 || showStartDate || showList || showPlace || tags.isNotEmpty()
             if (hasChips) {
                 ChipGroup(modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)) {
-                    if (task.hasChildren()) {
+                    if (task.chipCount > 0) {
                         SubtaskChip(
                             collapsed = task.isCollapsed,
                             children = task.chipCount,
