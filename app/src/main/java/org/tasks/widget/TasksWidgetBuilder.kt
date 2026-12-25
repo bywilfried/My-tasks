@@ -233,13 +233,8 @@ internal class TasksWidgetBuilder(
                     setBackgroundResource(R.id.widget_complete_box, 0)
                     setImageViewResource(R.id.widget_complete_box, 0)
                 }
-                val titlePaint = android.text.TextPaint().apply {
-                    textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, settings.textSize.toFloat(), context.resources.displayMetrics)
-                }
-                val lineHeight = titlePaint.fontMetricsInt.let { it.bottom - it.top }
-                val iconHeight = (24 * context.resources.displayMetrics.density).roundToInt()
-                val titleOffset = if (settings.showCheckboxes) max(0, (iconHeight - lineHeight) / 2) else 0
-                setViewPadding(R.id.top_padding, 0, settings.vPad + titleOffset, 0, 0)
+                // The title already has a 24dp minimum height and centered gravity.
+                setViewPadding(R.id.top_padding, 0, settings.vPad, 0, 0)
                 setViewPadding(R.id.bottom_padding, 0, settings.vPad, 0, 0)
                 if (!settings.showDividers) {
                     setViewVisibility(R.id.divider, View.GONE)

@@ -221,7 +221,7 @@ class TaskViewHolder internal constructor(
         val iconHeight = completeBox.drawable?.intrinsicHeight?.takeIf { it > 0 }
             ?: (24 * metrics.density).roundToInt()
         val lineHeight = nameView.lineHeight
-        setTopPadding(rowPaddingPx + max(0, (iconHeight - max(lineHeight, nameView.minimumHeight)) / 2), nameView)
+        setTopPadding(rowPaddingPx + max(0, (iconHeight - lineHeight) / 2), nameView)
         setTopPadding(rowPaddingPx + max(0, (lineHeight - iconHeight) / 2), completeBox)
     }
 
