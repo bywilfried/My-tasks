@@ -46,7 +46,7 @@
 
   <TextView
     android:id="@+id/widget_text"
-    android:minHeight="24dp"
+    android:includeFontPadding="false"
     android:layout_toEndOf="@id/widget_complete_box"
     android:layout_toStartOf="@id/widget_due_end"
     android:layout_below="@id/top_padding"
@@ -54,7 +54,7 @@
     android:layout_height="wrap_content"
     android:paddingEnd="@dimen/widget_padding"
     android:paddingStart="0dp"
-    android:gravity="start|center_vertical"
+    android:gravity="start|top"
     android:maxLines="1"
     android:ellipsize="end"
     android:textAlignment="viewStart"
