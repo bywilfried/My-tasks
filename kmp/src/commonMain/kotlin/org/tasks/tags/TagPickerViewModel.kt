@@ -64,6 +64,24 @@ open class TagPickerViewModel(
         _searchText.value = newText
     }
 
+    fun refreshAfterManagement() {
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
+            val all = tagDataDao.searchTags("").associateBy { it.remoteId }
+            ensureActive()
+            selected.keys.toList().forEach { key ->
+                val tag = all[key]
+                if (tag == null) selected.remove(key) else selected[key] = tag
+            }
+            partiallySelected.keys.toList().forEach { key ->
+                val tag = all[key]
+                if (tag == null) partiallySelected.remove(key) else partiallySelected[key] = tag
+            }
+            _searchText.value = ""
+            onUpdate("", all.values.toMutableList())
+        }
+    }
+
     private fun onUpdate(newText: String, results: MutableList<TagData>) {
         val sorted = results.sortedByDescending {
             isSelected(it) || isPartiallySelected(it)

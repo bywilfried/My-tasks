@@ -21,6 +21,9 @@ class TagPickerActivity : ThemedInjectingAppCompatActivity() {
     @Inject lateinit var theme: Theme
 
     private val viewModel: TagPickerHiltViewModel by viewModels()
+    private val manageTags = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) {
+        viewModel.refreshAfterManagement()
+    }
     private var taskIds: ArrayList<Long>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,6 +54,10 @@ class TagPickerActivity : ThemedInjectingAppCompatActivity() {
                     onBackClicked = { handleBackPressed() },
                     getTagIcon = viewModel::getIcon,
                     getTagColor = viewModel::getColor,
+                    manageItemsTitle = getString(org.tasks.R.string.manage_drawer_items),
+                    onManageItems = {
+                        manageTags.launch(Intent(this@TagPickerActivity, org.tasks.activities.NavigationDrawerCustomization::class.java))
+                    },
                 )
             }
         }

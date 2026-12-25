@@ -50,6 +50,8 @@ fun TagPicker(
     onBackClicked: () -> Unit,
     getTagIcon: (TagData) -> String,
     getTagColor: (TagData) -> Color,
+    manageItemsTitle: String? = null,
+    onManageItems: () -> Unit = {},
 ) {
     Box(
         modifier = Modifier
@@ -66,6 +68,12 @@ fun TagPicker(
                     getTagIcon = getTagIcon,
                     getTagColor = getTagColor,
                 )
+            }
+            if (manageItemsTitle != null) {
+                androidx.compose.material3.HorizontalDivider()
+                androidx.compose.material3.TextButton(onClick = onManageItems, modifier = Modifier.fillMaxWidth()) {
+                    Text(manageItemsTitle)
+                }
             }
         }
     }
