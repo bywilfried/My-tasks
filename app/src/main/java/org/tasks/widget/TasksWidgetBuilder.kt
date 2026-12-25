@@ -229,12 +229,7 @@ internal class TasksWidgetBuilder(
                     ?.takeIf { it > 0 } ?: (24 * metrics.density).roundToInt()
                 val centerDelta = glyphCenter - iconHeight / 2f
                 val titleOffset = if (settings.showCheckboxes) max(0, -centerDelta.roundToInt()) else 0
-                val centerSingleLine = settings.showCheckboxes && !settings.showFullTaskTitle
-                val checkboxOffset = if (centerSingleLine) 0 else max(0, centerDelta.roundToInt())
-                // For single-line titles let Android center the text in the same height as the checkbox.
-                setInt(R.id.widget_text, "setMinHeight", if (centerSingleLine) iconHeight + 2 * settings.vPad else 0)
-                setInt(R.id.widget_text, "setGravity", android.view.Gravity.START or
-                    if (centerSingleLine) android.view.Gravity.CENTER_VERTICAL else android.view.Gravity.TOP)
+                val checkboxOffset = max(0, centerDelta.roundToInt())
                 if (settings.showCheckboxes) {
                     setViewPadding(
                         R.id.widget_complete_box,
@@ -260,7 +255,7 @@ internal class TasksWidgetBuilder(
                 // Align the first text line, not the entire multiline title.
                 setViewPadding(R.id.top_padding, 0, 0, 0, 0)
                 val titleEndPadding = if (settings.showDueDates && settings.endDueDate && task.hasDueDate()) 0 else hPad
-                setViewPadding(R.id.widget_text, 0, settings.vPad + if (centerSingleLine) 0 else titleOffset, titleEndPadding, if (centerSingleLine) settings.vPad else 0)
+                setViewPadding(R.id.widget_text, 0, settings.vPad + titleOffset, titleEndPadding, 0)
                 setViewPadding(R.id.bottom_padding, 0, settings.vPad, 0, 0)
                 if (!settings.showDividers) {
                     setViewVisibility(R.id.divider, View.GONE)
