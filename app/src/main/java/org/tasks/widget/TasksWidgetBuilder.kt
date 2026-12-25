@@ -212,13 +212,19 @@ internal class TasksWidgetBuilder(
                         .putExtra(WidgetClickActivity.EXTRA_WIDGET, widgetId)
                 )
                 val metrics = context.resources.displayMetrics
-                val titlePaint = android.text.TextPaint().apply {
-                    textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, settings.textSize.toFloat(), metrics)
-                }
-                val font = titlePaint.fontMetricsInt
+                // Measure the same TextView style and first-line baseline used by the widget.
+                val titleView = android.view.LayoutInflater.from(context)
+                    .inflate(R.layout.widget_row, null)
+                    .findViewById<android.widget.TextView>(R.id.widget_text)
+                titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, settings.textSize.toFloat())
+                titleView.setPadding(0, 0, 0, 0)
+                titleView.text = "Hx"
+                val unspecified = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+                titleView.measure(unspecified, unspecified)
+                titleView.layout(0, 0, titleView.measuredWidth, titleView.measuredHeight)
                 val glyphBounds = android.graphics.Rect()
-                titlePaint.getTextBounds("Hgx", 0, 3, glyphBounds)
-                val glyphCenter = -font.ascent + glyphBounds.exactCenterY()
+                titleView.paint.getTextBounds("Hx", 0, 2, glyphBounds)
+                val glyphCenter = titleView.baseline + glyphBounds.exactCenterY()
                 val iconHeight = context.getDrawable(task.getCheckboxRes())?.intrinsicHeight
                     ?.takeIf { it > 0 } ?: (24 * metrics.density).roundToInt()
                 val centerDelta = glyphCenter - iconHeight / 2f
@@ -315,8 +321,6 @@ internal class TasksWidgetBuilder(
             View.GONE
         )
         val hasDueDate = task.hasDueDate()
-        val endPad = if (hasDueDate && settings.endDueDate) 0 else hPad
-        setViewPadding(R.id.widget_text, 0, 0, endPad, 0)
         if (hasDueDate) {
             if (settings.endDueDate) {
                 setViewPadding(R.id.widget_due_end, hPad, settings.vPad, hPad, settings.vPad)
