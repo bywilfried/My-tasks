@@ -38,6 +38,12 @@ class SectionedDataSource(
         getItem(position).id.toString()
     }
 
+    fun groupTagUuid(position: Int): String? {
+        if (!SortHelper.isTagGroup(groupMode) || !groupsEnabled) return null
+        val header = getNearestHeader(position)
+        return tags.firstOrNull { it.id == header }?.remoteId
+    }
+
     fun displayTitle(position: Int): String? {
         val task = getItem(position)
         if (!SortHelper.isTagGroup(groupMode)) return task.title

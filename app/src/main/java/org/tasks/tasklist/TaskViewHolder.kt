@@ -151,7 +151,7 @@ class TaskViewHolder internal constructor(
 
     private fun getIndentSize(indent: Int) = (indent * shiftSize).roundToInt()
 
-    fun bindView(task: TaskContainer, filter: Filter, sortMode: Int, isDirty: Boolean = false, dirtyColor: Int = 0, displayTitle: String? = task.title) {
+    fun bindView(task: TaskContainer, filter: Filter, sortMode: Int, isDirty: Boolean = false, dirtyColor: Int = 0, displayTitle: String? = task.title, groupTagUuid: String? = null) {
         this.task = task
         if (isDirty) {
             debugDirty.setBackgroundColor(dirtyColor)
@@ -166,7 +166,8 @@ class TaskViewHolder internal constructor(
         setupChips(
             filter = filter,
             sortByStartDate = sortMode == SORT_START,
-            sortByList = sortMode == SORT_LIST
+            sortByList = sortMode == SORT_LIST,
+            groupTagUuid = groupTagUuid
         )
         if (preferences.getBoolean(R.string.p_show_description, true)) {
             markdown.setMarkdown(description, task.notes)
@@ -220,7 +221,7 @@ class TaskViewHolder internal constructor(
         val iconHeight = completeBox.drawable?.intrinsicHeight?.takeIf { it > 0 }
             ?: (24 * metrics.density).roundToInt()
         val lineHeight = nameView.lineHeight
-        setTopPadding(rowPaddingPx + max(0, (iconHeight - lineHeight) / 2), nameView)
+        setTopPadding(rowPaddingPx + max(0, (iconHeight - max(lineHeight, nameView.minimumHeight)) / 2), nameView)
         setTopPadding(rowPaddingPx + max(0, (lineHeight - iconHeight) / 2), completeBox)
     }
 
@@ -250,7 +251,7 @@ class TaskViewHolder internal constructor(
         }
     }
 
-    private fun setupChips(filter: Filter, sortByStartDate: Boolean, sortByList: Boolean) {
+    private fun setupChips(filter: Filter, sortByStartDate: Boolean, sortByList: Boolean, groupTagUuid: String?) {
         val id = task.id
         val children = task.children
         val chipCount = task.chipCount
@@ -330,11 +331,12 @@ class TaskViewHolder internal constructor(
                         }
                     }
                     if (!tagsString.isNullOrBlank() && remember { preferences.showTagChip }) {
-                        remember(tagsString, filter, chipProvider.lists.tagsVersion) {
+                        remember(tagsString, filter, groupTagUuid, chipProvider.lists.tagsVersion) {
                             val tags = tagsString.split(",").toHashSet()
                             if (filter is TagFilter) {
                                 tags.remove(filter.uuid)
                             }
+                            groupTagUuid?.let { tags.remove(it) }
                             tags.mapNotNull { chipProvider.lists.getTag(it) }
                                 .sortedBy(TagFilter::title)
                         }

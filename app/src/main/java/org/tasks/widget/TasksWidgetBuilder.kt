@@ -164,6 +164,7 @@ internal class TasksWidgetBuilder(
         taskContainer: TaskContainer,
         dateFormatter: DateFormatter,
         displayTitle: String?,
+        groupTagUuid: String?,
     ): RemoteViews? {
         return try {
             val task = taskContainer.task
@@ -276,7 +277,7 @@ internal class TasksWidgetBuilder(
                 }
                 if (settings.showTagChips && taskContainer.tagsString?.isNotBlank() == true) {
                     chipProvider
-                        .getTagChips(filter, taskContainer)
+                        .getTagChips(filter, taskContainer, groupTagUuid)
                         .forEach { addView(R.id.chips, it) }
                 }
                 val startPad = taskContainer.indent * indentPadding
@@ -407,7 +408,7 @@ internal class TasksWidgetBuilder(
             val view = if (isHeader) {
                 buildHeader(tasks.getSection(position))
             } else {
-                buildUpdate(tasks.getItem(position), dateFormatter, tasks.displayTitle(position))
+                buildUpdate(tasks.getItem(position), dateFormatter, tasks.displayTitle(position), tasks.groupTagUuid(position))
             } ?: continue
 
             val viewSize = view.estimateParcelSize()

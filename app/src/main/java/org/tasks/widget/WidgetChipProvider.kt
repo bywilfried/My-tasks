@@ -97,11 +97,12 @@ class WidgetChipProvider @Inject constructor(
         return null
     }
 
-    fun getTagChips(filter: Filter, task: TaskContainer): List<RemoteViews> {
+    fun getTagChips(filter: Filter, task: TaskContainer, groupTagUuid: String? = null): List<RemoteViews> {
         val tags = task.tagsString?.split(",")?.toHashSet() ?: return emptyList()
         if (filter is TagFilter) {
             tags.remove(filter.uuid)
         }
+        groupTagUuid?.let { tags.remove(it) }
         return tags
                 .mapNotNull(chipListCache::getTag)
                 .sortedBy(TagFilter::title)

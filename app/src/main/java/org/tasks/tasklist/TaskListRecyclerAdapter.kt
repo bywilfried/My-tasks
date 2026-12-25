@@ -33,7 +33,7 @@ abstract class TaskListRecyclerAdapter internal constructor(
         val task = getItem(position)
         if (task != null) {
             (holder as TaskViewHolder)
-                    .bindView(task, filter, groupMode, dirtyTaskIds.contains(task.id), dirtyColor, displayTitle(position))
+                    .bindView(task, filter, groupMode, dirtyTaskIds.contains(task.id), dirtyColor, displayTitle(position), groupTagUuid(position))
             holder.moving = false
             val indent = adapter.getIndent(task)
             task.indent = indent
@@ -53,6 +53,8 @@ abstract class TaskListRecyclerAdapter internal constructor(
             taskList.updateModeTitle()
         }
     }
+
+    protected open fun groupTagUuid(position: Int): String? = null
 
     protected open fun displayTitle(position: Int): String? = getItem(position)?.title
 
