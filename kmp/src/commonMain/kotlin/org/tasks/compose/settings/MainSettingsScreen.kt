@@ -111,6 +111,8 @@ fun MainSettingsScreen(
     onProCardClick: () -> Unit,
     showDesktopLinking: Boolean = false,
     onLinkDesktopClick: () -> Unit = {},
+    manageTagsTitle: String? = null,
+    onManageTags: () -> Unit = {},
     bottomContent: @Composable () -> Unit = {},
 ) {
     Column(
@@ -199,6 +201,8 @@ fun MainSettingsScreen(
             showMcpServer = showMcpServer,
             isDebug = isDebug,
             onSettingsClick = onSettingsClick,
+            manageTagsTitle = manageTagsTitle,
+            onManageTags = onManageTags,
         )
 
         bottomContent()
@@ -213,6 +217,8 @@ fun SettingsCategories(
     showMcpServer: Boolean = false,
     isDebug: Boolean,
     onSettingsClick: (SettingsDestination) -> Unit,
+    manageTagsTitle: String? = null,
+    onManageTags: () -> Unit = {},
 ) {
     // Appearance island
     Column(
@@ -260,12 +266,17 @@ fun SettingsCategories(
                 onClick = { onSettingsClick(SettingsDestination.TaskList) }
             )
         }
-        SettingsItemCard(position = CardPosition.Last) {
+        SettingsItemCard(position = if (manageTagsTitle == null) CardPosition.Last else CardPosition.Middle) {
             PreferenceRow(
                 title = stringResource(Res.string.EPr_edit_screen_options),
                 icon = TasksIcons.EDIT,
                 onClick = { onSettingsClick(SettingsDestination.TaskEdit) }
             )
+        }
+        if (manageTagsTitle != null) {
+            SettingsItemCard(position = CardPosition.Last) {
+                PreferenceRow(title = manageTagsTitle, icon = TasksIcons.EDIT, onClick = onManageTags)
+            }
         }
     }
 

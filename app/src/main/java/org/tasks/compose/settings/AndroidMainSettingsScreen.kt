@@ -23,6 +23,7 @@ fun AndroidMainSettingsScreen(
     onProCardClick: () -> Unit,
     showDesktopLinking: Boolean = false,
     onLinkDesktopClick: () -> Unit = {},
+    onManageTags: (() -> Unit)? = null,
 ) {
     MainSettingsScreen(
         accounts = accounts,
@@ -37,6 +38,8 @@ fun AndroidMainSettingsScreen(
         onProCardClick = onProCardClick,
         showDesktopLinking = showDesktopLinking,
         onLinkDesktopClick = onLinkDesktopClick,
+        manageTagsTitle = if (onManageTags != null) androidx.compose.ui.res.stringResource(org.tasks.R.string.tag_settings) else null,
+        onManageTags = { onManageTags?.invoke() },
         bottomContent = {
             Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
         },

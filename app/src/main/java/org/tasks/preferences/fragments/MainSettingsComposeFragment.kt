@@ -72,6 +72,20 @@ class MainSettingsComposeFragment : Fragment() {
     @Inject lateinit var preferences: Preferences
     @Inject lateinit var configuration: PlatformConfiguration
     @Inject lateinit var inventory: Inventory
+    @Inject lateinit var tagDataDao: org.tasks.data.dao.TagDataDao
+
+    private val tagEditor = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        showTagManagement()
+    }
+
+    private fun showTagManagement() {
+        if (!isAdded || view == null) return
+        viewLifecycleOwner.lifecycleScope.launch {
+            val tags = tagDataDao.tagDataOrderedByName()
+            if (!isAdded || view == null) return@launch
+            org.tasks.dialogs.showTagManagementDialog(requireContext(), tags, onEdit = { tagEditor.launch(it) })
+        }
+    }
 
     private val viewModel: MainSettingsViewModel by viewModels()
     private val proCardViewModel: ProCardViewModel by viewModels()
@@ -103,6 +117,7 @@ class MainSettingsComposeFragment : Fragment() {
                 onAccountClick = { account -> handleAccountClick(account) },
                 onAddAccountClick = { addAccount() },
                 onSettingsClick = { destination -> navigateToSettings(destination) },
+                onManageTags = ::showTagManagement,
                 showDesktopLinking = configuration.supportsDesktopLinking && !inventory.hasTasksAccount,
                 onLinkDesktopClick = { linkDesktop() },
                 onProCardClick = {

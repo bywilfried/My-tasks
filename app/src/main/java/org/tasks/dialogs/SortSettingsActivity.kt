@@ -11,9 +11,7 @@ import androidx.activity.viewModels
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.tasks.R
-import org.tasks.activities.TagSettingsActivity
 import org.tasks.data.dao.TagDataDao
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.clickable
@@ -274,17 +272,12 @@ class SortSettingsActivity : ComponentActivity() {
         lifecycleScope.launch {
             val tags = tagDataDao.tagDataOrderedByName()
             if (isFinishing || isDestroyed) return@launch
-            val labels = tags.map { it.name.orEmpty() } + getString(R.string.new_tag)
-            MaterialAlertDialogBuilder(this@SortSettingsActivity)
-                .setTitle(R.string.tag_settings)
-                .setItems(labels.toTypedArray()) { _, index ->
-                    val intent = Intent(this@SortSettingsActivity, TagSettingsActivity::class.java)
-                    tags.getOrNull(index)?.let { intent.putExtra(TagSettingsActivity.EXTRA_TAG_DATA, it) }
-                    tagEditor.launch(intent)
-                }
-                .setPositiveButton(R.string.ok) { _, _ -> showEmptyTagGroupsPicker() }
-                .setOnCancelListener { showEmptyTagGroupsPicker() }
-                .show()
+            showTagManagementDialog(
+                this@SortSettingsActivity,
+                tags,
+                onEdit = { tagEditor.launch(it) },
+                onClose = ::showEmptyTagGroupsPicker,
+            )
         }
     }
 
