@@ -60,22 +60,3 @@ fun showEmptyTagGroupSelectionDialog(
         .show()
 }
 
-/** Shared tag manager used by general settings and list/widget grouping settings. */
-fun showTagManagementDialog(
-    context: Context,
-    tags: List<TagData>,
-    onEdit: (android.content.Intent) -> Unit,
-    onClose: () -> Unit = {},
-) {
-    val labels = tags.map { it.name.orEmpty() } + context.getString(R.string.new_tag)
-    MaterialAlertDialogBuilder(context)
-        .setTitle(R.string.tag_settings)
-        .setItems(labels.toTypedArray()) { _, index ->
-            val intent = android.content.Intent(context, org.tasks.activities.TagSettingsActivity::class.java)
-            tags.getOrNull(index)?.let { intent.putExtra(org.tasks.activities.TagSettingsActivity.EXTRA_TAG_DATA, it) }
-            onEdit(intent)
-        }
-        .setPositiveButton(R.string.ok) { _, _ -> onClose() }
-        .setOnCancelListener { onClose() }
-        .show()
-}

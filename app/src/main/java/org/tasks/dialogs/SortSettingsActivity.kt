@@ -66,7 +66,7 @@ class SortSettingsActivity : ComponentActivity() {
     @Inject lateinit var tagDataDao: TagDataDao
 
     private val tagEditor = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        showTagManagement()
+        showEmptyTagGroupsPicker()
     }
 
     private val viewModel: SortSettingsViewModel by viewModels()
@@ -267,18 +267,8 @@ class SortSettingsActivity : ComponentActivity() {
         }
     }
 
-    /** Existing tag editor handles creation, name/color/icon changes and deletion. */
     private fun showTagManagement() {
-        lifecycleScope.launch {
-            val tags = tagDataDao.tagDataOrderedByName()
-            if (isFinishing || isDestroyed) return@launch
-            showTagManagementDialog(
-                this@SortSettingsActivity,
-                tags,
-                onEdit = { tagEditor.launch(it) },
-                onClose = ::showEmptyTagGroupsPicker,
-            )
-        }
+        tagEditor.launch(Intent(this, org.tasks.activities.NavigationDrawerCustomization::class.java))
     }
 
     private val manualEnabled: Boolean by lazy {

@@ -72,19 +72,8 @@ class MainSettingsComposeFragment : Fragment() {
     @Inject lateinit var preferences: Preferences
     @Inject lateinit var configuration: PlatformConfiguration
     @Inject lateinit var inventory: Inventory
-    @Inject lateinit var tagDataDao: org.tasks.data.dao.TagDataDao
-
-    private val tagEditor = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        showTagManagement()
-    }
-
     private fun showTagManagement() {
-        if (!isAdded || view == null) return
-        viewLifecycleOwner.lifecycleScope.launch {
-            val tags = tagDataDao.tagDataOrderedByName()
-            if (!isAdded || view == null) return@launch
-            org.tasks.dialogs.showTagManagementDialog(requireContext(), tags, onEdit = { tagEditor.launch(it) })
-        }
+        startActivity(Intent(requireContext(), org.tasks.activities.NavigationDrawerCustomization::class.java))
     }
 
     private val viewModel: MainSettingsViewModel by viewModels()

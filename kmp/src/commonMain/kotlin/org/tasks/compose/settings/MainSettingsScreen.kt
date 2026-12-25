@@ -112,6 +112,7 @@ fun MainSettingsScreen(
     showDesktopLinking: Boolean = false,
     onLinkDesktopClick: () -> Unit = {},
     manageTagsTitle: String? = null,
+    manageTagsSummary: String? = null,
     onManageTags: () -> Unit = {},
     bottomContent: @Composable () -> Unit = {},
 ) {
@@ -202,6 +203,7 @@ fun MainSettingsScreen(
             isDebug = isDebug,
             onSettingsClick = onSettingsClick,
             manageTagsTitle = manageTagsTitle,
+            manageTagsSummary = manageTagsSummary,
             onManageTags = onManageTags,
         )
 
@@ -218,6 +220,7 @@ fun SettingsCategories(
     isDebug: Boolean,
     onSettingsClick: (SettingsDestination) -> Unit,
     manageTagsTitle: String? = null,
+    manageTagsSummary: String? = null,
     onManageTags: () -> Unit = {},
 ) {
     // Appearance island
@@ -275,7 +278,7 @@ fun SettingsCategories(
         }
         if (manageTagsTitle != null) {
             SettingsItemCard(position = CardPosition.Last) {
-                PreferenceRow(title = manageTagsTitle, icon = TasksIcons.EDIT, onClick = onManageTags)
+                PreferenceRow(title = manageTagsTitle, summary = manageTagsSummary, icon = TasksIcons.LIST, onClick = onManageTags)
             }
         }
     }
