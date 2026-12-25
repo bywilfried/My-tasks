@@ -212,12 +212,13 @@ internal class TasksWidgetBuilder(
                         .putExtra(WidgetClickActivity.EXTRA_WIDGET, widgetId)
                 )
                 if (settings.showCheckboxes) {
+                    val checkboxOffset = (4 * context.resources.displayMetrics.density).roundToInt()
                     setViewPadding(
                         R.id.widget_complete_box,
                         hPad,
-                        settings.vPad,
+                        settings.vPad + checkboxOffset,
                         hPad,
-                        settings.vPad
+                        max(0, settings.vPad - checkboxOffset)
                     )
                     setImageViewResource(R.id.widget_complete_box, task.getCheckboxRes())
                     setColorFilter(R.id.widget_complete_box, priorityColor(task.priority))
