@@ -3,6 +3,7 @@ package org.tasks.compose.chips
 import org.tasks.themes.TasksIcons
 import org.tasks.compose.components.SymbolIcon
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -66,7 +67,7 @@ fun Chip(
         Surface(
             onClick = onClick,
             enabled = enabled,
-            shape = MaterialTheme.shapes.small,
+            shape = CircleShape,
             color = color,
             modifier = Modifier.defaultMinSize(minHeight = 26.dp),
         ) {

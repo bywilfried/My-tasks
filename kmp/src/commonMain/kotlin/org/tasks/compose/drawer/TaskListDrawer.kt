@@ -58,6 +58,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -67,6 +68,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
@@ -340,6 +344,8 @@ fun FilterItem(
     highlight: SearchTerms? = null,
     onClick: () -> Unit,
 ) {
+    val colors = MaterialTheme.colorScheme
+    val itemContentColor = if (item.selected) colors.onPrimaryContainer else colors.onSurface
     val tooltipState = rememberTooltipState()
     val scope = rememberCoroutineScope()
     var hoverJob by remember { mutableStateOf<Job?>(null) }
@@ -351,6 +357,9 @@ fun FilterItem(
     ) {
     MenuRow(
         modifier = modifier
+            .padding(horizontal = 4.dp)
+            .clip(RoundedCornerShape(percent = 50))
+            .semantics { selected = item.selected }
             .pointerInput(expanded) {
                 if (expanded) return@pointerInput
                 awaitPointerEventScope {
@@ -373,17 +382,17 @@ fun FilterItem(
             }
             .background(
                 if (item.selected)
-                    MaterialTheme.colorScheme.surfaceContainerHigh
+                    colors.primaryContainer
                 else
                     Color.Transparent
-            )
-            .clickable(onClick = onClick),
+            ),
+        padding = PaddingValues(horizontal = 12.dp),
         onClick = onClick,
     ) {
         TasksIcon(
             label = item.icon,
             tint = when {
-                item.color == 0 -> MaterialTheme.colorScheme.onSurface
+                item.color == 0 -> itemContentColor
                 item.adjustColor && isDarkTheme() ->
                     Color(tonalColor(item.color, ColorTone.DARK_DRAWER))
                 item.adjustColor ->
@@ -400,8 +409,10 @@ fun FilterItem(
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
                     text = highlighted(item.title, highlight),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.bodyLarge,
+                    color = itemContentColor,
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        fontWeight = if (item.selected) FontWeight.Medium else FontWeight.Normal,
+                    ),
                     modifier = Modifier.weight(1f).padding(end = 8.dp),
                     overflow = TextOverflow.Ellipsis,
                     maxLines = 1,
@@ -413,7 +424,7 @@ fun FilterItem(
                             else -> TasksIcons.PEOPLE_OUTLINE
                         },
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurface,
+                        tint = itemContentColor,
                     )
                 }
                 Box(
@@ -422,7 +433,8 @@ fun FilterItem(
                     if (item.count > 0) {
                         Text(
                             text = formatNumber(item.count),
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = if (item.selected) itemContentColor else colors.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelLarge,
                         )
                     }
                 }
