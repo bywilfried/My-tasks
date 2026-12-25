@@ -216,10 +216,14 @@ internal class TasksWidgetBuilder(
                     textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, settings.textSize.toFloat(), metrics)
                 }
                 val font = titlePaint.fontMetricsInt
-                val lineHeight = font.descent - font.ascent
-                val iconHeight = (24 * metrics.density).roundToInt()
-                val titleOffset = if (settings.showCheckboxes) max(0, (iconHeight - lineHeight) / 2) else 0
-                val checkboxOffset = max(0, (lineHeight - iconHeight) / 2)
+                val glyphBounds = android.graphics.Rect()
+                titlePaint.getTextBounds("Hgx", 0, 3, glyphBounds)
+                val glyphCenter = -font.ascent + glyphBounds.exactCenterY()
+                val iconHeight = context.getDrawable(task.getCheckboxRes())?.intrinsicHeight
+                    ?.takeIf { it > 0 } ?: (24 * metrics.density).roundToInt()
+                val centerDelta = glyphCenter - iconHeight / 2f
+                val titleOffset = if (settings.showCheckboxes) max(0, -centerDelta.roundToInt()) else 0
+                val checkboxOffset = max(0, centerDelta.roundToInt())
                 if (settings.showCheckboxes) {
                     setViewPadding(
                         R.id.widget_complete_box,
@@ -243,7 +247,9 @@ internal class TasksWidgetBuilder(
                     setImageViewResource(R.id.widget_complete_box, 0)
                 }
                 // Align the first text line, not the entire multiline title.
-                setViewPadding(R.id.top_padding, 0, settings.vPad + titleOffset, 0, 0)
+                setViewPadding(R.id.top_padding, 0, 0, 0, 0)
+                val titleEndPadding = if (settings.showDueDates && settings.endDueDate && task.hasDueDate()) 0 else hPad
+                setViewPadding(R.id.widget_text, 0, settings.vPad + titleOffset, titleEndPadding, 0)
                 setViewPadding(R.id.bottom_padding, 0, settings.vPad, 0, 0)
                 if (!settings.showDividers) {
                     setViewVisibility(R.id.divider, View.GONE)

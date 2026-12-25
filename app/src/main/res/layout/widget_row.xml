@@ -49,7 +49,7 @@
     android:includeFontPadding="false"
     android:layout_toEndOf="@id/widget_complete_box"
     android:layout_toStartOf="@id/widget_due_end"
-    android:layout_below="@id/top_padding"
+    android:layout_alignParentTop="true"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:paddingEnd="@dimen/widget_padding"
