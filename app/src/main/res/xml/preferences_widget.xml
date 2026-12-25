@@ -68,17 +68,17 @@
       android:title="@string/color" />
 
     <SeekBarPreference
-      android:key="@string/p_widget_header_spacing_dp"
-      android:max="24"
-      android:title="@string/header_spacing"
-      app:min="0"
-      app:showSeekBarValue="true" />
-
-    <SeekBarPreference
       android:key="@string/p_widget_header_font_size"
       android:max="32"
       android:title="@string/font_size"
       app:min="10"
+      app:showSeekBarValue="true" />
+
+    <SeekBarPreference
+      android:key="@string/p_widget_header_spacing_dp"
+      android:max="24"
+      android:title="@string/header_spacing"
+      app:min="0"
       app:showSeekBarValue="true" />
 
     <SwitchPreferenceCompat

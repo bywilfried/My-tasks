@@ -313,7 +313,7 @@
     <string name="backup_location_warning">AVERTISSEMENT : les fichiers situés dans « %s » seront supprimés si l\'application Tasks venait à être désinstallée ! Veuillez choisir un emplacement personnalisé pour empêcher Android de supprimer vos fichiers.</string>
     <string name="backups_ignore_warnings_summary">Veuillez ignorer les avertissements de sauvegarde si vous n\'avez pas besoin des sauvegardes ou si vous disposez de votre propre solution de sauvegarde</string>
     <string name="backups_ignore_warnings">Ignorer les avertissements</string>
-    <string name="header_spacing">Espacement</string>
+    <string name="header_spacing">Espacement vertical</string>
     <string name="multi_select_reschedule">Replanifier</string>
     <string name="cancel">Annuler</string>
     <string name="ok">OK</string>

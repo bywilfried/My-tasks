@@ -183,9 +183,7 @@ internal class TasksWidgetBuilder(
                     setViewVisibility(R.id.widget_due_bottom, View.GONE)
                     setViewVisibility(R.id.widget_due_end, View.GONE)
                 }
-                if (settings.showFullTaskTitle) {
-                    setMaxLines(R.id.widget_text, Int.MAX_VALUE)
-                }
+                setMaxLines(R.id.widget_text, if (settings.showFullTaskTitle) Int.MAX_VALUE else 1)
                 setTextViewText(
                     R.id.widget_text,
                     markdown.toMarkdown(displayTitle)
@@ -211,34 +209,16 @@ internal class TasksWidgetBuilder(
                         .putExtra(WidgetClickActivity.EXTRA_TASK_ID, task.id)
                         .putExtra(WidgetClickActivity.EXTRA_WIDGET, widgetId)
                 )
-                val metrics = context.resources.displayMetrics
-                // Measure the same TextView style and first-line baseline used by the widget.
-                val titleView = android.view.LayoutInflater.from(context)
-                    .inflate(R.layout.widget_row, null)
-                    .findViewById<android.widget.TextView>(R.id.widget_text)
-                titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, settings.textSize.toFloat())
-                titleView.setPadding(0, 0, 0, 0)
-                titleView.text = "Hx"
-                val unspecified = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-                titleView.measure(unspecified, unspecified)
-                titleView.layout(0, 0, titleView.measuredWidth, titleView.measuredHeight)
-                val glyphBounds = android.graphics.Rect()
-                titleView.paint.getTextBounds("Hx", 0, 2, glyphBounds)
-                val glyphCenter = titleView.baseline + glyphBounds.exactCenterY()
-                val iconHeight = context.getDrawable(task.getCheckboxRes())?.intrinsicHeight
-                    ?.takeIf { it > 0 } ?: (24 * metrics.density).roundToInt()
-                val centerDelta = glyphCenter - iconHeight / 2f
-                val titleOffset = if (settings.showCheckboxes) max(0, -centerDelta.roundToInt()) else 0
-                val checkboxOffset = max(0, centerDelta.roundToInt())
+                // The invisible reference line is measured by the widget host with the
+                // same font as the title and the intrinsic height of the checkbox.
+                val checkboxRes = if (settings.showCheckboxes) task.getCheckboxRes() else 0
+                setTextSize(R.id.widget_title_line, settings.textSize)
+                setTextViewCompoundDrawables(R.id.widget_title_line, checkboxRes, 0, 0, 0)
+                setViewPadding(R.id.widget_row_content, 0, settings.vPad, 0, settings.vPad)
                 if (settings.showCheckboxes) {
-                    setViewPadding(
-                        R.id.widget_complete_box,
-                        hPad,
-                        settings.vPad + checkboxOffset,
-                        hPad,
-                        settings.vPad
-                    )
-                    setImageViewResource(R.id.widget_complete_box, task.getCheckboxRes())
+                    setViewPadding(R.id.widget_complete_box, hPad, 0, hPad, 0)
+                    setBackgroundResource(R.id.widget_complete_box, R.drawable.widget_ripple_circle_light)
+                    setImageViewResource(R.id.widget_complete_box, checkboxRes)
                     setColorFilter(R.id.widget_complete_box, priorityColor(task.priority))
                     setOnClickFillInIntent(
                         R.id.widget_complete_box,
@@ -252,11 +232,8 @@ internal class TasksWidgetBuilder(
                     setBackgroundResource(R.id.widget_complete_box, 0)
                     setImageViewResource(R.id.widget_complete_box, 0)
                 }
-                // Align the first text line, not the entire multiline title.
-                setViewPadding(R.id.top_padding, 0, 0, 0, 0)
                 val titleEndPadding = if (settings.showDueDates && settings.endDueDate && task.hasDueDate()) 0 else hPad
-                setViewPadding(R.id.widget_text, 0, settings.vPad + titleOffset, titleEndPadding, 0)
-                setViewPadding(R.id.bottom_padding, 0, settings.vPad, 0, 0)
+                setViewPadding(R.id.widget_text, 0, 0, titleEndPadding, 0)
                 if (!settings.showDividers) {
                     setViewVisibility(R.id.divider, View.GONE)
                 }
@@ -323,7 +300,7 @@ internal class TasksWidgetBuilder(
         val hasDueDate = task.hasDueDate()
         if (hasDueDate) {
             if (settings.endDueDate) {
-                setViewPadding(R.id.widget_due_end, hPad, settings.vPad, hPad, settings.vPad)
+                setViewPadding(R.id.widget_due_end, hPad, 0, hPad, 0)
             }
             setViewVisibility(dueDateRes, View.VISIBLE)
             val text = if (
