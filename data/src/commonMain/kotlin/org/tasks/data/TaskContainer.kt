@@ -80,7 +80,7 @@ data class TaskContainer(
     fun hasChildren(): Boolean = children > 0
 
     val chipCount: Int
-        get() = if (isCompleted) children else uncompletedChildren
+        get() = uncompletedChildren
 
     fun hasLocation(): Boolean = location != null
 

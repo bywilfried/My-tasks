@@ -34,7 +34,9 @@ class WidgetChipProvider @Inject constructor(
 
     fun getSubtaskChip(task: TaskContainer): RemoteViews {
         return newChip().apply {
-            setTextViewText(R.id.chip_text, formatNumber(task.chipCount))
+            setTextViewText(R.id.chip_text, if (task.chipCount > 0) formatNumber(task.chipCount) else "")
+            // Keep the text view as the layout anchor for the arrow and background.
+            setInt(R.id.chip_text, "setMinHeight", context.resources.getDimensionPixelSize(R.dimen.chip_icon_size))
             setImageViewResource(
                 R.id.chip_icon,
                 if (task.isCollapsed) {

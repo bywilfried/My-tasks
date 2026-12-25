@@ -143,7 +143,7 @@ fun TaskRow(
                 }
             }
             val isOverdue = !task.isCompleted && dueDateOverdue(task.dueDate)
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(modifier = Modifier.defaultMinSize(minHeight = 24.dp), verticalAlignment = Alignment.CenterVertically) {
                 val titleColor = when {
                     doomed -> MaterialTheme.colorScheme.onErrorContainer
                     task.isCompleted || task.task.isHidden ->

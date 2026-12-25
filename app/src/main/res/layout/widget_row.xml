@@ -46,6 +46,7 @@
 
   <TextView
     android:id="@+id/widget_text"
+    android:minHeight="24dp"
     android:layout_toEndOf="@id/widget_complete_box"
     android:layout_toStartOf="@id/widget_due_end"
     android:layout_below="@id/top_padding"

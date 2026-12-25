@@ -21,7 +21,7 @@ fun SubtaskChip(
             TasksIcons.KEYBOARD_ARROW_DOWN
         else
             TasksIcons.KEYBOARD_ARROW_UP,
-        text = formatNumber(children),
+        text = children.takeIf { it > 0 }?.let { formatNumber(it) },
         color = chipColor,
         onClick = onClick,
         enabled = enabled,

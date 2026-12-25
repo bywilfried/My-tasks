@@ -46,22 +46,22 @@ class SubtaskCountTest : TaskListTest() {
     }
 
     @Test
-    fun aCompletedParentCountsWhatIsUnderItInstead() = runBlocking {
+    fun aCompletedParentWithNoRemainingSubtasksHasZeroCount() = runBlocking {
         val parent = newTask(PARENT, completed = true)
         newTask(DONE, parent = parent.id, completed = true)
         newTask(DONE_ROOT, parent = parent.id, completed = true)
 
-        assertEquals(2, row(PARENT).chipCount)
+        assertEquals(0, row(PARENT).chipCount)
         assertEquals(0, row(PARENT).uncompletedChildren)
     }
 
     @Test
-    fun aCompletedParentCountsOnlyWhatIsStillOnScreen() = runBlocking {
+    fun aCompletedParentCountsOnlyUnfinishedSubtasks() = runBlocking {
         val parent = newTask(PARENT, completed = true)
         newTask(TODO, parent = parent.id)
         newTask(DONE, parent = parent.id, completed = true)
 
-        assertEquals(2, row(PARENT).chipCount)
+        assertEquals(1, row(PARENT).chipCount)
         assertEquals(1, row(PARENT, showCompletedSubtasks = false).chipCount)
     }
 
