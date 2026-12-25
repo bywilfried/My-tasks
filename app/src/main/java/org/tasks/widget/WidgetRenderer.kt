@@ -301,6 +301,7 @@ class WidgetRenderer @Inject constructor(
             R.id.widget_title,
             if (widgetPreferences.showMenu) 0 else hPad, vPad, 0, vPad
         )
+        setTextViewTextSize(R.id.widget_title, android.util.TypedValue.COMPLEX_UNIT_SP, widgetPreferences.headerFontSize)
         setTextColor(R.id.widget_title, color.colorOnPrimary)
         setOnClickPendingIntent(R.id.widget_title, getOpenListIntent(context, filter, id))
         setTextViewText(

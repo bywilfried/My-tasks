@@ -126,8 +126,9 @@ class WidgetSettings : InjectingPreferenceFragment() {
         setupCheckbox(R.string.p_widget_show_full_task_title, false)
         val showDescription = setupCheckbox(R.string.p_widget_show_description, true)
         setupCheckbox(R.string.p_widget_show_full_description, false).dependency = showDescription.key
-        setupList(R.string.p_widget_spacing)
-        setupList(R.string.p_widget_header_spacing)
+        setupSlider(R.string.p_widget_spacing_dp, widgetPreferences.rowSpacingDp)
+        val headerSpacing = setupSlider(R.string.p_widget_header_spacing_dp, widgetPreferences.headerSpacingDp)
+        val headerFont = setupSlider(R.string.p_widget_header_font_size, 18)
         setupList(R.string.p_widget_due_date_position, widgetPreferences.dueDatePosition.toString())
         val showHeader = setupCheckbox(R.string.p_widget_show_header)
         val showTitle = setupCheckbox(R.string.p_widget_show_title)
@@ -137,6 +138,8 @@ class WidgetSettings : InjectingPreferenceFragment() {
         val showMenu = setupCheckbox(R.string.p_widget_show_menu)
         showMenu.dependency = showHeader.key
         header.dependency = showHeader.key
+        headerSpacing.dependency = showHeader.key
+        headerFont.dependency = showTitle.key
 
         findPreference(R.string.p_widget_sort).setOnPreferenceClickListener {
             lifecycleScope.launch {

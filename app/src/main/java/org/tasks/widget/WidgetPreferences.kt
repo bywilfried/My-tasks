@@ -29,6 +29,7 @@ class WidgetPreferences(
         val backgroundColor: Int,
         val headerOpacity: Int,
         val headerSpacing: Int,
+        val headerFontSize: Float = 18f,
         val isDark: Boolean,
     )
 
@@ -66,7 +67,8 @@ class WidgetPreferences(
         color = color,
         backgroundColor = backgroundColor,
         headerOpacity = getAlphaValue(R.string.p_widget_header_opacity),
-        headerSpacing = getSpacing(R.string.p_widget_header_spacing),
+        headerSpacing = spacingPixels(headerSpacingDp),
+        headerFontSize = getInt(R.string.p_widget_header_font_size, 18).coerceIn(10, 32).toFloat(),
         isDark = isDark,
     )
 
@@ -81,7 +83,7 @@ class WidgetPreferences(
         showPlaceChips = getBoolean(R.string.p_widget_show_places, true),
         showListChips = getBoolean(R.string.p_widget_show_lists, true),
         showTagChips = getBoolean(R.string.p_widget_show_tags, true),
-        vPad = getSpacing(R.string.p_widget_spacing),
+        vPad = spacingPixels(rowSpacingDp),
         textSize = getInt(R.string.p_widget_font_size, 16).toFloat(),
         tagGroupFontSize = getInt(R.string.p_widget_tag_group_font_size, 14).coerceIn(10, 32).toFloat(),
         tagGroupPadding = getInt(R.string.p_widget_tag_group_padding, 3).coerceIn(0, 16),
@@ -130,14 +132,19 @@ class WidgetPreferences(
         set(collapsed) {
             setString(R.string.p_widget_collapsed, Joiner.on(",").join(collapsed))
         }
-    private fun getSpacing(pref: Int): Int {
-        val spacing = getIntegerFromString(pref)
-        if (spacing == 2) {
-            return 0
-        }
-        val dimen = if (spacing == 1) R.dimen.widget_padding_compact else R.dimen.widget_padding
-        return context.resources.getDimension(dimen).toInt()
+    val rowSpacingDp: Int
+        get() = getInt(R.string.p_widget_spacing_dp, legacySpacingDp(R.string.p_widget_spacing)).coerceIn(0, 24)
+    val headerSpacingDp: Int
+        get() = getInt(R.string.p_widget_header_spacing_dp, legacySpacingDp(R.string.p_widget_header_spacing)).coerceIn(0, 24)
+
+    private fun legacySpacingDp(pref: Int): Int = when (getIntegerFromString(pref)) {
+        1 -> 6
+        2 -> 0
+        else -> 12
     }
+
+    private fun spacingPixels(dp: Int): Int =
+        (dp * context.resources.displayMetrics.density).toInt()
 
     val filterId: String?
         get() = getString(R.string.p_widget_filter)
@@ -357,6 +364,9 @@ class WidgetPreferences(
             R.string.p_widget_footer_opacity,
             R.string.p_widget_due_date_position,
             R.string.p_widget_header_spacing,
+            R.string.p_widget_header_spacing_dp,
+            R.string.p_widget_spacing_dp,
+            R.string.p_widget_header_font_size,
             R.string.p_widget_spacing,
             R.string.p_widget_collapsed,
         )
