@@ -27,7 +27,8 @@ fun AndroidMainSettingsScreen(
 ) {
     MainSettingsScreen(
         accounts = accounts,
-        proCardState = proCardState,
+        // Do not advertise the upstream paid upgrade in the fork's settings.
+        proCardState = proCardState.takeUnless { it is ProCardState.Upgrade },
         environmentLabel = environmentLabel,
         showBackupWarning = showBackupWarning,
         showWidgets = showWidgets,
