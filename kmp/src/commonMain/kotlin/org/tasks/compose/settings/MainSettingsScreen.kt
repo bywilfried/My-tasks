@@ -39,7 +39,6 @@ import tasks.kmp.generated.resources.link_desktop
 import tasks.kmp.generated.resources.link_desktop_description
 import tasks.kmp.generated.resources.widget_settings
 import tasks.kmp.generated.resources.works_with_tasks
-import tasks.kmp.generated.resources.works_with_tasks_description
 
 sealed interface SettingsPane : CommonParcelable
 
@@ -168,33 +167,19 @@ fun MainSettingsScreen(
             Spacer(modifier = Modifier.height(SettingsContentPadding))
         }
 
-        Column(
-            modifier = Modifier.padding(horizontal = SettingsContentPadding),
-            verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
-        ) {
-            if (showDesktopLinking) {
-                SettingsItemCard(position = CardPosition.First) {
-                    PreferenceRow(
-                        title = stringResource(Res.string.link_desktop),
-                        summary = stringResource(Res.string.link_desktop_description),
-                        icon = TasksIcons.LAPTOP,
-                        onClick = onLinkDesktopClick,
-                    )
-                }
-            }
+        if (showDesktopLinking) {
             SettingsItemCard(
-                position = if (showDesktopLinking) CardPosition.Last else CardPosition.Only,
+                modifier = Modifier.padding(horizontal = SettingsContentPadding),
             ) {
                 PreferenceRow(
-                    title = stringResource(Res.string.works_with_tasks),
-                    titleMaxLines = 2,
-                    summary = stringResource(Res.string.works_with_tasks_description),
-                    icon = TasksIcons.EXTENSION,
-                    onClick = { onSettingsClick(SettingsDestination.WorksWith) },
+                    title = stringResource(Res.string.link_desktop),
+                    summary = stringResource(Res.string.link_desktop_description),
+                    icon = TasksIcons.LAPTOP,
+                    onClick = onLinkDesktopClick,
                 )
             }
+            Spacer(modifier = Modifier.height(SettingsContentPadding))
         }
-        Spacer(modifier = Modifier.height(SettingsContentPadding))
 
         SettingsCategories(
             showBackupWarning = showBackupWarning,

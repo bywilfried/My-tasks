@@ -51,6 +51,8 @@ import tasks.kmp.generated.resources.terms_of_service
 import tasks.kmp.generated.resources.third_party_licenses
 import tasks.kmp.generated.resources.version_string
 import tasks.kmp.generated.resources.whats_new
+import tasks.kmp.generated.resources.works_with_tasks
+import tasks.kmp.generated.resources.works_with_tasks_description
 
 @Composable
 fun HelpAndFeedbackScreen(
@@ -74,6 +76,7 @@ fun HelpAndFeedbackScreen(
     blogFeedMode: BlogFeedMode,
     onBlogFeedModeClick: () -> Unit,
     onCollectStatisticsChanged: (Boolean) -> Unit,
+    onWorksWithClick: (() -> Unit)? = null,
     bottomInsets: @Composable () -> Unit = {},
 ) {
     Column(
@@ -121,6 +124,21 @@ fun HelpAndFeedbackScreen(
                         onClick = onRateTasks,
                     )
                 }
+            }
+        }
+
+        if (onWorksWithClick != null) {
+            Spacer(modifier = Modifier.height(SettingsContentPadding))
+            SettingsItemCard(
+                modifier = Modifier.padding(horizontal = SettingsContentPadding),
+            ) {
+                PreferenceRow(
+                    title = stringResource(Res.string.works_with_tasks),
+                    titleMaxLines = 2,
+                    summary = stringResource(Res.string.works_with_tasks_description),
+                    icon = TasksIcons.EXTENSION,
+                    onClick = onWorksWithClick,
+                )
             }
         }
 

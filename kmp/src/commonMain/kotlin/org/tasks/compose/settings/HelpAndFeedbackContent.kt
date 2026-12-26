@@ -20,6 +20,7 @@ fun HelpAndFeedbackContent(
     onSendLogs: (() -> Unit)? = null,
     onThirdPartyLicenses: (() -> Unit)? = null,
     onCollectStatisticsChanged: ((Boolean) -> Unit)? = null,
+    onWorksWithClick: (() -> Unit)? = null,
     bottomInsets: @Composable () -> Unit = {},
 ) {
     HelpAndFeedbackScreen(
@@ -83,6 +84,7 @@ fun HelpAndFeedbackContent(
             viewModel.updateCollectStatistics(enabled)
             onCollectStatisticsChanged?.invoke(enabled)
         },
+        onWorksWithClick = onWorksWithClick,
         bottomInsets = bottomInsets,
     )
 

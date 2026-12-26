@@ -21,6 +21,8 @@ import org.tasks.R
 import org.tasks.TasksUrls
 import org.tasks.analytics.Firebase
 import org.tasks.compose.settings.HelpAndFeedbackContent
+import org.tasks.compose.settings.SettingsDestination
+import org.tasks.resources.getString
 import org.tasks.extensions.Context.openUri
 import org.tasks.logging.AndroidLogExporter
 import org.tasks.preferences.BasePreferences
@@ -81,6 +83,14 @@ class HelpAndFeedback : Fragment() {
                         firebase.statisticsDisabled()
                     }
                 },
+                onWorksWithClick = {
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        (activity as? BasePreferences)?.startPreference(
+                            WorksWith(),
+                            getString(SettingsDestination.WorksWith.titleRes),
+                        )
+                    }
+                },
                 bottomInsets = {
                     Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                 },
@@ -90,6 +100,12 @@ class HelpAndFeedback : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        viewLifecycleOwner.lifecycleScope.launch {
+            val title = getString(SettingsDestination.HelpAndFeedback.titleRes)
+            if (isResumed) {
+                (activity as? BasePreferences)?.toolbar?.title = title
+            }
+        }
         val surfaceColor = theme.getSettingsSurfaceColor(requireActivity())
         (activity as? BasePreferences)?.toolbar?.let { toolbar ->
             toolbar.setBackgroundColor(surfaceColor)

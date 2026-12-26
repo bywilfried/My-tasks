@@ -28,6 +28,7 @@ import tasks.kmp.generated.resources.back
 @Composable
 fun HelpAndFeedbackDetail(
     onNavigateBack: () -> Unit,
+    onWorksWithClick: (() -> Unit)? = null,
 ) {
     val viewModel = koinViewModel<HelpAndFeedbackViewModel>()
     val uriHandler = LocalUriHandler.current
@@ -57,6 +58,7 @@ fun HelpAndFeedbackDetail(
         ) {
             HelpAndFeedbackContent(
                 viewModel = viewModel,
+                onWorksWithClick = onWorksWithClick,
                 openUri = { uriHandler.openUri(it) },
                 onRestartApplication = { restartApplication() },
                 onSendLogs = logExporter?.let { exporter -> { scope.launch { exporter.export() } } },
