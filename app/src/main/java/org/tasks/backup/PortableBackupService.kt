@@ -200,8 +200,8 @@ internal class PortableBackupService @Inject constructor(
             var result = TasksJsonImporter.ImportResult()
             val settings = backup.settings
             try {
-                database.useWriterConnection { connection ->
-                    connection.immediateTransaction {
+                database.useWriterConnection<Unit> { connection ->
+                    connection.immediateTransaction<Unit> {
                         if (importData) {
                             val bytes = backup.data.toString().encodeToByteArray()
                             result = importer.importTasks(context, { bytes.inputStream() }, strict = true, restorePreferences = false, cacheUndo = cacheUndo)
@@ -322,6 +322,7 @@ internal class PortableBackupService @Inject constructor(
                                     PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
                             }
                         }
+                        Unit
                     }
                 }
             } catch (e: Exception) {
