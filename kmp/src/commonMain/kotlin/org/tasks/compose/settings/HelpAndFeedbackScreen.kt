@@ -30,45 +30,51 @@ import tasks.kmp.generated.resources.blog_feed_all
 import tasks.kmp.generated.resources.blog_feed_announcements
 import tasks.kmp.generated.resources.blog_feed_none
 import tasks.kmp.generated.resources.blog_notifications
-import tasks.kmp.generated.resources.contact_developer
 import tasks.kmp.generated.resources.documentation
-import tasks.kmp.generated.resources.follow_reddit
 import tasks.kmp.generated.resources.ic_octocat
-import tasks.kmp.generated.resources.ic_reddit_share_silhouette
 import tasks.kmp.generated.resources.issue_tracker
-import tasks.kmp.generated.resources.legal
-import tasks.kmp.generated.resources.license_summary
 import tasks.kmp.generated.resources.open_source
-import tasks.kmp.generated.resources.privacy_policy
-import tasks.kmp.generated.resources.rate_tasks
 import tasks.kmp.generated.resources.send_anonymous_statistics
 import tasks.kmp.generated.resources.send_anonymous_statistics_summary
-import tasks.kmp.generated.resources.send_application_logs
-import tasks.kmp.generated.resources.social
 import tasks.kmp.generated.resources.source_code
 import tasks.kmp.generated.resources.support
-import tasks.kmp.generated.resources.terms_of_service
 import tasks.kmp.generated.resources.third_party_licenses
 import tasks.kmp.generated.resources.version_string
 import tasks.kmp.generated.resources.whats_new
 import tasks.kmp.generated.resources.works_with_tasks
 import tasks.kmp.generated.resources.works_with_tasks_description
 
+import tasks.kmp.generated.resources.fork_about_build
+import tasks.kmp.generated.resources.fork_about_developer_site
+import tasks.kmp.generated.resources.fork_about_donate
+import tasks.kmp.generated.resources.fork_about_credits
+import tasks.kmp.generated.resources.fork_about_credits_summary
+import tasks.kmp.generated.resources.fork_about_license
+import tasks.kmp.generated.resources.fork_about_license_summary
+import tasks.kmp.generated.resources.fork_about_export_logs
+import tasks.kmp.generated.resources.fork_about_upstream_services
+import tasks.kmp.generated.resources.fork_about_upstream_blog
+import tasks.kmp.generated.resources.fork_about_upstream_privacy
+import tasks.kmp.generated.resources.fork_about_upstream_terms
+
 @Composable
 fun HelpAndFeedbackScreen(
     versionName: String,
-    isGooglePlay: Boolean,
+    versionCode: Int,
+    editionName: String,
+    showThirdPartyLicenses: Boolean,
     showTermsOfService: Boolean,
     showSendLogs: Boolean,
     showCollectStatistics: Boolean,
     collectStatistics: Boolean,
     onWhatsNew: () -> Unit,
-    onRateTasks: () -> Unit,
     onDocumentation: () -> Unit,
     onIssueTracker: () -> Unit,
-    onContactDeveloper: () -> Unit,
     onSendLogs: () -> Unit,
-    onReddit: () -> Unit,
+    onDeveloperWebsite: () -> Unit,
+    onDonate: () -> Unit,
+    onCredits: () -> Unit,
+    onLicense: () -> Unit,
     onSourceCode: () -> Unit,
     onThirdPartyLicenses: () -> Unit,
     onTermsOfService: () -> Unit,
@@ -83,66 +89,56 @@ fun HelpAndFeedbackScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(rememberScrollState()),
     ) {
         Spacer(modifier = Modifier.height(SettingsContentPadding))
+        SettingsItemCard(
+            modifier = Modifier.padding(horizontal = SettingsContentPadding),
+        ) {
+            Column(
+                modifier = Modifier.padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text("My Tasks", style = MaterialTheme.typography.headlineSmall)
+                Text("by Wilfried", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "$editionName · ${stringResource(Res.string.version_string, versionName)}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    stringResource(Res.string.fork_about_build, versionCode),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
 
-        // Top items
+        Spacer(modifier = Modifier.height(SettingsContentPadding))
         Column(
             modifier = Modifier.padding(horizontal = SettingsContentPadding),
             verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
         ) {
-            SettingsItemCard(position = CardPosition.First) {
+            SettingsItemCard(position = if (onWorksWithClick != null) CardPosition.First else CardPosition.Only) {
                 PreferenceRow(
                     title = stringResource(Res.string.whats_new),
                     icon = TasksIcons.NEW_RELEASES,
-                    summary = stringResource(Res.string.version_string, versionName),
                     onClick = onWhatsNew,
                 )
             }
-            SettingsItemCard(
-                position = if (isGooglePlay) CardPosition.Middle else CardPosition.Last,
-            ) {
-                PreferenceRow(
-                    title = stringResource(Res.string.blog_notifications),
-                    icon = TasksIcons.RSS_FEED,
-                    summary = stringResource(
-                        when (blogFeedMode) {
-                            BlogFeedMode.NONE -> Res.string.blog_feed_none
-                            BlogFeedMode.ANNOUNCEMENTS -> Res.string.blog_feed_announcements
-                            BlogFeedMode.ALL -> Res.string.blog_feed_all
-                        }
-                    ),
-                    onClick = onBlogFeedModeClick,
-                )
-            }
-            if (isGooglePlay) {
+            if (onWorksWithClick != null) {
                 SettingsItemCard(position = CardPosition.Last) {
                     PreferenceRow(
-                        title = stringResource(Res.string.rate_tasks),
-                        icon = TasksIcons.STAR_BORDER,
-                        onClick = onRateTasks,
+                        title = stringResource(Res.string.works_with_tasks),
+                        titleMaxLines = 2,
+                        summary = stringResource(Res.string.works_with_tasks_description),
+                        icon = TasksIcons.EXTENSION,
+                        onClick = onWorksWithClick,
                     )
                 }
             }
         }
 
-        if (onWorksWithClick != null) {
-            Spacer(modifier = Modifier.height(SettingsContentPadding))
-            SettingsItemCard(
-                modifier = Modifier.padding(horizontal = SettingsContentPadding),
-            ) {
-                PreferenceRow(
-                    title = stringResource(Res.string.works_with_tasks),
-                    titleMaxLines = 2,
-                    summary = stringResource(Res.string.works_with_tasks_description),
-                    icon = TasksIcons.EXTENSION,
-                    onClick = onWorksWithClick,
-                )
-            }
-        }
-
-        // Support section
         SectionHeader(
             stringResource(Res.string.support),
             modifier = Modifier.padding(horizontal = SettingsContentPadding),
@@ -158,26 +154,17 @@ fun HelpAndFeedbackScreen(
                     onClick = onDocumentation,
                 )
             }
-            SettingsItemCard(position = CardPosition.Middle) {
+            SettingsItemCard(position = if (showSendLogs) CardPosition.Middle else CardPosition.Last) {
                 PreferenceRow(
                     title = stringResource(Res.string.issue_tracker),
                     icon = TasksIcons.BUG_REPORT,
                     onClick = onIssueTracker,
                 )
             }
-            SettingsItemCard(
-                position = if (showSendLogs) CardPosition.Middle else CardPosition.Last,
-            ) {
-                PreferenceRow(
-                    title = stringResource(Res.string.contact_developer),
-                    icon = TasksIcons.EMAIL,
-                    onClick = onContactDeveloper,
-                )
-            }
             if (showSendLogs) {
                 SettingsItemCard(position = CardPosition.Last) {
                     PreferenceRow(
-                        title = stringResource(Res.string.send_application_logs),
+                        title = stringResource(Res.string.fork_about_export_logs),
                         icon = TasksIcons.ATTACHMENT,
                         onClick = onSendLogs,
                     )
@@ -185,25 +172,28 @@ fun HelpAndFeedbackScreen(
             }
         }
 
-        // Social section
-        SectionHeader(
-            stringResource(Res.string.social),
-            modifier = Modifier.padding(horizontal = SettingsContentPadding),
-        )
+        Spacer(modifier = Modifier.height(SettingsContentPadding))
         Column(
             modifier = Modifier.padding(horizontal = SettingsContentPadding),
             verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
         ) {
-            SettingsItemCard(position = CardPosition.Only) {
+            SettingsItemCard(position = CardPosition.First) {
                 PreferenceRow(
-                    title = stringResource(Res.string.follow_reddit),
-                    iconDrawable = Res.drawable.ic_reddit_share_silhouette,
-                    onClick = onReddit,
+                    title = stringResource(Res.string.fork_about_developer_site),
+                    icon = TasksIcons.OPEN_IN_NEW,
+                    summary = "apps.bywilfried.fr",
+                    onClick = onDeveloperWebsite,
+                )
+            }
+            SettingsItemCard(position = CardPosition.Last) {
+                PreferenceRow(
+                    title = stringResource(Res.string.fork_about_donate),
+                    icon = TasksIcons.COFFEE,
+                    onClick = onDonate,
                 )
             }
         }
 
-        // Open Source section
         SectionHeader(
             stringResource(Res.string.open_source),
             modifier = Modifier.padding(horizontal = SettingsContentPadding),
@@ -212,18 +202,24 @@ fun HelpAndFeedbackScreen(
             modifier = Modifier.padding(horizontal = SettingsContentPadding),
             verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
         ) {
-            SettingsItemCard(
-                position = if (isGooglePlay) CardPosition.First else CardPosition.Only,
-            ) {
+            SettingsItemCard(position = CardPosition.First) {
                 PreferenceRow(
                     title = stringResource(Res.string.source_code),
                     iconDrawable = Res.drawable.ic_octocat,
-                    summary = stringResource(Res.string.license_summary),
+                    summary = "bywilfried/My-tasks",
                     onClick = onSourceCode,
                 )
             }
-            if (isGooglePlay) {
-                SettingsItemCard(position = CardPosition.Last) {
+            SettingsItemCard(position = CardPosition.Middle) {
+                PreferenceRow(
+                    title = stringResource(Res.string.fork_about_license),
+                    icon = TasksIcons.GAVEL,
+                    summary = stringResource(Res.string.fork_about_license_summary),
+                    onClick = onLicense,
+                )
+            }
+            if (showThirdPartyLicenses) {
+                SettingsItemCard(position = CardPosition.Middle) {
                     PreferenceRow(
                         title = stringResource(Res.string.third_party_licenses),
                         icon = TasksIcons.GAVEL,
@@ -231,54 +227,68 @@ fun HelpAndFeedbackScreen(
                     )
                 }
             }
+            SettingsItemCard(position = CardPosition.Last) {
+                PreferenceRow(
+                    title = stringResource(Res.string.fork_about_credits),
+                    icon = TasksIcons.INFO,
+                    summary = stringResource(Res.string.fork_about_credits_summary),
+                    summaryMaxLines = 4,
+                    onClick = onCredits,
+                )
+            }
         }
 
-        // Legal section
+        // These are upstream services, not terms or policies authored by the fork.
         SectionHeader(
-            stringResource(Res.string.legal),
+            stringResource(Res.string.fork_about_upstream_services),
             modifier = Modifier.padding(horizontal = SettingsContentPadding),
         )
         Column(
             modifier = Modifier.padding(horizontal = SettingsContentPadding),
             verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
         ) {
+            val total = 2 + (if (showTermsOfService) 1 else 0) + (if (showCollectStatistics) 1 else 0)
+            var position = 0
+            SettingsItemCard(position = CardPosition.forIndex(position++, total)) {
+                PreferenceRow(
+                    title = stringResource(Res.string.fork_about_upstream_blog),
+                    icon = TasksIcons.RSS_FEED,
+                    summary = stringResource(
+                        when (blogFeedMode) {
+                            BlogFeedMode.NONE -> Res.string.blog_feed_none
+                            BlogFeedMode.ANNOUNCEMENTS -> Res.string.blog_feed_announcements
+                            BlogFeedMode.ALL -> Res.string.blog_feed_all
+                        },
+                    ),
+                    onClick = onBlogFeedModeClick,
+                )
+            }
             if (showTermsOfService) {
-                SettingsItemCard(position = CardPosition.First) {
+                SettingsItemCard(position = CardPosition.forIndex(position++, total)) {
                     PreferenceRow(
-                        title = stringResource(Res.string.terms_of_service),
+                        title = stringResource(Res.string.fork_about_upstream_terms),
                         icon = TasksIcons.GAVEL,
                         onClick = onTermsOfService,
                     )
                 }
-                SettingsItemCard(position = CardPosition.Last) {
-                    PreferenceRow(
-                        title = stringResource(Res.string.privacy_policy),
-                        icon = TasksIcons.PERM_IDENTITY,
-                        onClick = onPrivacyPolicy,
-                    )
-                }
-            } else {
-                SettingsItemCard {
-                    PreferenceRow(
-                        title = stringResource(Res.string.privacy_policy),
-                        icon = TasksIcons.PERM_IDENTITY,
-                        onClick = onPrivacyPolicy,
-                    )
-                }
             }
-        }
-
-        // Statistics toggle
-        if (showCollectStatistics) {
-            Spacer(modifier = Modifier.height(SettingsContentPadding))
-            SettingsItemCard(modifier = Modifier.padding(horizontal = SettingsContentPadding)) {
-                SwitchPreferenceRow(
-                    title = stringResource(Res.string.send_anonymous_statistics),
-                    icon = TasksIcons.BUG_REPORT,
-                    summary = stringResource(Res.string.send_anonymous_statistics_summary),
-                    checked = collectStatistics,
-                    onCheckedChange = onCollectStatisticsChanged,
+            SettingsItemCard(position = CardPosition.forIndex(position++, total)) {
+                PreferenceRow(
+                    title = stringResource(Res.string.fork_about_upstream_privacy),
+                    icon = TasksIcons.PERM_IDENTITY,
+                    onClick = onPrivacyPolicy,
                 )
+            }
+            if (showCollectStatistics) {
+                SettingsItemCard(position = CardPosition.forIndex(position, total)) {
+                    SwitchPreferenceRow(
+                        title = stringResource(Res.string.send_anonymous_statistics),
+                        icon = TasksIcons.BUG_REPORT,
+                        summary = stringResource(Res.string.send_anonymous_statistics_summary),
+                        checked = collectStatistics,
+                        onCheckedChange = onCollectStatisticsChanged,
+                    )
+                }
             }
         }
 

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fork_about_build">Build %1$d</string>
+    <string name="fork_about_developer_site">Site du développeur</string>
+    <string name="fork_about_donate">Soutenir le développement</string>
+    <string name="fork_about_credits">Remerciements</string>
+    <string name="fork_about_credits_summary">Basé sur Tasks.org et Astrid. Merci aux développeurs, traducteurs et contributeurs du projet original.</string>
+    <string name="fork_about_license">Licence</string>
+    <string name="fork_about_license_summary">Licence publique générale GNU v3.0</string>
+    <string name="fork_about_export_logs">Exporter les journaux de l’application</string>
+    <string name="fork_about_upstream_services">Services Tasks.org</string>
+    <string name="fork_about_upstream_blog">Notifications du blog Tasks.org</string>
+    <string name="fork_about_upstream_privacy">Politique de confidentialité de Tasks.org</string>
+    <string name="fork_about_upstream_terms">Conditions d’utilisation de Tasks.org</string>
+</resources>
