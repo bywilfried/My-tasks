@@ -27,6 +27,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.tasks.R
 import org.tasks.resources.getString
 import tasks.kmp.generated.resources.Res
+import tasks.kmp.generated.resources.accounts_and_sync
 import tasks.kmp.generated.resources.tasks_org
 import tasks.kmp.generated.resources.url_sponsor
 import org.tasks.analytics.AnalyticsEvents
@@ -76,6 +77,9 @@ class MainSettingsComposeFragment : Fragment() {
         startActivity(Intent(requireContext(), org.tasks.activities.NavigationDrawerCustomization::class.java))
     }
 
+    private val synchronizationOnly: Boolean
+        get() = arguments?.getBoolean(ARG_SYNCHRONIZATION_ONLY) == true
+
     private val viewModel: MainSettingsViewModel by viewModels()
     private val proCardViewModel: ProCardViewModel by viewModels()
     private val preferencesViewModel: PreferencesViewModel by activityViewModels()
@@ -107,6 +111,8 @@ class MainSettingsComposeFragment : Fragment() {
                 onAddAccountClick = { addAccount() },
                 onSettingsClick = { destination -> navigateToSettings(destination) },
                 onManageTags = ::showTagManagement,
+                onSynchronizationClick = ::openSynchronizationSettings,
+                synchronizationOnly = synchronizationOnly,
                 showDesktopLinking = configuration.supportsDesktopLinking && !inventory.hasTasksAccount,
                 onLinkDesktopClick = { linkDesktop() },
                 onProCardClick = {
@@ -182,6 +188,14 @@ class MainSettingsComposeFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         preferencesViewModel.updateBackups()
+        if (synchronizationOnly) {
+            viewLifecycleOwner.lifecycleScope.launch {
+                val title = getString(Res.string.accounts_and_sync)
+                if (isResumed) {
+                    (activity as? BasePreferences)?.toolbar?.title = title
+                }
+            }
+        }
         val surfaceColor = theme.getSettingsSurfaceColor(requireActivity())
         (activity as? BasePreferences)?.toolbar?.let { toolbar ->
             toolbar.setBackgroundColor(surfaceColor)
@@ -297,6 +311,20 @@ class MainSettingsComposeFragment : Fragment() {
         }
     }
 
+    private fun openSynchronizationSettings() {
+        val activity = activity as? MainPreferences ?: return
+        viewLifecycleOwner.lifecycleScope.launch {
+            activity.startPreference(
+                MainSettingsComposeFragment().apply {
+                    arguments = Bundle().apply {
+                        putBoolean(ARG_SYNCHRONIZATION_ONLY, true)
+                    }
+                },
+                getString(Res.string.accounts_and_sync),
+            )
+        }
+    }
+
     private fun navigateToSettings(destination: SettingsDestination) {
         val activity = activity as? MainPreferences ?: return
         val fragment: Fragment = when (destination) {
@@ -349,6 +377,7 @@ class MainSettingsComposeFragment : Fragment() {
     }
 
     companion object {
+        private const val ARG_SYNCHRONIZATION_ONLY = "synchronization_only"
         const val REQUEST_GOOGLE_TASKS = 10014
         const val REQUEST_TASKS_ORG = 10016
         private const val REQUEST_ADD_ACCOUNT = 10017

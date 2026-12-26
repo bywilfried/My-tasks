@@ -24,11 +24,31 @@ fun AndroidMainSettingsScreen(
     showDesktopLinking: Boolean = false,
     onLinkDesktopClick: () -> Unit = {},
     onManageTags: (() -> Unit)? = null,
+    onSynchronizationClick: (() -> Unit)? = null,
+    synchronizationOnly: Boolean = false,
 ) {
+    // Do not advertise the upstream paid upgrade in the fork's settings.
+    val visibleProCard = proCardState.takeUnless { it is ProCardState.Upgrade }
+    if (synchronizationOnly) {
+        SynchronizationSettingsScreen(
+            accounts = accounts,
+            proCardState = visibleProCard,
+            environmentLabel = environmentLabel,
+            onAccountClick = onAccountClick,
+            onAddAccountClick = onAddAccountClick,
+            onProCardClick = onProCardClick,
+            showDesktopLinking = showDesktopLinking,
+            onLinkDesktopClick = onLinkDesktopClick,
+            bottomContent = {
+                Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+            },
+        )
+        return
+    }
+
     MainSettingsScreen(
         accounts = accounts,
-        // Do not advertise the upstream paid upgrade in the fork's settings.
-        proCardState = proCardState.takeUnless { it is ProCardState.Upgrade },
+        proCardState = visibleProCard,
         environmentLabel = environmentLabel,
         showBackupWarning = showBackupWarning,
         showWidgets = showWidgets,
@@ -42,6 +62,7 @@ fun AndroidMainSettingsScreen(
         manageTagsTitle = if (onManageTags != null) androidx.compose.ui.res.stringResource(org.tasks.R.string.manage_drawer_items) else null,
         manageTagsSummary = androidx.compose.ui.res.stringResource(org.tasks.R.string.manage_drawer_items_summary),
         onManageTags = { onManageTags?.invoke() },
+        onSynchronizationClick = onSynchronizationClick,
         bottomContent = {
             Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
         },
