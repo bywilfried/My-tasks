@@ -11,6 +11,8 @@ import org.koin.core.parameter.parametersOf
 import org.tasks.board.boardOpened
 import org.tasks.compose.LoadingPane
 import org.tasks.compose.NoTaskSelected
+import org.tasks.compose.AppPlatform
+import org.tasks.compose.TaskListPaneActions
 import org.tasks.compose.components.SymbolIcon
 import org.tasks.compose.components.TooltipIconButton
 import androidx.compose.animation.AnimatedVisibility
@@ -26,6 +28,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.material3.ScaffoldDefaults
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -75,8 +83,14 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.ui.zIndex
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -109,8 +123,10 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
+import androidx.window.core.layout.WindowSizeClass
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -306,6 +322,8 @@ fun App(
     currentEnvironment: String = TasksServerEnvironment.ENV_PRODUCTION,
     onSelectEnvironment: (String) -> Unit = {},
     searchShortcuts: Flow<Unit>? = null,
+    onLaunchedTaskClosed: () -> Unit = {},
+    onLaunchedTaskReplaced: () -> Unit = {},
 ) {
     val uriHandler = remember(openUrl) {
         object : androidx.compose.ui.platform.UriHandler {
@@ -444,21 +462,23 @@ fun App(
                 onDispose { hold?.release() }
             }
 
+            val appPlatform = koinInject<AppPlatform>()
             LaunchedEffect(Unit) {
                 combine(
                     snapshotFlow { hasAccount },
                     snapshotFlow { backStack.isAddingAccount() },
                     tasksPreferences.flow(TasksPreferences.needsCloudOnboarding, false),
-                ) { account, addingAccount, needsCloud ->
-                    Triple(account, addingAccount, needsCloud)
+                    appPlatform.importing,
+                ) { account, addingAccount, needsCloud, importing ->
+                    OnboardingInputs(account, addingAccount, needsCloud, importing)
                 }
                     .distinctUntilChanged()
-                    .collect { (account, addingAccount, needsCloud) ->
+                    .collect { (account, addingAccount, needsCloud, importing) ->
                         val routing = routeOnboarding(
                             state = OnboardingState(wasInOnboarding, wasInCloudOnboarding),
                             hasAccount = account,
                             needsCloudOnboarding = needsCloud,
-                            isImporting = false,
+                            isImporting = importing,
                             isAddingAccount = addingAccount,
                         )
                         val leftCloudOnboarding = wasInCloudOnboarding && !routing.state.wasInCloudOnboarding
@@ -760,6 +780,59 @@ fun App(
                 }
             }
 
+            var launchedTask by rememberSaveable { mutableStateOf<String?>(null) }
+            LaunchedEffect(taskRequests, taskListViewModel) {
+                val viewModel = taskListViewModel ?: return@LaunchedEffect
+                taskRequests.launchRequests.collectLatest { launch ->
+                    val closeSearch = launch.filter != null
+                    snapshotFlow { backStack.acceptsLaunch(closeSearch) }.first { it }
+                    if (!taskRequests.consume(launch)) {
+                        return@collectLatest
+                    }
+                    guarded(tag = "App", what = "Failed to launch", fallback = Unit) {
+                        val popped = Snapshot.withMutableSnapshot {
+                            backStack.popForLaunch(closeSearch)
+                        }
+                        if (!popped) {
+                            launch.task?.let { taskRequests.takeDraft(it.remoteId) }
+                            return@guarded
+                        }
+                        launchedTask = null
+                        chromeScope.launch { materialDrawerState.close() }
+                        launch.filter?.let { viewModel.setFilter(it) }
+                        launch.task?.let { destination ->
+                            if (openTask(destination)) {
+                                launchedTask = destination.remoteId
+                            }
+                        }
+                        if (launch.addAccount) {
+                            backStack.push(AddAccountDestination)
+                        }
+                        if (launch.openSettings) {
+                            backStack.push(SettingsDestination)
+                        }
+                    }
+                }
+            }
+            val currentOnLaunchedTaskClosed by rememberUpdatedState(onLaunchedTaskClosed)
+            val currentOnLaunchedTaskReplaced by rememberUpdatedState(onLaunchedTaskReplaced)
+            LaunchedEffect(launchedTask) {
+                val remoteId = launchedTask ?: return@LaunchedEffect
+                snapshotFlow { backStack.hasLaunchedTask(remoteId) }.first { !it }
+                if (launchedTask != remoteId) {
+                    return@LaunchedEffect
+                }
+                launchedTask = null
+                currentOnLaunchedTaskReplaced()
+            }
+
+            fun closeEditor(destination: TaskEditDestination) {
+                if (backStack.closeLaunchedTask(destination, launchedTask)) {
+                    launchedTask = null
+                    currentOnLaunchedTaskClosed()
+                }
+            }
+
             fun applyOpen(action: OpenTask, destination: TaskEditDestination) {
                 when (action) {
                     is OpenTask.Ignore -> Unit
@@ -886,9 +959,20 @@ fun App(
                 }
             }
 
+            val platformDrawerAdd = appPlatform.drawerAddHandler { filter ->
+                drawerViewModel?.updateFilters()
+                taskListViewModel?.setFilter(filter)
+                if (materialDrawerState.isOpen) {
+                    chromeScope.launch { materialDrawerState.close() }
+                }
+                closeDetail()
+                closeSearch()
+            }
             val onAddClick: (DrawerItem.Header) -> Unit = { header ->
-                when (header.header.addIntentRc) {
-                    REQUEST_NEW_TAGS -> showNewTag = true
+                val requestCode = header.header.addIntentRc
+                when {
+                    requestCode == REQUEST_NEW_TAGS -> showNewTag = true
+                    platformDrawerAdd?.invoke(requestCode) == true -> Unit
                     else -> header.header.id.toLongOrNull()?.let { newListAccountId = it }
                 }
             }
@@ -901,8 +985,21 @@ fun App(
             // at once, and two lists can't share one LazyListState.
             val modalDrawerListState = rememberLazyListState()
 
+            if (
+                hasAccount == true &&
+                (showChrome || topDestination is BoardDestination)
+            ) {
+                appPlatform.TermsOfServicePrompt(openUrl)
+            }
+
             TaskListChrome(
                 onCloudSignIn = { showCloudSignIn(AnalyticsEvents.SOURCE_DRAWER) },
+                onSyncErrorClick = {
+                    if (materialDrawerState.isOpen) {
+                        chromeScope.launch { materialDrawerState.close() }
+                    }
+                    backStack.push(SettingsDestination)
+                },
                 drawerViewModel = drawerViewModel,
                 drawerState = drawerState,
                 // The effective state, not the stored preference: when the window can't hold an
@@ -956,14 +1053,42 @@ fun App(
                         LaunchedEffect(Unit) {
                             reporting.logEvent(AnalyticsEvents.SCREEN_WELCOME)
                         }
+                        val welcomeScope = rememberCoroutineScope()
+                        val importBackup = appPlatform.importBackupLauncher()
                         WelcomeScreenLayout(
                             showLegalDisclosure = !configuration.isLibre,
-                            showImportBackup = configuration.supportsBackupImport,
+                            showImportBackup = configuration.supportsBackupImport && importBackup != null,
                             onSignIn = {
-                                backStack.push(AddAccountDestination)
+                                welcomeScope.launch {
+                                    appPlatform.acceptTermsOnWelcome()
+                                    backStack.push(AddAccountDestination)
+                                }
                             },
                             onContinueWithoutSync = {
-                                appViewModel.continueWithoutSync()
+                                welcomeScope.launch {
+                                    appPlatform.acceptTermsOnWelcome()
+                                    reporting.logEvent(
+                                        AnalyticsEvents.ADD_ACCOUNT,
+                                        AnalyticsEvents.PARAM_SOURCE to "onboarding",
+                                        AnalyticsEvents.PARAM_SELECTION to "local",
+                                    )
+                                    reporting.logEvent(
+                                        AnalyticsEvents.SYNC_ADD_ACCOUNT,
+                                        AnalyticsEvents.PARAM_TYPE to "local",
+                                    )
+                                    appViewModel.continueWithoutSync()
+                                }
+                            },
+                            onImportBackup = {
+                                welcomeScope.launch {
+                                    appPlatform.acceptTermsOnWelcome()
+                                    reporting.logEvent(
+                                        AnalyticsEvents.ADD_ACCOUNT,
+                                        AnalyticsEvents.PARAM_SOURCE to "onboarding",
+                                        AnalyticsEvents.PARAM_SELECTION to "import_backup",
+                                    )
+                                    importBackup?.invoke()
+                                }
                             },
                             openLegalUrl = openUrl,
                             environments = environments,
@@ -983,11 +1108,15 @@ fun App(
                                 }
                             }
                         }
+                        fun requirePurchase(platform: Platform) {
+                            backStack.push(PricingDestination(source = platform.name))
+                        }
                         AddAccountScreen(
                             configuration = configuration,
                             hasTasksAccount = addAccountViewModel.hasTasksAccount,
                             hasPro = addAccountViewModel.hasPro,
-                            needsConsent = false,
+                            needsConsent = appPlatform.needsTermsConsent(),
+                            onConsent = { appPlatform.acceptTerms() },
                             onBack = { backStack.removeLastOrNull() },
                             signIn = { platform ->
                                 reporting.logEvent(
@@ -996,7 +1125,7 @@ fun App(
                                     AnalyticsEvents.PARAM_SELECTION to platform.name,
                                 )
                                 if (platform.requiresPro(configuration) && !addAccountViewModel.hasPro) {
-                                    backStack.push(PricingDestination(source = platform.name))
+                                    requirePurchase(platform)
                                     return@AddAccountScreen
                                 }
                                 when (platform) {
@@ -1021,9 +1150,21 @@ fun App(
                                 }
                             },
                             openUrl = { platform ->
-                                // TODO: handle open URL for platform
+                                reporting.logEvent(
+                                    AnalyticsEvents.ADD_ACCOUNT,
+                                    AnalyticsEvents.PARAM_SOURCE to "onboarding",
+                                    AnalyticsEvents.PARAM_SELECTION to platform.name,
+                                )
+                                if (platform.requiresPro(configuration) && !addAccountViewModel.hasPro) {
+                                    requirePurchase(platform)
+                                } else {
+                                    appPlatform.platformUrl(platform)?.let(openUrl)
+                                }
                             },
                             openLegalUrl = openUrl,
+                            onNameYourPriceInfo = {
+                                reporting.logEvent(AnalyticsEvents.ONBOARDING_NAME_YOUR_PRICE)
+                            },
                         )
                     }
                     entry<CaldavSignInDestination> {
@@ -1058,7 +1199,31 @@ fun App(
                         // placeholder rather than nothing at all: an empty pane with no chrome
                         // leaves the user nothing to press if that frame ever turns out to last.
                         val viewModel = taskListViewModel
-                        if (viewModel != null && drawerViewModel != null) {
+                        val hostedList = remember { appPlatform.taskListPane() }
+                        val hostedFilter = currentTaskListState?.filter?.takeIf { it !is EmptyFilter }
+                        if (hostedList != null) {
+                            if (viewModel != null && hostedFilter != null) {
+                                hostedList.Content(
+                                    filter = hostedFilter,
+                                    actions = remember {
+                                        TaskListPaneActions(
+                                            onMenuClick = { onMenuClick() },
+                                            onSelectFilter = {
+                                                taskListViewModel?.setFilter(it)
+                                                closeDetail()
+                                            },
+                                            onOpenTask = { applyOpen(showTask(backStack, it), it) },
+                                            onBoardClick = { backStack.push(BoardDestination) },
+                                            onSearchClick = { openSearch() },
+                                            onSettingsClick = { backStack.push(SettingsDestination) },
+                                        )
+                                    },
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            } else {
+                                LoadingPane()
+                            }
+                        } else if (viewModel != null && drawerViewModel != null) {
                             TaskListScreen(
                                 viewModel = viewModel,
                                 drawerViewModel = drawerViewModel,
@@ -1110,8 +1275,17 @@ fun App(
                     entry<TaskEditDestination>(
                         metadata = ListDetailSceneStrategy.detailPane(),
                     ) { destination ->
+                        val hostedEditor = remember(destination) { appPlatform.taskEditPane(destination) }
                         val filterPickerViewModel = listPickerViewModel
-                        if (filterPickerViewModel != null) {
+                        if (hostedEditor != null) {
+                            hostedEditor.Content(
+                                filter = currentTaskListState?.filter,
+                                onClose = { closeEditor(destination) },
+                                onOpenTask = { applyOpen(replaceTask(backStack, it), it) },
+                                modifier = Modifier.fillMaxSize().imePadding(),
+                                backHandlerEnabled = !materialDrawerState.isOpen,
+                            )
+                        } else if (filterPickerViewModel != null) {
                             TaskEditEntry(
                                 destination = destination,
                                 celebrations = celebrations,
@@ -1137,7 +1311,7 @@ fun App(
                                     backStack.push(PricingDestination(source = source))
                                 },
                                 onListsChanged = { drawerViewModel?.updateFilters() },
-                                onClose = { backStack.closeEditor(destination) },
+                                onClose = { closeEditor(destination) },
                             )
                         } else {
                             LoadingPane()
@@ -1228,8 +1402,7 @@ fun App(
                                 if (purchaseState.hasPro) {
                                     backStack.push(LinkDesktopDestination)
                                 } else {
-                                    co.touchlab.kermit.Logger.withTag("App")
-                                        .e { "Link desktop clicked without pro subscription" }
+                                    backStack.push(PricingDestination(source = SOURCE_LINK_DESKTOP))
                                 }
                             },
                             onUpgradeClick = { source ->
@@ -1254,7 +1427,6 @@ fun App(
                         if (showManageSheet) {
                             val provider = subscriptionInfo?.provider
                             val sponsorUrl = stringResource(Res.string.url_sponsor)
-                            val googlePlayUrl = TasksUrls.GOOGLE_PLAY_SUBSCRIPTIONS
                             TasksModalBottomSheet(
                                 onDismissRequest = { showManageSheet = false },
                                 containerColor = MaterialTheme.colorScheme.surface,
@@ -1283,7 +1455,10 @@ fun App(
                                             EntitlementProvider.GITHUB_SPONSOR -> openUrl(sponsorUrl)
                                             EntitlementProvider.APP_STORE ->
                                                 openUrl(TasksUrls.APP_STORE_SUBSCRIPTIONS)
-                                            EntitlementProvider.PLAY, null -> openUrl(googlePlayUrl)
+                                            EntitlementProvider.PLAY, null -> openUrl(
+                                                appPlatform.manageSubscriptionUrl()
+                                                    ?: TasksUrls.GOOGLE_PLAY_SUBSCRIPTIONS
+                                            )
                                         }
                                     },
                                     modifyAction = provider.modifySubscription(),
@@ -1449,6 +1624,7 @@ fun App(
                             }
                             when (next) {
                                 is AfterPaywall.Open -> backStack.push(next.destination)
+                                is AfterPaywall.OpenUrl -> appPlatform.platformUrl(next.platform)?.let(openUrl)
                                 is AfterPaywall.SignIn -> signInSession.signIn(
                                     platform = next.platform,
                                     source = AnalyticsEvents.SOURCE_ADD_ACCOUNT,
@@ -1665,6 +1841,7 @@ private fun TaskListChrome(
     onDrawerItemClick: (DrawerItem) -> Unit,
     onAddClick: (DrawerItem.Header) -> Unit,
     onCloudSignIn: () -> Unit,
+    onSyncErrorClick: () -> Unit,
     content: @Composable () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -1696,7 +1873,7 @@ private fun TaskListChrome(
                     onQueryChange = { drawerViewModel?.setMenuQuery(it) },
                     onClick = onDrawerItemClick,
                     onAddClick = onAddClick,
-                    onErrorClick = { /* TODO: show sync error */ },
+                    onErrorClick = onSyncErrorClick,
                     onSignIn = onCloudSignIn,
                     // Hoisted for the same reason as the sidebar's: this sheet is disposed every
                     // time the drawer closes, and it is not inside a nav entry whose saveable
@@ -1754,7 +1931,7 @@ private fun TaskListChrome(
                         onQueryChange = { drawerViewModel?.setMenuQuery(it) },
                         onClick = onDrawerItemClick,
                         onAddClick = onAddClick,
-                        onErrorClick = { /* TODO: show sync error */ },
+                        onErrorClick = onSyncErrorClick,
                         onSignIn = onCloudSignIn,
                         expanded = sidebarExpanded,
                         onExpandDrawer = {
@@ -2006,7 +2183,17 @@ private fun SearchEntry(
     val subtaskTrees = koinInject<SubtaskTreeRegistry>()
     val deletions by remember(subtaskTrees) { subtaskTrees.deletions }
         .collectAsState(initial = emptyMap())
+    val completionSnackbar = remember { SnackbarHostState() }
+    koinInject<AppPlatform>().TaskCompletionUndo(completionSnackbar)
     Box(modifier = Modifier.fillMaxSize()) {
+        SnackbarHost(
+            hostState = completionSnackbar,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .zIndex(1f)
+                .navigationBarsPadding()
+                .imePadding(),
+        )
         SearchScreen(
             query = query,
             results = results,
@@ -2309,6 +2496,8 @@ private fun TaskListPane(
     val subtaskTrees = koinInject<SubtaskTreeRegistry>()
     val deletions by remember(subtaskTrees) { subtaskTrees.deletions }
         .collectAsState(initial = emptyMap())
+    val completionSnackbar = remember { SnackbarHostState() }
+    koinInject<AppPlatform>().TaskCompletionUndo(completionSnackbar)
     val floatingToolbarScrollBehavior = FloatingToolbarDefaults.exitAlwaysScrollBehavior(
         exitDirection = androidx.compose.material3.FloatingToolbarExitDirection.Bottom,
     )
@@ -2412,7 +2601,17 @@ private fun TaskListPane(
                 )
             },
             actions = {
-                if (showBoardButton(spatial = LocalSpatialControls.current != null)) {
+                val mediumWindow = currentWindowAdaptiveInfoV2().windowSizeClass.isAtLeastBreakpoint(
+                    WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND,
+                    WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND,
+                )
+                if (
+                    showBoardButton(
+                        spatial = LocalSpatialControls.current != null,
+                        xr = koinInject<AppPlatform>().isXrSupported,
+                        mediumWindow = mediumWindow,
+                    )
+                ) {
                     val board = stringResource(Res.string.board)
                     TooltipIconButton(tooltip = board, onClick = onBoardClick) {
                         SymbolIcon(TasksIcons.VIEW_KANBAN, contentDescription = board)
@@ -2451,6 +2650,15 @@ private fun TaskListPane(
                 .align(Alignment.BottomCenter)
                 .platformNavigationBarsPadding()
                 .padding(16.dp),
+        )
+
+        SnackbarHost(
+            hostState = completionSnackbar,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .zIndex(1f)
+                .platformNavigationBarsPadding()
+                .padding(bottom = 88.dp),
         )
     }
 }
@@ -2819,6 +3027,7 @@ private fun SettingsScreen(
 ) {
     val viewModel = koinViewModel<MainSettingsViewModel>()
     val proCardViewModel = koinViewModel<ProCardViewModel>()
+    val appPlatform = koinInject<AppPlatform>()
     val settingsState by proCardViewModel.state.collectAsState()
     val environmentLabel by proCardViewModel.environmentLabel.collectAsState()
     val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
@@ -2842,6 +3051,7 @@ private fun SettingsScreen(
         value = navigator.scaffoldValue,
         listPane = {
             Scaffold(
+                contentWindowInsets = ScaffoldDefaults.contentWindowInsets.exceptBottom(),
                 topBar = {
                     TopAppBar(
                         title = { Text(stringResource(Res.string.settings)) },
@@ -2868,7 +3078,7 @@ private fun SettingsScreen(
                             accounts = settings.accounts,
                             proCardState = settings.proCard,
                             environmentLabel = environmentLabel,
-                            showBackupWarning = false,
+                            showBackupWarning = appPlatform.showBackupWarning(),
                             showWidgets = viewModel.supportsWidgets,
                             showNotifications = configuration.supportsNotifications,
                             showMcpServer = configuration.supportsMcpServer,
@@ -2876,6 +3086,9 @@ private fun SettingsScreen(
                             showDesktopLinking = configuration.supportsDesktopLinking
                                     && !purchaseState.hasTasksAccount,
                             onLinkDesktopClick = onLinkDesktopClick,
+                            bottomContent = {
+                                Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+                            },
                             onAccountClick = { account ->
                                 when {
                                     account.isLocalList -> {
@@ -2971,7 +3184,17 @@ private fun SettingsScreen(
                 modifier = Modifier.fillMaxSize(),
                 color = MaterialTheme.colorScheme.surface,
             ) {
-                when (selectedContent) {
+                val platformPane = remember(selectedContent) {
+                    (selectedContent as? org.tasks.compose.settings.SettingsDestination)
+                        ?.let { appPlatform.settingsPane(it) }
+                }
+                if (platformPane != null) {
+                    HostedSettingsDetail(
+                        destination = selectedContent as org.tasks.compose.settings.SettingsDestination,
+                        pane = platformPane,
+                        onNavigateBack = { scope.launch { navigator.navigateBack() } },
+                    )
+                } else when (selectedContent) {
                     is org.tasks.compose.settings.SettingsDestination.HelpAndFeedback -> {
                         HelpAndFeedbackDetail(
                             onNavigateBack = {
@@ -3053,39 +3276,11 @@ private fun SettingsScreen(
                         )
                     }
                     is org.tasks.compose.settings.SettingsDestination -> {
-                        Scaffold(
-                            topBar = {
-                                TopAppBar(
-                                    title = {
-                                        Text(stringResource(selectedContent.titleRes))
-                                    },
-                                    navigationIcon = {
-                                        IconButton(
-                                            onClick = {
-                                                scope.launch { navigator.navigateBack() }
-                                            }
-                                        ) {
-                                            SymbolIcon(
-                                                name = TasksIcons.ARROW_BACK,
-                                                contentDescription = stringResource(Res.string.back),
-                                            )
-                                        }
-                                    },
-                                )
-                            },
-                        ) { padding ->
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(padding),
-                                contentAlignment = androidx.compose.ui.Alignment.Center,
-                            ) {
-                                Text(
-                                    text = stringResource(Res.string.not_available_desktop),
-                                    style = MaterialTheme.typography.headlineLarge,
-                                )
-                            }
-                        }
+                        HostedSettingsDetail(
+                            destination = selectedContent,
+                            pane = null,
+                            onNavigateBack = { scope.launch { navigator.navigateBack() } },
+                        )
                     }
                     is LocalAccountSettingsPane -> {
                         LocalAccountSettingsDetail(
@@ -3171,6 +3366,53 @@ private fun <T> MutableList<T>.replaceAllWith(item: T) {
 }
 
 private data class SnoozeRequest(val taskId: Long, val picking: Boolean = false)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HostedSettingsDetail(
+    destination: org.tasks.compose.settings.SettingsDestination,
+    pane: (@Composable (Modifier) -> Unit)?,
+    onNavigateBack: () -> Unit,
+) {
+    Scaffold(
+        contentWindowInsets = if (pane != null) {
+            ScaffoldDefaults.contentWindowInsets.exceptBottom()
+        } else {
+            ScaffoldDefaults.contentWindowInsets
+        },
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(destination.titleRes)) },
+                navigationIcon = {
+                    IconButton(onClick = onNavigateBack) {
+                        SymbolIcon(
+                            name = TasksIcons.ARROW_BACK,
+                            contentDescription = stringResource(Res.string.back),
+                        )
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentAlignment = androidx.compose.ui.Alignment.Center,
+        ) {
+            if (pane != null) {
+                key(destination) {
+                    pane(Modifier.fillMaxSize())
+                }
+            } else {
+                Text(
+                    text = stringResource(Res.string.not_available_desktop),
+                    style = MaterialTheme.typography.headlineLarge,
+                )
+            }
+        }
+    }
+}
 
 @Composable
 private fun SnoozeRequests() {
@@ -3281,3 +3523,13 @@ private val OnboardingScreen.destination: NavKey
         OnboardingScreen.WELCOME -> WelcomeDestination
         OnboardingScreen.HOME -> TaskListDestination
     }
+
+private fun WindowInsets.exceptBottom() =
+    only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
+
+private data class OnboardingInputs(
+    val hasAccount: Boolean?,
+    val addingAccount: Boolean,
+    val needsCloudOnboarding: Boolean,
+    val importing: Boolean,
+)

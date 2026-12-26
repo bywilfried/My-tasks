@@ -113,6 +113,7 @@ fun TaskEditScreen(
     locale: Locale,
     preferences: Preferences,
     colorProvider: (Int) -> Int,
+    backHandlerEnabled: Boolean = true,
 ) {
     val context = LocalContext.current
     val is24Hour = remember(context) { context.is24HourFormat }
@@ -150,7 +151,7 @@ fun TaskEditScreen(
             requestDiscard()
         }
     }
-    BackHandler {
+    BackHandler(enabled = backHandlerEnabled) {
         Timber.d("onBackPressed")
         onBackPressed()
     }

@@ -110,7 +110,6 @@ import org.tasks.data.dao.AlarmDao
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.dao.LocationDao
 import org.tasks.data.dao.TagDataDao
-import org.tasks.data.entity.Task
 import org.tasks.data.listSettingsClass
 import org.tasks.data.newLocalAccount
 import org.tasks.dialogs.NewFilterDialog
@@ -170,6 +169,7 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var pendingSaves: PendingTaskSaves
     @Inject lateinit var subtaskTrees: SubtaskTreeRegistry
     @Inject lateinit var chipDataProvider: ChipDataProvider
+    @Inject lateinit var mainIntents: MainIntents
     @JvmField @Inject var gitHubSponsorClient: GitHubSponsorClient? = null
     @JvmField @Inject var storeBillingProvider: StoreBillingProvider? = null
 
@@ -228,8 +228,7 @@ class MainActivity : AppCompatActivity() {
                     LaunchedEffect(navController) {
                         viewModel.openSearch.collect {
                             firebase.logEvent(AnalyticsEvents.SEARCH)
-                            actionMode?.finish()
-                            actionMode = null
+                            finishActionMode()
                             navController.navigate(SearchDestination) { launchSingleTop = true }
                         }
                     }
@@ -295,8 +294,7 @@ class MainActivity : AppCompatActivity() {
                     }
 
                     LifecycleResumeEffect(Unit) {
-                        if (intent.getBooleanExtra(OPEN_ADD_ACCOUNT, false)) {
-                            intent.removeExtra(OPEN_ADD_ACCOUNT)
+                        if (mainIntents.addAccount(intent)) {
                             navController.navigate(AddAccountDestination)
                         }
                         onPauseOrDispose {}
@@ -684,8 +682,7 @@ class MainActivity : AppCompatActivity() {
                                 }
                             }
                             LaunchedEffect(state.filter, state.task) {
-                                actionMode?.finish()
-                                actionMode = null
+                                finishActionMode()
                                 if (state.task == null) {
                                     keyboard?.hide()
                                 }
@@ -782,29 +779,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private suspend fun getTaskToLoad(filter: Filter?): Task? = when {
-        intent.isFromHistory -> null
-        intent.hasExtra(CREATE_TASK) -> {
-            val source = intent.getStringExtra(CREATE_SOURCE)
-            firebase.addTask(source ?: "unknown")
-            intent.removeExtra(CREATE_TASK)
-            intent.removeExtra(CREATE_SOURCE)
-            val groupId = if (intent.hasExtra(CREATE_TAG_GROUP)) intent.getLongExtra(CREATE_TAG_GROUP, -1) else null
-            intent.removeExtra(CREATE_TAG_GROUP)
-            val target = filter ?: defaultFilterProvider.getDefaultList()
-            if (groupId == null) taskCreator.createWithValues(target, "")
-            else taskCreator.createInTagGroup(target, groupId)
-        }
-
-        intent.hasExtra(OPEN_TASK) -> {
-            val task = getParcelableExtra(intent, OPEN_TASK, Task::class.java)
-            intent.removeExtra(OPEN_TASK)
-            task
-        }
-
-        else -> null
-    }
-
     private fun logIntent(caller: String) {
         if (BuildConfig.DEBUG) {
             Timber.d("""
@@ -837,12 +811,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun handleIntent(newIntent: Boolean = false) {
         lifecycleScope.launch {
-            val filter = intent.getFilter
-                ?: intent.getFilterString?.let { defaultFilterProvider.getFilterFromPreference(it) }
+            val filter = mainIntents.filter(intent)
             if (newIntent && filter != null) {
                 closeSearch()
             }
-            val task = getTaskToLoad(filter)
+            val task = mainIntents.task(intent, filter)
             viewModel.setFilter(
                 filter = filter ?: viewModel.state.value.filter,
                 task = task
@@ -877,6 +850,11 @@ class MainActivity : AppCompatActivity() {
         actionMode = mode
     }
 
+    fun finishActionMode() {
+        actionMode?.finish()
+        actionMode = null
+    }
+
     fun restartActivity() {
         finish()
         startActivity(
@@ -899,40 +877,6 @@ class MainActivity : AppCompatActivity() {
         const val REMOVE_TASK = "remove_task"
         const val FINISH_AFFINITY = "finish_affinity"
         const val OPEN_ADD_ACCOUNT = "open_add_account"
-
-        val Intent.getFilter: Filter?
-            get() = if (isFromHistory) {
-                null
-            } else {
-                getParcelableExtra(this, OPEN_FILTER, Filter::class.java)?.let {
-                    removeExtra(OPEN_FILTER)
-                    it
-                }
-            }
-
-        val Intent.getFilterString: String?
-            get() = if (isFromHistory) {
-                null
-            } else {
-                getStringExtra(LOAD_FILTER)?.let {
-                    removeExtra(LOAD_FILTER)
-                    it
-                }
-            }
-
-        val Intent.removeTask: Boolean
-            get() = try {
-                getBooleanExtra(REMOVE_TASK, false) && !isFromHistory && !broughtToFront
-            } finally {
-                removeExtra(REMOVE_TASK)
-            }
-
-        val Intent.finishAffinity: Boolean
-            get() = try {
-                getBooleanExtra(FINISH_AFFINITY, false) && !isFromHistory && !broughtToFront
-            } finally {
-                removeExtra(FINISH_AFFINITY)
-            }
     }
 }
 
