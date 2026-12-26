@@ -16,4 +16,6 @@
     <string name="portable_export_success">Archivo exportado.</string>
     <string name="portable_result">Tareas importadas: %1$d\nTareas existentes: %2$d\nAjustes aplicados: %3$d\nWidgets asignados: %4$d\nAjustes o widgets omitidos: %5$d\nCopia de seguridad guardada. Reinicia la aplicación.</string>
     <string name="portable_error">Error en la operación (%1$s). Si la importación había comenzado, se intentó revertir los cambios. Puedes exportar la última copia de seguridad si existe. Usa la importación original para copias antiguas.</string>
+    <string name="portable_count">%1$s (%2$d)</string>
+    <string name="portable_rollback_incomplete">No se pudo completar la reversión. Conserva la copia de seguridad y revisa los ajustes.</string>
 </resources>

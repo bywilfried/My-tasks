@@ -16,4 +16,6 @@
     <string name="portable_export_success">File exported.</string>
     <string name="portable_result">Tasks imported: %1$d\nTasks already present: %2$d\nPreferences applied: %3$d\nWidgets mapped: %4$d\nSettings or widgets skipped: %5$d\nRecovery copy saved. Restart the app to reload all settings.</string>
     <string name="portable_error">Operation failed (%1$s). If an import had begun, the app attempted to roll it back. You can export the last recovery copy if available. Use the original import option for older backups.</string>
+    <string name="portable_count">%1$s (%2$d)</string>
+    <string name="portable_rollback_incomplete">The rollback could not finish completely. Keep the recovery copy and check your settings.</string>
 </resources>

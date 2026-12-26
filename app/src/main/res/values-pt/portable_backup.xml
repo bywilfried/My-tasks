@@ -16,4 +16,6 @@
     <string name="portable_export_success">Ficheiro exportado.</string>
     <string name="portable_result">Tarefas importadas: %1$d\nTarefas existentes: %2$d\nDefinições aplicadas: %3$d\nWidgets associados: %4$d\nDefinições ou widgets ignorados: %5$d\nCópia de recuperação guardada. Reinicie a aplicação.</string>
     <string name="portable_error">A operação falhou (%1$s). Se a importação tinha começado, foi tentada a reversão das alterações. Pode exportar a última cópia de recuperação, se disponível. Use a importação original para cópias antigas.</string>
+    <string name="portable_count">%1$s (%2$d)</string>
+    <string name="portable_rollback_incomplete">Não foi possível concluir a reversão. Guarde a cópia de recuperação e verifique as definições.</string>
 </resources>

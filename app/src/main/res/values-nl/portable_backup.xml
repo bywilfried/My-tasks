@@ -16,4 +16,6 @@
     <string name="portable_export_success">Bestand geëxporteerd.</string>
     <string name="portable_result">Geïmporteerde taken: %1$d\nBestaande taken: %2$d\nToegepaste instellingen: %3$d\nGekoppelde widgets: %4$d\nOvergeslagen instellingen of widgets: %5$d\nHerstelkopie opgeslagen. Start de app opnieuw.</string>
     <string name="portable_error">Bewerking mislukt (%1$s). Als de import al was begonnen, is geprobeerd de wijzigingen ongedaan te maken. Exporteer indien beschikbaar de laatste herstelkopie. Gebruik voor oudere back-ups de oorspronkelijke import.</string>
+    <string name="portable_count">%1$s (%2$d)</string>
+    <string name="portable_rollback_incomplete">Het ongedaan maken is niet volledig gelukt. Bewaar de herstelkopie en controleer de instellingen.</string>
 </resources>

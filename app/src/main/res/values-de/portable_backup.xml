@@ -16,4 +16,6 @@
     <string name="portable_export_success">Datei exportiert.</string>
     <string name="portable_result">Importierte Aufgaben: %1$d\nBereits vorhandene Aufgaben: %2$d\nÜbernommene Einstellungen: %3$d\nZugeordnete Widgets: %4$d\nÜbersprungene Einstellungen oder Widgets: %5$d\nSicherungskopie gespeichert. Starten Sie die App neu.</string>
     <string name="portable_error">Vorgang fehlgeschlagen (%1$s). Falls der Import begonnen hatte, wurde versucht, die Änderungen rückgängig zu machen. Exportieren Sie gegebenenfalls die letzte Sicherung. Verwenden Sie für ältere Sicherungen den ursprünglichen Import.</string>
+    <string name="portable_count">%1$s (%2$d)</string>
+    <string name="portable_rollback_incomplete">Die Wiederherstellung konnte nicht vollständig abgeschlossen werden. Bewahren Sie die Sicherung auf und prüfen Sie die Einstellungen.</string>
 </resources>

@@ -16,4 +16,6 @@
     <string name="portable_export_success">Fichier exporté.</string>
     <string name="portable_result">Tâches importées : %1$d\nTâches déjà présentes : %2$d\nRéglages appliqués : %3$d\nWidgets associés : %4$d\nRéglages ou widgets ignorés : %5$d\nCopie de sécurité enregistrée. Redémarrez l’application pour recharger tous les réglages.</string>
     <string name="portable_error">Échec de l’opération (%1$s). Si une importation avait commencé, l’application a tenté d’annuler les changements. Vous pouvez exporter la dernière copie de sécurité si elle existe. Utilisez l’importation d’origine pour les anciennes sauvegardes.</string>
+    <string name="portable_count">%1$s (%2$d)</string>
+    <string name="portable_rollback_incomplete">Le retour en arrière n’a pas pu être achevé. Conservez la copie de sécurité et vérifiez vos réglages.</string>
 </resources>

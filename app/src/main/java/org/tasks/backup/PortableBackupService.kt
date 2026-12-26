@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.room3.useWriterConnection
+import androidx.room3.immediateTransaction
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -12,6 +13,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.intOrNull
@@ -63,7 +65,11 @@ internal class PortableBackupService @Inject constructor(
     private val mutex = Mutex()
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
-    val targetWidgets: IntArray get() = widgets.widgetIds
+    suspend fun targetWidgetLabels(): Map<Int, String> = withContext(Dispatchers.IO) {
+        widgets.widgetIds.toList().associateWith { id ->
+            filters.getFilterFromPreference(WidgetPreferences(context, preferences, id).filterId).title
+        }
+    }
 
     suspend fun export(uri: Uri, data: Boolean, settings: Boolean) = withContext(Dispatchers.IO) {
         mutex.withLock {
@@ -95,7 +101,7 @@ internal class PortableBackupService @Inject constructor(
             it.data?.let { root ->
                 val version = root["version"]?.jsonPrimitive?.intOrNull
                 require(version != null && version in 151602..BuildConfig.VERSION_CODE)
-                require(root["data"]?.jsonObject?.containsKey("tasks") == true)
+                require(root["data"]?.jsonObject?.get("tasks") is JsonArray)
             }
         }
     }
@@ -160,6 +166,10 @@ internal class PortableBackupService @Inject constructor(
             backup.validate()
             require(importData || importSettings || widgetMapping.isNotEmpty())
             require(!importData || backup.data != null)
+            if (importData) {
+                val version = backup.data?.get("version")?.jsonPrimitive?.intOrNull
+                require(version != null && version in 151602..BuildConfig.VERSION_CODE)
+            }
             require(!importSettings || backup.settings != null)
             require(widgetMapping.values.distinct().size == widgetMapping.size)
             require(widgetMapping.values.all { it in widgets.widgetIds })

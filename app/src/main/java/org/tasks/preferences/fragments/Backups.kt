@@ -2,7 +2,6 @@ package org.tasks.preferences.fragments
 
 import android.app.Activity.RESULT_OK
 import android.content.Intent
-import android.net.Uri
 import androidx.appcompat.app.AlertDialog
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
@@ -10,6 +9,8 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import org.tasks.backup.PortableBackup
 import org.tasks.backup.PortableBackupService
+import java.text.DateFormat
+import java.util.Date
 import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
@@ -61,7 +62,8 @@ class Backups : Fragment() {
         if (uri != null) lifecycleScope.launch {
             try {
                 val backup = portableBackup.read(uri)
-                if (isAdded) choosePortableImport(backup)
+                val targets = portableBackup.targetWidgetLabels()
+                if (isAdded) choosePortableImport(backup, targets)
             } catch (e: Exception) {
                 if (isAdded) showPortableError(e)
             }
@@ -84,31 +86,32 @@ class Backups : Fragment() {
             .show()
     }
 
-    private fun choosePortableImport(backup: PortableBackup) {
+    private fun choosePortableImport(backup: PortableBackup, targets: Map<Int, String>) {
         val labels = mutableListOf<String>()
         val kinds = mutableListOf<Int>()
         if (backup.data != null) {
-            labels += getString(R.string.portable_data)
+            labels += getString(R.string.portable_count, getString(R.string.portable_data), backup.taskCount)
             kinds += 0
         }
         if (backup.settings != null) {
-            labels += getString(R.string.portable_settings)
+            labels += getString(R.string.portable_count, getString(R.string.portable_settings),
+                backup.settings.shared.values().size + backup.settings.dataStore.values().size)
             kinds += 1
         }
         if (!backup.settings?.widgets.isNullOrEmpty()) {
-            labels += getString(R.string.portable_widgets)
+            labels += getString(R.string.portable_count, getString(R.string.portable_widgets), backup.settings!!.widgets.size)
             kinds += 2
         }
         val selected = BooleanArray(labels.size) { kinds[it] != 2 }
         AlertDialog.Builder(requireContext())
-            .setTitle(R.string.portable_select)
+            .setTitle(getString(R.string.portable_select) + "\n" + DateFormat.getDateTimeInstance().format(Date(backup.timestamp)))
             .setMultiChoiceItems(labels.toTypedArray(), selected) { _, index, value -> selected[index] = value }
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 val enabled = kinds.filterIndexed { index, _ -> selected[index] }
                 if (enabled.isEmpty()) return@setPositiveButton
                 val templates = if (2 in enabled) backup.settings!!.widgets.keys.sorted() else emptyList()
-                mapWidgets(backup, templates, mutableMapOf()) { mapping ->
+                mapWidgets(backup, templates, targets, mutableMapOf()) { mapping ->
                     if (0 in enabled || 1 in enabled || mapping.isNotEmpty()) {
                         confirmPortableImport(backup, 0 in enabled, 1 in enabled, mapping)
                     }
@@ -120,6 +123,7 @@ class Backups : Fragment() {
     private fun mapWidgets(
         backup: PortableBackup,
         sources: List<Int>,
+        targetLabels: Map<Int, String>,
         mapping: MutableMap<Int, Int>,
         done: (Map<Int, Int>) -> Unit,
     ) {
@@ -128,14 +132,14 @@ class Backups : Fragment() {
             return
         }
         val source = sources.first()
-        val targets = portableBackup.targetWidgets.filter { it !in mapping.values }
+        val targets = targetLabels.keys.filter { it !in mapping.values }.sorted()
         val choices = listOf(getString(R.string.portable_skip)) +
-            targets.map { getString(R.string.portable_widget_id, it) }
+            targets.map { getString(R.string.portable_widget_id, it) + " — " + targetLabels.getValue(it) }
         AlertDialog.Builder(requireContext())
             .setTitle(getString(R.string.portable_map_widget, backup.settings!!.widgets.getValue(source).label, source))
             .setItems(choices.toTypedArray()) { _, index ->
                 if (index > 0) mapping[source] = targets[index - 1]
-                mapWidgets(backup, sources.drop(1), mapping, done)
+                mapWidgets(backup, sources.drop(1), targetLabels, mapping, done)
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
@@ -177,7 +181,8 @@ class Backups : Fragment() {
     private fun showPortableError(error: Exception) {
         AlertDialog.Builder(requireContext())
             .setTitle(R.string.import_failed)
-            .setMessage(getString(R.string.portable_error, error.javaClass.simpleName))
+            .setMessage(getString(R.string.portable_error, error.javaClass.simpleName) +
+                if (error.suppressed.isNotEmpty()) "\n\n" + getString(R.string.portable_rollback_incomplete) else "")
             .setPositiveButton(android.R.string.ok, null).show()
     }
 

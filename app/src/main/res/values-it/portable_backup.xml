@@ -16,4 +16,6 @@
     <string name="portable_export_success">File esportato.</string>
     <string name="portable_result">Attività importate: %1$d\nAttività già presenti: %2$d\nImpostazioni applicate: %3$d\nWidget associati: %4$d\nImpostazioni o widget ignorati: %5$d\nCopia di sicurezza salvata. Riavvia l’app.</string>
     <string name="portable_error">Operazione non riuscita (%1$s). Se l’importazione era iniziata, è stato tentato il ripristino. Puoi esportare l’ultima copia di sicurezza, se disponibile. Usa l’importazione originale per i vecchi backup.</string>
+    <string name="portable_count">%1$s (%2$d)</string>
+    <string name="portable_rollback_incomplete">Il ripristino non è stato completato. Conserva la copia di sicurezza e verifica le impostazioni.</string>
 </resources>

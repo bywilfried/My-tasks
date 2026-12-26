@@ -2,6 +2,7 @@ package org.tasks.backup
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonArray
 
 /** Deliberately separate from the historical automatic backup format. */
 @Serializable
@@ -15,6 +16,9 @@ internal data class PortableBackup(
     companion object {
         const val FORMAT = "my-tasks-portable"
     }
+
+    val taskCount: Int
+        get() = ((data?.get("data") as? JsonObject)?.get("tasks") as? JsonArray)?.size ?: 0
 
     fun validate() {
         require(format == FORMAT && schema == 1) { "Unsupported backup format" }
