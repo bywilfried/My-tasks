@@ -111,8 +111,12 @@ internal class PortableBackupService @Inject constructor(
         val root = if (data) {
             val temp = File.createTempFile("portable-data-", ".json", context.cacheDir)
             try {
-                temp.outputStream().use {
-                    exporter.doTasksExport(it, taskDao.getAllTaskIds(), includePreferences = false)
+                database.useWriterConnection { connection ->
+                    connection.immediateTransaction {
+                        temp.outputStream().use {
+                            exporter.doTasksExport(it, taskDao.getAllTaskIds(), includePreferences = false)
+                        }
+                    }
                 }
                 temp.inputStream().use { json.parseToJsonElement(readBounded(it).decodeToString()).jsonObject }
             } finally {
@@ -188,6 +192,7 @@ internal class PortableBackupService @Inject constructor(
             val oldShared = preferences.portableSnapshot()
             val oldStore = tasksPreferences.portableSnapshot()
             val oldAliases = mutableMapOf<ComponentName, Int>()
+            val cacheUndo = mutableListOf<suspend () -> Unit>()
             val packageManager = context.packageManager
             val sharedChanges = mutableMapOf<String, Any?>()
             val storeChanges = mutableMapOf<String, Any?>()
@@ -199,7 +204,7 @@ internal class PortableBackupService @Inject constructor(
                     connection.immediateTransaction {
                         if (importData) {
                             val bytes = backup.data.toString().encodeToByteArray()
-                            result = importer.importTasks(context, { bytes.inputStream() }, strict = true, restorePreferences = false)
+                            result = importer.importTasks(context, { bytes.inputStream() }, strict = true, restorePreferences = false, cacheUndo = cacheUndo)
                         }
                         if (settings != null) {
                             val targetTags = tagDataDao.getAll()
@@ -322,6 +327,9 @@ internal class PortableBackupService @Inject constructor(
             } catch (e: Exception) {
                 // SQL transaction rolls back inserted data. Restore exactly the preference
                 // keys this operation touched, including keys that did not previously exist.
+                for (undo in cacheUndo.asReversed()) {
+                    runCatching { undo() }.exceptionOrNull()?.let(e::addSuppressed)
+                }
                 runCatching { preferences.applyPortableChanges(sharedChanges.keys.associateWith { oldShared[it] }) }
                     .exceptionOrNull()?.let(e::addSuppressed)
                 runCatching { tasksPreferences.applyPortableChanges(storeChanges.keys.associateWith { oldStore[it] }) }

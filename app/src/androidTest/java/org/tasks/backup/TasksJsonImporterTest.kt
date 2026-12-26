@@ -190,12 +190,16 @@ class TasksJsonImporterTest : InjectingTestCase() {
     fun portableMalformedDataRollsBackInsertedTasksAndMetadata() = runBlocking {
         setupAccount("acc-1")
         setupCalendar("acc-1", "cal-1")
-        setupTask("must roll back", "cal-1", "remote-1")
+        val task = setupTask("must roll back", "cal-1", "remote-1")
+        cacheVtodo(task, "cal-1", "remote-1", "IN-PROCESS")
+        val cachedCalendar = caldavDao.getCalendar("cal-1")!!
+        val cachedTask = caldavDao.getTasks(task.id).single()
         val original = Json.parseToJsonElement(export().decodeToString()).jsonObject
         val data = original.getValue("data").jsonObject
         val malformed = JsonObject(original + ("data" to JsonObject(data +
             ("tasks" to JsonArray(data.getValue("tasks").jsonArray + JsonPrimitive("bad"))))))
         database.clearAllTables()
+        vtodoCache.clear()
         val failure = runCatching {
             portableBackup.restore(PortableBackup(timestamp = 1, data = malformed),
                 importData = true, importSettings = false, widgetMapping = emptyMap())
@@ -203,6 +207,7 @@ class TasksJsonImporterTest : InjectingTestCase() {
         assertTrue(failure.isFailure)
         assertTrue(taskDao.getAll().isEmpty())
         assertTrue(caldavDao.getAccounts().isEmpty())
+        assertNull(vtodoCache.getVtodo(cachedCalendar, cachedTask))
     }
 
     @Test

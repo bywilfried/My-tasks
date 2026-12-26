@@ -115,6 +115,7 @@ class TasksJsonImporter @Inject constructor(
         inputStreamProvider: () -> InputStream,
         strict: Boolean = false,
         restorePreferences: Boolean = true,
+        cacheUndo: MutableList<suspend () -> Unit>? = null,
         onProgress: (suspend (String) -> Unit)? = null,
     ): ImportResult = withContext(Dispatchers.IO) {
         val result = ImportResult()
@@ -122,7 +123,7 @@ class TasksJsonImporter @Inject constructor(
         val calendarUuidMap = mutableMapOf<String, String>()
         try {
             val version = importMetadata(context, inputStreamProvider, accountUuidMap, calendarUuidMap, restorePreferences)
-            importTasks(context, inputStreamProvider, onProgress, version, result, calendarUuidMap)
+            importTasks(context, inputStreamProvider, onProgress, version, result, calendarUuidMap, cacheUndo)
             if (version < Upgrader.V8_2) {
                 val themeIndex = preferences.getInt(R.string.p_theme_color, 7)
                 preferences.setInt(
@@ -352,6 +353,7 @@ class TasksJsonImporter @Inject constructor(
         version: Int,
         result: ImportResult,
         calendarUuidMap: Map<String, String>,
+        cacheUndo: MutableList<suspend () -> Unit>?,
     ) {
         val `is` = inputStreamProvider()
         val bufferedReader = `is`.bufferedReader(Charsets.UTF_8)
@@ -373,7 +375,7 @@ class TasksJsonImporter @Inject constructor(
                                     onProgress?.invoke(
                                         context.getString(R.string.import_progress_read, result.taskCount)
                                     )
-                                    importTask(backup, version, rawJson, result, calendarUuidMap)
+                                    importTask(backup, version, rawJson, result, calendarUuidMap, cacheUndo)
                                 }
                                 reader.endArray()
                             }
@@ -402,6 +404,7 @@ class TasksJsonImporter @Inject constructor(
         rawJson: String,
         result: ImportResult,
         calendarUuidMap: Map<String, String>,
+        cacheUndo: MutableList<suspend () -> Unit>?,
     ) {
         val task = backup.task
         val perTaskDirty: Pair<Long, Long>? = when {
@@ -569,7 +572,12 @@ class TasksJsonImporter @Inject constructor(
                 backup.caldavTasks?.firstOrNull { t -> !t.isDeleted() } ?: return@let
             val remappedCalendar = calendarUuidMap[caldavTask.calendar] ?: caldavTask.calendar
             val caldavCalendar = caldavDao.getCalendar(remappedCalendar!!) ?: return@let
-            vtodoCache.putVtodo(caldavCalendar, caldavTask.copy(calendar = remappedCalendar), it)
+            val cachedTask = caldavTask.copy(calendar = remappedCalendar)
+            if (cacheUndo != null) {
+                val previous = vtodoCache.getVtodo(caldavCalendar, cachedTask)
+                cacheUndo.add { vtodoCache.putVtodo(caldavCalendar, cachedTask, previous) }
+            }
+            vtodoCache.putVtodo(caldavCalendar, cachedTask, it)
         }
         result.importCount++
     }
