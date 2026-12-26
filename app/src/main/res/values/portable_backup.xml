@@ -1,0 +1,19 @@
+<resources>
+    <string name="portable_backup_title">Portable import and export</string>
+    <string name="portable_export">Export file</string>
+    <string name="portable_import">Import portable file</string>
+    <string name="portable_recovery">Export last recovery copy</string>
+    <string name="portable_data">Tasks and data only</string>
+    <string name="portable_settings">Configuration only</string>
+    <string name="portable_complete">Complete backup (data and configuration)</string>
+    <string name="portable_widgets">Widget configurations</string>
+    <string name="portable_select">Choose what to restore</string>
+    <string name="portable_skip">Skip</string>
+    <string name="portable_widget_id">Existing widget #%1$d</string>
+    <string name="portable_map_widget">Map widget %1$s (#%2$d)</string>
+    <string name="portable_confirm">Existing tasks will not be overwritten. Selected preferences may replace existing settings. A private recovery file will be saved before any changes. Restart the app after importing to reload all settings.</string>
+    <string name="portable_working">Working…</string>
+    <string name="portable_export_success">File exported.</string>
+    <string name="portable_result">Tasks imported: %1$d\nTasks already present: %2$d\nPreferences applied: %3$d\nWidgets mapped: %4$d\nSettings or widgets skipped: %5$d\nRecovery copy saved. Restart the app to reload all settings.</string>
+    <string name="portable_error">Operation failed (%1$s). If an import had begun, the app attempted to roll it back. You can export the last recovery copy if available. Use the original import option for older backups.</string>
+</resources>

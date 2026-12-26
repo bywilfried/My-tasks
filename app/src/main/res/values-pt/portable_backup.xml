@@ -1,0 +1,19 @@
+<resources>
+    <string name="portable_backup_title">Importação e exportação portáteis</string>
+    <string name="portable_export">Exportar ficheiro</string>
+    <string name="portable_import">Importar ficheiro portátil</string>
+    <string name="portable_recovery">Exportar última cópia de recuperação</string>
+    <string name="portable_data">Apenas tarefas e dados</string>
+    <string name="portable_settings">Apenas configuração</string>
+    <string name="portable_complete">Cópia completa (dados e configuração)</string>
+    <string name="portable_widgets">Configurações dos widgets</string>
+    <string name="portable_select">Escolher o que restaurar</string>
+    <string name="portable_skip">Ignorar</string>
+    <string name="portable_widget_id">Widget existente n.º %1$d</string>
+    <string name="portable_map_widget">Associar widget %1$s (n.º %2$d)</string>
+    <string name="portable_confirm">As tarefas existentes não serão substituídas. As definições selecionadas podem ser substituídas. Será guardada uma cópia privada antes das alterações. Reinicie a aplicação após importar.</string>
+    <string name="portable_working">A processar…</string>
+    <string name="portable_export_success">Ficheiro exportado.</string>
+    <string name="portable_result">Tarefas importadas: %1$d\nTarefas existentes: %2$d\nDefinições aplicadas: %3$d\nWidgets associados: %4$d\nDefinições ou widgets ignorados: %5$d\nCópia de recuperação guardada. Reinicie a aplicação.</string>
+    <string name="portable_error">A operação falhou (%1$s). Se a importação tinha começado, foi tentada a reversão das alterações. Pode exportar a última cópia de recuperação, se disponível. Use a importação original para cópias antigas.</string>
+</resources>

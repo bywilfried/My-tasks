@@ -4,6 +4,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -32,6 +34,28 @@ class TasksPreferences(private val dataStore: DataStore<Preferences>) {
 
     suspend fun <T> set(key: Preferences.Key<T>, value: T) {
         dataStore.edit { it[key] = value }
+    }
+
+    suspend fun portableSnapshot(): Map<String, Any> =
+        dataStore.data.first().asMap().mapKeys { it.key.name }
+
+    suspend fun applyPortableChanges(changes: Map<String, Any?>) {
+        dataStore.edit { prefs ->
+            changes.forEach { (name, value) ->
+                prefs.asMap().keys.firstOrNull { it.name == name }?.let { prefs.remove(it) }
+                when (value) {
+                    null -> Unit
+                    is Int -> prefs[intPreferencesKey(name)] = value
+                    is Long -> prefs[longPreferencesKey(name)] = value
+                    is Float -> prefs[floatPreferencesKey(name)] = value
+                    is Double -> prefs[doublePreferencesKey(name)] = value
+                    is Boolean -> prefs[booleanPreferencesKey(name)] = value
+                    is String -> prefs[stringPreferencesKey(name)] = value
+                    is Set<*> -> prefs[stringSetPreferencesKey(name)] = value.map { it as String }.toSet()
+                    else -> error("Unsupported preference type")
+                }
+            }
+        }
     }
 
     suspend fun setCollectStatistics(enabled: Boolean) {

@@ -6,6 +6,16 @@ import com.todoroo.astrid.service.Upgrade_15_14_1
 import com.todoroo.astrid.service.Upgrade_15_14_2
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonArray
+import androidx.datastore.preferences.core.intPreferencesKey
+import org.tasks.preferences.Preferences
+import org.tasks.preferences.TasksPreferences
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.After
@@ -45,6 +55,9 @@ class TasksJsonImporterTest : InjectingTestCase() {
     @Inject lateinit var tagDataDao: TagDataDao
     @Inject lateinit var database: Database
     @Inject lateinit var vtodoCache: VtodoCache
+    @Inject internal lateinit var portableBackup: PortableBackupService
+    @Inject lateinit var preferences: Preferences
+    @Inject lateinit var tasksPreferences: TasksPreferences
 
     @Before
     @After
@@ -118,6 +131,55 @@ class TasksJsonImporterTest : InjectingTestCase() {
             )
         )
         return task
+    }
+
+    @Test
+    fun portableDataExportOmitsPreferencesAndKeepsTaskData() = runBlocking {
+        setupAccount("acc-1")
+        setupCalendar("acc-1", "cal-1")
+        setupTask("portable task", "cal-1", "remote-1")
+        val os = ByteArrayOutputStream()
+        jsonExporter.doTasksExport(os, taskDao.getAllTaskIds(), includePreferences = false)
+        val data = Json.parseToJsonElement(os.toString(Charsets.UTF_8.name())).jsonObject
+            .getValue("data").jsonObject
+        assertEquals(1, data.getValue("tasks").jsonArray.size)
+        assertTrue(data.keys.none { it.endsWith("Prefs") })
+    }
+
+    @Test
+    fun portableSettingsOnlyDoesNotReplaceTasks() = runBlocking {
+        setupAccount("acc-1")
+        setupCalendar("acc-1", "cal-1")
+        setupTask("keep me", "cal-1", "remote-1")
+        val key = "filter_sort_builtin_my_tasks_group_mode"
+        val backup = PortableBackup(timestamp = 1, settings = PortableSettings(
+            shared = PortableValues(ints = mapOf("tag_group_font_size" to 19)),
+            dataStore = PortableValues(ints = mapOf(key to 3))
+        ))
+        val result = portableBackup.restore(backup, importData = false, importSettings = true, widgetMapping = emptyMap())
+        assertEquals(0, result.imported)
+        assertEquals("keep me", taskDao.getAll().single().title)
+        assertEquals(19, preferences.getInt("tag_group_font_size", 0))
+        assertEquals(3, tasksPreferences.get(intPreferencesKey(key), 0))
+    }
+
+    @Test
+    fun portableMalformedDataRollsBackInsertedTasksAndMetadata() = runBlocking {
+        setupAccount("acc-1")
+        setupCalendar("acc-1", "cal-1")
+        setupTask("must roll back", "cal-1", "remote-1")
+        val original = Json.parseToJsonElement(export().decodeToString()).jsonObject
+        val data = original.getValue("data").jsonObject
+        val malformed = JsonObject(original + ("data" to JsonObject(data +
+            ("tasks" to JsonArray(data.getValue("tasks").jsonArray + JsonPrimitive("bad"))))))
+        database.clearAllTables()
+        val failure = runCatching {
+            portableBackup.restore(PortableBackup(timestamp = 1, data = malformed),
+                importData = true, importSettings = false, widgetMapping = emptyMap())
+        }
+        assertTrue(failure.isFailure)
+        assertTrue(taskDao.getAll().isEmpty())
+        assertTrue(caldavDao.getAccounts().isEmpty())
     }
 
     @Test

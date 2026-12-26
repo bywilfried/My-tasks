@@ -1,0 +1,19 @@
+<resources>
+    <string name="portable_backup_title">Importazione ed esportazione portatili</string>
+    <string name="portable_export">Esporta file</string>
+    <string name="portable_import">Importa file portatile</string>
+    <string name="portable_recovery">Esporta ultima copia di sicurezza</string>
+    <string name="portable_data">Solo attività e dati</string>
+    <string name="portable_settings">Solo configurazione</string>
+    <string name="portable_complete">Backup completo (dati e configurazione)</string>
+    <string name="portable_widgets">Configurazioni dei widget</string>
+    <string name="portable_select">Scegli cosa ripristinare</string>
+    <string name="portable_skip">Ignora</string>
+    <string name="portable_widget_id">Widget esistente n. %1$d</string>
+    <string name="portable_map_widget">Associa widget %1$s (n. %2$d)</string>
+    <string name="portable_confirm">Le attività esistenti non verranno sovrascritte. Le impostazioni selezionate potranno essere sostituite. Prima delle modifiche verrà salvata una copia privata. Riavvia l’app dopo l’importazione.</string>
+    <string name="portable_working">Operazione in corso…</string>
+    <string name="portable_export_success">File esportato.</string>
+    <string name="portable_result">Attività importate: %1$d\nAttività già presenti: %2$d\nImpostazioni applicate: %3$d\nWidget associati: %4$d\nImpostazioni o widget ignorati: %5$d\nCopia di sicurezza salvata. Riavvia l’app.</string>
+    <string name="portable_error">Operazione non riuscita (%1$s). Se l’importazione era iniziata, è stato tentato il ripristino. Puoi esportare l’ultima copia di sicurezza, se disponibile. Usa l’importazione originale per i vecchi backup.</string>
+</resources>

@@ -2,6 +2,14 @@ package org.tasks.preferences.fragments
 
 import android.app.Activity.RESULT_OK
 import android.content.Intent
+import android.net.Uri
+import androidx.appcompat.app.AlertDialog
+import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
+import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import org.tasks.backup.PortableBackup
+import org.tasks.backup.PortableBackupService
 import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
@@ -34,6 +42,149 @@ private const val FRAG_TAG_IMPORT_TASKS = "frag_tag_import_tasks"
 class Backups : Fragment() {
 
     @Inject lateinit var theme: Theme
+    @Inject internal lateinit var portableBackup: PortableBackupService
+
+    private var exportMode = 2
+    private val portableExportLauncher = registerForActivityResult(CreateDocument("application/json")) { uri ->
+        if (uri != null) performPortable {
+            portableBackup.export(uri, data = exportMode != 1, settings = exportMode != 0)
+            getString(R.string.portable_export_success)
+        }
+    }
+    private val recoveryExportLauncher = registerForActivityResult(CreateDocument("application/json")) { uri ->
+        if (uri != null) performPortable {
+            portableBackup.exportRecovery(uri)
+            getString(R.string.portable_export_success)
+        }
+    }
+    private val portableImportLauncher = registerForActivityResult(OpenDocument()) { uri ->
+        if (uri != null) lifecycleScope.launch {
+            try {
+                val backup = portableBackup.read(uri)
+                if (isAdded) choosePortableImport(backup)
+            } catch (e: Exception) {
+                if (isAdded) showPortableError(e)
+            }
+        }
+    }
+
+    private fun choosePortableExport() {
+        val choices = arrayOf(
+            getString(R.string.portable_data),
+            getString(R.string.portable_settings),
+            getString(R.string.portable_complete),
+        )
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.portable_export)
+            .setItems(choices) { _, selected ->
+                exportMode = selected
+                portableExportLauncher.launch("my-tasks-${listOf("data", "settings", "complete")[selected]}.json")
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun choosePortableImport(backup: PortableBackup) {
+        val labels = mutableListOf<String>()
+        val kinds = mutableListOf<Int>()
+        if (backup.data != null) {
+            labels += getString(R.string.portable_data)
+            kinds += 0
+        }
+        if (backup.settings != null) {
+            labels += getString(R.string.portable_settings)
+            kinds += 1
+        }
+        if (!backup.settings?.widgets.isNullOrEmpty()) {
+            labels += getString(R.string.portable_widgets)
+            kinds += 2
+        }
+        val selected = BooleanArray(labels.size) { kinds[it] != 2 }
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.portable_select)
+            .setMultiChoiceItems(labels.toTypedArray(), selected) { _, index, value -> selected[index] = value }
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                val enabled = kinds.filterIndexed { index, _ -> selected[index] }
+                if (enabled.isEmpty()) return@setPositiveButton
+                val templates = if (2 in enabled) backup.settings!!.widgets.keys.sorted() else emptyList()
+                mapWidgets(backup, templates, mutableMapOf()) { mapping ->
+                    if (0 in enabled || 1 in enabled || mapping.isNotEmpty()) {
+                        confirmPortableImport(backup, 0 in enabled, 1 in enabled, mapping)
+                    }
+                }
+            }
+            .show()
+    }
+
+    private fun mapWidgets(
+        backup: PortableBackup,
+        sources: List<Int>,
+        mapping: MutableMap<Int, Int>,
+        done: (Map<Int, Int>) -> Unit,
+    ) {
+        if (sources.isEmpty()) {
+            done(mapping.toMap())
+            return
+        }
+        val source = sources.first()
+        val targets = portableBackup.targetWidgets.filter { it !in mapping.values }
+        val choices = listOf(getString(R.string.portable_skip)) +
+            targets.map { getString(R.string.portable_widget_id, it) }
+        AlertDialog.Builder(requireContext())
+            .setTitle(getString(R.string.portable_map_widget, backup.settings!!.widgets.getValue(source).label, source))
+            .setItems(choices.toTypedArray()) { _, index ->
+                if (index > 0) mapping[source] = targets[index - 1]
+                mapWidgets(backup, sources.drop(1), mapping, done)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun confirmPortableImport(backup: PortableBackup, data: Boolean, settings: Boolean, mapping: Map<Int, Int>) {
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.portable_import)
+            .setMessage(R.string.portable_confirm)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                performPortable {
+                    val result = portableBackup.restore(backup, data, settings, mapping)
+                    getString(R.string.portable_result, result.imported, result.skippedTasks,
+                        result.settings, result.widgets, result.skippedSettings)
+                }
+            }.show()
+    }
+
+    private fun performPortable(block: suspend () -> String) {
+        val progress = AlertDialog.Builder(requireContext())
+            .setMessage(R.string.portable_working)
+            .setCancelable(false)
+            .create()
+        progress.show()
+        lifecycleScope.launch {
+            try {
+                val message = block()
+                if (isAdded) AlertDialog.Builder(requireContext())
+                    .setMessage(message).setPositiveButton(android.R.string.ok, null).show()
+            } catch (e: Exception) {
+                if (isAdded) showPortableError(e)
+            } finally {
+                progress.dismiss()
+            }
+        }
+    }
+
+    private fun showPortableError(error: Exception) {
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.import_failed)
+            .setMessage(getString(R.string.portable_error, error.javaClass.simpleName))
+            .setPositiveButton(android.R.string.ok, null).show()
+    }
+
+    override fun onSaveInstanceState(outState: android.os.Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt("portable_export_mode", exportMode)
+    }
 
     private val preferencesViewModel: PreferencesViewModel by activityViewModels()
     private val viewModel: BackupsViewModel by viewModels()
@@ -73,6 +224,7 @@ class Backups : Fragment() {
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
+        exportMode = savedInstanceState?.getInt("portable_export_mode", 2) ?: 2
         preferencesViewModel.lastBackup.observe(this) {
             viewModel.refreshLocalBackupSummary(it, preferencesViewModel)
         }
@@ -132,6 +284,9 @@ class Backups : Fragment() {
                         FileHelper.newFilePickerIntent(activity, viewModel.backupDirectory),
                     )
                 },
+                onPortableExport = { choosePortableExport() },
+                onPortableImport = { portableImportLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
+                onRecoveryExport = { recoveryExportLauncher.launch("my-tasks-recovery.json") },
                 onBackupsEnabled = { viewModel.updateBackupsEnabled(it) },
                 onDriveBackup = { enabled ->
                     if (enabled) {

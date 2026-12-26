@@ -106,20 +106,22 @@ class TasksJsonImporter @Inject constructor(
         return importTasks(
             context,
             { context.contentResolver.openInputStream(backupFile!!)!! },
-            onProgress,
+            onProgress = onProgress,
         )
     }
 
     internal suspend fun importTasks(
         context: Context,
         inputStreamProvider: () -> InputStream,
-        onProgress: (suspend (String) -> Unit)? = null
+        strict: Boolean = false,
+        restorePreferences: Boolean = true,
+        onProgress: (suspend (String) -> Unit)? = null,
     ): ImportResult = withContext(Dispatchers.IO) {
         val result = ImportResult()
         val accountUuidMap = mutableMapOf<String, String>()
         val calendarUuidMap = mutableMapOf<String, String>()
         try {
-            val version = importMetadata(context, inputStreamProvider, accountUuidMap, calendarUuidMap)
+            val version = importMetadata(context, inputStreamProvider, accountUuidMap, calendarUuidMap, restorePreferences)
             importTasks(context, inputStreamProvider, onProgress, version, result, calendarUuidMap)
             if (version < Upgrader.V8_2) {
                 val themeIndex = preferences.getInt(R.string.p_theme_color, 7)
@@ -156,11 +158,11 @@ class TasksJsonImporter @Inject constructor(
                 R.string.param_type to "import_backup_failed",
                 R.string.param_error to e.javaClass.simpleName
             )
-            if (e !is IOException) {
+            if (strict || e !is IOException) {
                 throw e
             }
         }
-        refreshBroadcaster.broadcastRefresh()
+        if (!strict) refreshBroadcaster.broadcastRefresh()
         result
     }
 
@@ -169,6 +171,7 @@ class TasksJsonImporter @Inject constructor(
         inputStreamProvider: () -> InputStream,
         accountUuidMap: MutableMap<String, String>,
         calendarUuidMap: MutableMap<String, String>,
+        restorePreferences: Boolean,
     ): Int {
         val `is` = inputStreamProvider()
         val bufferedReader = `is`.bufferedReader(Charsets.UTF_8)
@@ -278,23 +281,23 @@ class TasksJsonImporter @Inject constructor(
                                     taskAttachmentDao.insert(attachment)
                                 }
                             }
-                            "intPrefs" ->
+                            "intPrefs" -> if (!restorePreferences) reader.skipValue() else
                                 lenientJson.decodeFromString<Map<String, Integer>>(reader.jsonString())
                                     .filterNot { (key, _) -> ignoreKeys.contains(key) }
                                     .forEach { (k, v) -> preferences.setInt(k, v as Int) }
-                            "longPrefs" ->
+                            "longPrefs" -> if (!restorePreferences) reader.skipValue() else
                                 lenientJson.decodeFromString<Map<String, java.lang.Long>>(reader.jsonString())
                                     .filterNot { (key, _) -> ignoreKeys.contains(key) }
                                     .forEach { (k, v) -> preferences.setLong(k, v as Long)}
-                            "stringPrefs" ->
+                            "stringPrefs" -> if (!restorePreferences) reader.skipValue() else
                                 lenientJson.decodeFromString<Map<String, String>>(reader.jsonString())
                                     .filterNot { (k, _) -> ignoreKeys.contains(k) }
                                     .forEach { (k, v) -> preferences.setString(k, v)}
-                            "boolPrefs" ->
+                            "boolPrefs" -> if (!restorePreferences) reader.skipValue() else
                                 lenientJson.decodeFromString<Map<String, java.lang.Boolean>>(reader.jsonString())
                                     .filterNot { (k, _) -> ignoreKeys.contains(k) }
                                     .forEach { (k, v) -> preferences.setBoolean(k, v as Boolean) }
-                            "setPrefs" ->
+                            "setPrefs" -> if (!restorePreferences) reader.skipValue() else
                                 lenientJson.decodeFromString<Map<String, Set<String>>>(reader.jsonString())
                                     .filterNot { (k, _) -> ignoreKeys.contains(k) }
                                     .forEach { (k, v) -> preferences.setStringSet(k, v as HashSet<String>)}

@@ -129,7 +129,7 @@ class TasksJsonExporter @Inject constructor(
     }
 
     @Throws(IOException::class)
-    internal suspend fun doTasksExport(os: OutputStream?, taskIds: List<Long>) = withContext(Dispatchers.IO) {
+    internal suspend fun doTasksExport(os: OutputStream?, taskIds: List<Long>, includePreferences: Boolean = true) = withContext(Dispatchers.IO) {
         val writer = os!!.bufferedWriter(Charsets.UTF_8)
         with (JsonWriter(writer)) {
             write("{")
@@ -166,8 +166,8 @@ class TasksJsonExporter @Inject constructor(
             write("caldavAccounts", caldavDao.getAccounts())
             write("caldavCalendars", caldavDao.getCalendars())
             write("taskListMetadata", taskListMetadataDao.getAll())
-            write("taskAttachments", taskAttachmentDao.getAttachments())
-            writePreferences()
+            write("taskAttachments", taskAttachmentDao.getAttachments(), lastItem = !includePreferences)
+            if (includePreferences) writePreferences()
             write("}")
             write("}")
         }

@@ -1,0 +1,106 @@
+name: Validate portable import and export
+
+on:
+  push:
+    branches: [feature/import-export]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: import-export-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  android-build:
+    if: github.ref == 'refs/heads/feature/import-export'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-gradle
+      - name: Create temporary signing key for validation only
+        run: |
+          keytool -genkeypair -keystore "$RUNNER_TEMP/validation.jks" \
+            -storepass validation-only -keypass validation-only \
+            -alias validation -keyalg RSA -keysize 2048 -validity 1 \
+            -dname "CN=Upstream validation"
+      - name: Compile development and release APKs
+        env:
+          ORG_GRADLE_PROJECT_tasksStoreFile: ${{ runner.temp }}/validation.jks
+          ORG_GRADLE_PROJECT_tasksKeyAlias: validation
+          ORG_GRADLE_PROJECT_tasksStorePassword: validation-only
+          ORG_GRADLE_PROJECT_tasksKeyPassword: validation-only
+        run: ./gradlew :app:assembleGenericDebug :app:assembleGenericRelease --no-daemon
+      - name: Verify the APK package names and labels
+        run: |
+          set -euo pipefail
+          aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -1)"
+          debug="$("$aapt" dump badging app/build/outputs/apk/generic/debug/app-generic-debug.apk)"
+          release="$("$aapt" dump badging app/build/outputs/apk/generic/release/app-generic-release.apk)"
+          grep -F "package: name='com.bywilfried.tasksdev'" <<< "$debug"
+          grep -F "application-label:'Tasks-dev'" <<< "$debug"
+          grep -F "package: name='com.bywilfried.tasks'" <<< "$release"
+          grep -F "application-label:'Tasks'" <<< "$release"
+      - name: Remove temporary signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/validation.jks"
+
+  unit-tests:
+    if: github.ref == 'refs/heads/feature/import-export'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-gradle
+      - name: Install Compose test dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgl1 libx11-6
+      - name: Run Android and JVM tests
+        run: ./gradlew :app:testGenericDebugUnitTest :kmp:testDebugUnitTest :kmp:jvmTest :data:jvmTest :composeApp:desktopTest --continue --no-daemon
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: import-export-test-reports
+          path: |
+            app/build/reports/tests/**
+            kmp/build/reports/tests/**
+            data/build/reports/tests/**
+            composeApp/build/reports/tests/**
+
+  lint:
+    if: github.ref == 'refs/heads/feature/import-export'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-gradle
+      - name: Run Android release lint
+        run: ./gradlew :app:lintGenericRelease --no-daemon
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: import-export-lint-reports
+          path: app/build/reports/lint-results-*
+
+  backup-instrumentation:
+    if: github.ref == 'refs/heads/feature/import-export'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-gradle
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run backup tests (Android 11)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: ./gradlew app:connectedGenericDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.tasks.backup.TasksJsonImporterTest
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: backup-instrumentation-reports
+          path: app/build/reports/androidTests/**

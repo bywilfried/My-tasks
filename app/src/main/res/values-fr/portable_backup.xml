@@ -1,0 +1,19 @@
+<resources>
+    <string name="portable_backup_title">Import et export portables</string>
+    <string name="portable_export">Exporter un fichier</string>
+    <string name="portable_import">Importer un fichier portable</string>
+    <string name="portable_recovery">Exporter la dernière copie de sécurité</string>
+    <string name="portable_data">Tâches et données uniquement</string>
+    <string name="portable_settings">Configuration uniquement</string>
+    <string name="portable_complete">Sauvegarde complète (données et configuration)</string>
+    <string name="portable_widgets">Configurations des widgets</string>
+    <string name="portable_select">Choisir les éléments à restaurer</string>
+    <string name="portable_skip">Ignorer</string>
+    <string name="portable_widget_id">Widget existant n°%1$d</string>
+    <string name="portable_map_widget">Associer le widget %1$s (n°%2$d)</string>
+    <string name="portable_confirm">Les tâches existantes ne seront pas écrasées. Les réglages sélectionnés pourront remplacer les réglages actuels. Une copie de sécurité privée sera créée avant toute modification. Redémarrez l’application après l’importation pour recharger tous les réglages.</string>
+    <string name="portable_working">Opération en cours…</string>
+    <string name="portable_export_success">Fichier exporté.</string>
+    <string name="portable_result">Tâches importées : %1$d\nTâches déjà présentes : %2$d\nRéglages appliqués : %3$d\nWidgets associés : %4$d\nRéglages ou widgets ignorés : %5$d\nCopie de sécurité enregistrée. Redémarrez l’application pour recharger tous les réglages.</string>
+    <string name="portable_error">Échec de l’opération (%1$s). Si une importation avait commencé, l’application a tenté d’annuler les changements. Vous pouvez exporter la dernière copie de sécurité si elle existe. Utilisez l’importation d’origine pour les anciennes sauvegardes.</string>
+</resources>

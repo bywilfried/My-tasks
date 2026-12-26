@@ -1,0 +1,19 @@
+<resources>
+    <string name="portable_backup_title">Portabler Import und Export</string>
+    <string name="portable_export">Datei exportieren</string>
+    <string name="portable_import">Portable Datei importieren</string>
+    <string name="portable_recovery">Letzte Sicherungskopie exportieren</string>
+    <string name="portable_data">Nur Aufgaben und Daten</string>
+    <string name="portable_settings">Nur Konfiguration</string>
+    <string name="portable_complete">Vollständige Sicherung (Daten und Konfiguration)</string>
+    <string name="portable_widgets">Widget-Konfigurationen</string>
+    <string name="portable_select">Wiederherzustellende Elemente auswählen</string>
+    <string name="portable_skip">Überspringen</string>
+    <string name="portable_widget_id">Vorhandenes Widget Nr. %1$d</string>
+    <string name="portable_map_widget">Widget %1$s (Nr. %2$d) zuordnen</string>
+    <string name="portable_confirm">Vorhandene Aufgaben werden nicht überschrieben. Ausgewählte Einstellungen können ersetzt werden. Vor Änderungen wird eine private Sicherung erstellt. Starten Sie die App nach dem Import neu.</string>
+    <string name="portable_working">Wird ausgeführt…</string>
+    <string name="portable_export_success">Datei exportiert.</string>
+    <string name="portable_result">Importierte Aufgaben: %1$d\nBereits vorhandene Aufgaben: %2$d\nÜbernommene Einstellungen: %3$d\nZugeordnete Widgets: %4$d\nÜbersprungene Einstellungen oder Widgets: %5$d\nSicherungskopie gespeichert. Starten Sie die App neu.</string>
+    <string name="portable_error">Vorgang fehlgeschlagen (%1$s). Falls der Import begonnen hatte, wurde versucht, die Änderungen rückgängig zu machen. Exportieren Sie gegebenenfalls die letzte Sicherung. Verwenden Sie für ältere Sicherungen den ursprünglichen Import.</string>
+</resources>

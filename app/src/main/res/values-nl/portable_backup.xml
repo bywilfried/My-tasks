@@ -1,0 +1,19 @@
+<resources>
+    <string name="portable_backup_title">Draagbare import en export</string>
+    <string name="portable_export">Bestand exporteren</string>
+    <string name="portable_import">Draagbaar bestand importeren</string>
+    <string name="portable_recovery">Laatste herstelkopie exporteren</string>
+    <string name="portable_data">Alleen taken en gegevens</string>
+    <string name="portable_settings">Alleen configuratie</string>
+    <string name="portable_complete">Volledige back-up (gegevens en configuratie)</string>
+    <string name="portable_widgets">Widgetconfiguraties</string>
+    <string name="portable_select">Kies wat je wilt herstellen</string>
+    <string name="portable_skip">Overslaan</string>
+    <string name="portable_widget_id">Bestaande widget nr. %1$d</string>
+    <string name="portable_map_widget">Widget %1$s (nr. %2$d) koppelen</string>
+    <string name="portable_confirm">Bestaande taken worden niet overschreven. Geselecteerde instellingen kunnen worden vervangen. Voor wijzigingen wordt een privéherstelkopie opgeslagen. Start de app opnieuw na de import.</string>
+    <string name="portable_working">Bezig…</string>
+    <string name="portable_export_success">Bestand geëxporteerd.</string>
+    <string name="portable_result">Geïmporteerde taken: %1$d\nBestaande taken: %2$d\nToegepaste instellingen: %3$d\nGekoppelde widgets: %4$d\nOvergeslagen instellingen of widgets: %5$d\nHerstelkopie opgeslagen. Start de app opnieuw.</string>
+    <string name="portable_error">Bewerking mislukt (%1$s). Als de import al was begonnen, is geprobeerd de wijzigingen ongedaan te maken. Exporteer indien beschikbaar de laatste herstelkopie. Gebruik voor oudere back-ups de oorspronkelijke import.</string>
+</resources>

@@ -40,6 +40,9 @@ fun BackupsScreen(
     onBackupDir: () -> Unit,
     onBackupNow: () -> Unit,
     onImportBackup: () -> Unit,
+    onPortableExport: () -> Unit,
+    onPortableImport: () -> Unit,
+    onRecoveryExport: () -> Unit,
     onBackupsEnabled: (Boolean) -> Unit,
     onDriveBackup: (Boolean) -> Unit,
     onDriveAccount: () -> Unit,
@@ -100,6 +103,22 @@ fun BackupsScreen(
                     checked = backupsEnabled,
                     onCheckedChange = onBackupsEnabled,
                 )
+            }
+        }
+
+        SectionHeader(R.string.portable_backup_title, modifier = Modifier.padding(horizontal = SettingsContentPadding))
+        Column(
+            modifier = Modifier.padding(horizontal = SettingsContentPadding),
+            verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
+        ) {
+            SettingsItemCard(position = CardPosition.First) {
+                PreferenceRow(title = stringResource(R.string.portable_export), onClick = onPortableExport)
+            }
+            SettingsItemCard(position = CardPosition.Middle) {
+                PreferenceRow(title = stringResource(R.string.portable_import), onClick = onPortableImport)
+            }
+            SettingsItemCard(position = CardPosition.Last) {
+                PreferenceRow(title = stringResource(R.string.portable_recovery), onClick = onRecoveryExport)
             }
         }
 

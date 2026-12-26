@@ -729,6 +729,26 @@ class Preferences @JvmOverloads constructor(
             setLong(R.string.p_last_sync, value)
         }
 
+    /** Typed snapshot and synchronous atomic edit for portable backup/rollback. */
+    fun portableSnapshot(): Map<String, Any?> = prefs.all.toMap()
+
+    fun applyPortableChanges(changes: Map<String, Any?>) {
+        val editor = prefs.edit()
+        changes.forEach { (key, value) ->
+            when (value) {
+                null -> editor.remove(key)
+                is Int -> editor.putInt(key, value)
+                is Long -> editor.putLong(key, value)
+                is Float -> editor.putFloat(key, value)
+                is Boolean -> editor.putBoolean(key, value)
+                is String -> editor.putString(key, value)
+                is Set<*> -> editor.putStringSet(key, value.map { it as String }.toSet())
+                else -> error("Unsupported preference type")
+            }
+        }
+        check(editor.commit()) { "Preference write failed" }
+    }
+
     fun <T> getPrefs(c: Class<T>): Map<String, T> =
         prefs.all.filter { (_, value) -> c.isInstance(value) } as Map<String, T>
 
