@@ -547,7 +547,7 @@
     <string name="works_with_calendars">캘린더 및 위젯</string>
     <string name="works_with_automation">자동화</string>
     <string name="works_with_tag_sync">동기화</string>
-    <string name="works_with_tag_official">공식</string>
+    <string name="works_with_tag_official">Tasks.org</string>
     <string name="works_with_developers">개발자</string>
     <string name="works_with_filter_all">모두</string>
     <string name="desktop">데스크톱</string>

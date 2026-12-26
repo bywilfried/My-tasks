@@ -616,7 +616,7 @@
     <string name="works_with_filter_all">Kõik</string>
     <string name="desktop">Töölaud</string>
     <string name="works_with_developers">Arendajad</string>
-    <string name="works_with_tag_official">Ametlik</string>
+    <string name="works_with_tag_official">Tasks.org</string>
     <string name="works_with_automation">Automatiseerimine</string>
     <string name="works_with_tag_sync">Sünkroonimine</string>
     <string name="works_with_calendars">Kalendrid ja vidinad</string>

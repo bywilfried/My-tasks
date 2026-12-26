@@ -607,7 +607,7 @@
     <string name="works_with_calendars">Takvimler ve widgetlar</string>
     <string name="works_with_automation">Kendiliğinden işlemler</string>
     <string name="works_with_tag_sync">Eşzamanla</string>
-    <string name="works_with_tag_official">Resmi</string>
+    <string name="works_with_tag_official">Tasks.org</string>
     <string name="works_with_developers">Geliştiriciler</string>
     <string name="works_with_filter_all">Tümü</string>
     <string name="desktop">Masaüstü</string>

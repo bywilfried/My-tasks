@@ -533,7 +533,7 @@
     <string name="link_desktop">Привязать приложение для ПК</string>
     <string name="works_with_filter_all">Все</string>
     <string name="works_with_tag_sync">Синхронизация</string>
-    <string name="works_with_tag_official">Официальные</string>
+    <string name="works_with_tag_official">Tasks.org</string>
     <string name="works_with_ios">Tasks.org для iOS</string>
     <string name="works_with_coming_soon">Скоро</string>
     <string name="works_with_desktop">Tasks.org для ПК</string>
