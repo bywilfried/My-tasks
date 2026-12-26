@@ -630,8 +630,8 @@
     <string name="mcp_reveal">Anzeigen</string>
     <string name="mcp_hide">Verbergen</string>
     <string name="mcp_clipboard_note">Alles, was du hier kopierst, enthält das Token und wird nach einer Minute aus der Zwischenablage gelöscht.</string>
-    <string name="works_with_tasks">Funktioniert with Tasks.org</string>
-    <string name="works_with_tasks_description">Apps, Synchronisierungsdienste und Integrationen</string>
+    <string name="works_with_tasks">Kompatible Apps und Dienste</string>
+    <string name="works_with_tasks_description">Synchronisierung und Integrationen</string>
     <string name="works_with_sync">Synchronisierungs-Apps</string>
     <string name="works_with_servers">Selbstgehostet</string>
     <string name="works_with_mobile">Mobile Apps</string>
@@ -642,7 +642,7 @@
     <string name="works_with_calendars">Kalender &amp; Widgets</string>
     <string name="works_with_automation">Automatisierung</string>
     <string name="works_with_tag_sync">Synchronisierung</string>
-    <string name="works_with_tag_official">Offiziell</string>
+    <string name="works_with_tag_official">Tasks.org</string>
     <string name="works_with_developers">Entwickler</string>
     <string name="works_with_filter_all">Alle</string>
     <string name="desktop">Desktop</string>

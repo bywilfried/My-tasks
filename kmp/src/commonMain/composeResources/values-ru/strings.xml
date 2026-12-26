@@ -502,8 +502,8 @@
     <string name="new_filter">Создать новый фильтр</string>
     <string name="delete_tag_warning">Задачи с этим тегом не будут удалены</string>
     <string name="subscription_required">Необходима подписка</string>
-    <string name="works_with_tasks">Работает с Tasks.org</string>
-    <string name="works_with_tasks_description">Приложения, сервисы синхронизации и интеграции</string>
+    <string name="works_with_tasks">Совместимые приложения и сервисы</string>
+    <string name="works_with_tasks_description">Синхронизация и интеграции</string>
     <string name="works_with_sync">Приложения для синхронизации</string>
     <string name="works_with_servers">Самостоятельный хостинг</string>
     <string name="works_with_mobile">Мобильные приложения</string>
@@ -533,7 +533,7 @@
     <string name="link_desktop">Привязать приложение для ПК</string>
     <string name="works_with_filter_all">Все</string>
     <string name="works_with_tag_sync">Синхронизация</string>
-    <string name="works_with_tag_official">Официальные</string>
+    <string name="works_with_tag_official">Tasks.org</string>
     <string name="works_with_ios">Tasks.org для iOS</string>
     <string name="works_with_coming_soon">Скоро</string>
     <string name="works_with_desktop">Tasks.org для ПК</string>

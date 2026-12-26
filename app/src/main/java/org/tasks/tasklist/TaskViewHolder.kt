@@ -10,6 +10,7 @@ import android.widget.TextView
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.dp
 import androidx.recyclerview.widget.RecyclerView
@@ -18,7 +19,6 @@ import com.todoroo.astrid.core.SortHelper.SORT_LIST
 import com.todoroo.astrid.core.SortHelper.SORT_START
 import com.todoroo.astrid.ui.CheckableImageView
 import androidx.core.graphics.ColorUtils
-import com.google.android.material.color.MaterialColors
 import org.tasks.R
 import org.tasks.compose.chips.ChipGroup
 import org.tasks.compose.chips.FilterChip
@@ -40,6 +40,7 @@ import org.tasks.kmp.org.tasks.time.DateFormatter
 import org.tasks.kmp.formatTime
 import org.tasks.markdown.Markdown
 import org.tasks.preferences.Preferences
+import org.tasks.themes.BaseTheme
 import org.tasks.themes.TasksIcons
 import org.tasks.themes.TasksTheme
 import org.tasks.themes.Theme
@@ -69,6 +70,7 @@ class TaskViewHolder internal constructor(
     private val theme: Theme,
     private val dateFormatter: DateFormatter,
 ) : RecyclerView.ViewHolder(binding.root) {
+    private val palette = theme.colorScheme(context)
     private val row: ViewGroup = binding.row
     private val dueDate: TextView = binding.dueDate.apply {
         setOnClickListener { changeDueDate() }
@@ -206,7 +208,7 @@ class TaskViewHolder internal constructor(
     }
 
     private fun setupTitleAndCheckbox() {
-        val onSurface = MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurface, 0)
+        val onSurface = palette.onSurface.toArgb()
         val onSurfaceDim = ColorUtils.setAlphaComponent(onSurface, 0x61)
         if (task.isCompleted) {
             nameView.setTextColor(onSurfaceDim)
@@ -231,7 +233,7 @@ class TaskViewHolder internal constructor(
             if (task.task.isOverdue) {
                 dueDate.setTextColor(textColorOverdue)
             } else {
-                dueDate.setTextColor(MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant, 0))
+                dueDate.setTextColor(palette.onSurfaceVariant.toArgb())
             }
             val dateValue: String? = if (sortByDueDate
                     && (task.sortGroup ?: 0) >= currentTimeMillis().startOfDay()
@@ -382,6 +384,10 @@ class TaskViewHolder internal constructor(
     }
 
     init {
+        if (theme.themeBase.index != BaseTheme.WALLPAPER) {
+            row.setBackgroundColor(palette.background.toArgb())
+        }
+        description.setTextColor(palette.onSurfaceVariant.toArgb())
         if (preferences.getBoolean(R.string.p_fullTaskTitle, false)) {
             nameView.maxLines = Int.MAX_VALUE
             nameView.isSingleLine = false

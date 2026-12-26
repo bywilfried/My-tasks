@@ -112,7 +112,7 @@ fun AccountSettingsCard(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(SettingsCardRadius),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
         ),
     ) {
         Row(

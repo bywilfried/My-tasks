@@ -3,6 +3,7 @@ package org.tasks.tasklist
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import androidx.core.graphics.ColorUtils
 import com.google.android.material.color.MaterialColors
@@ -28,6 +29,9 @@ class HeaderViewHolder(
     private val add: ImageView = view.findViewById(R.id.add_group_task)
     private val chevron: ImageView = view.findViewById(R.id.chevron)
     private val row = view.findViewById<View>(R.id.header_row)
+    private val headerBackground = GradientDrawable().apply {
+        cornerRadius = 12 * context.resources.displayMetrics.density
+    }
     private val defaultTypeface = title.typeface
     private val defaultTextSize = title.textSize
     private val titlePadding = title.paddingTop to title.paddingBottom
@@ -48,10 +52,11 @@ class HeaderViewHolder(
             val background = section.tagColor
                 ?.takeIf { isTagHeader && preferences.getBoolean(R.string.p_tag_group_color, false) }
                 ?.or(Color.BLACK)
+            val onSurface = MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurface, 0)
             val color = if (background != null) {
                 if (ColorUtils.calculateLuminance(background) > 0.179) Color.BLACK else Color.WHITE
             } else if (isTagHeader) {
-                MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurface, 0)
+                onSurface
             } else {
                 section.headerColor(context, groupMode)
             }
@@ -68,7 +73,7 @@ class HeaderViewHolder(
             add.visibility = if (isTagHeader && TaskCreator.canCreateInTagGroup(filter, section.value)) View.VISIBLE else View.GONE
             add.setColorFilter(color)
             add.setPaddingRelative(add.paddingStart, padding, add.paddingEnd, padding)
-            row.setBackgroundColor(background ?: if (isTagHeader) ColorUtils.setAlphaComponent(color, 20) else Color.TRANSPARENT)
+            headerBackground.setColor(background ?: ColorUtils.setAlphaComponent(onSurface, if (isTagHeader) 20 else 12))
             chevron.setColorFilter(if (isTagHeader) color else MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant, 0))
             rotation = if (section.collapsed) -180f else 0f
             chevron.rotation = rotation
@@ -81,6 +86,8 @@ class HeaderViewHolder(
     }
 
     init {
+        row.background = headerBackground
+        row.clipToOutline = true
         add.setOnClickListener { onAddTask(sortGroup) }
         row.setOnClickListener {
             rotate()

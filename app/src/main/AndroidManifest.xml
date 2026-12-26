@@ -231,14 +231,14 @@
       android:excludeFromRecents="true"
       android:name=".compose.FilterSelectionActivity"
       android:taskAffinity=""
-      android:theme="@style/TranslucentDialog"/>
+      android:theme="@style/Tasks"/>
 
     <activity
         android:name=".compose.IconPickerActivity"
         android:excludeFromRecents="true"
         android:exported="true"
         android:taskAffinity=""
-        android:theme="@style/TranslucentDialog" />
+        android:theme="@style/Tasks" />
 
     <activity
       android:name=".activities.CameraActivity"
@@ -680,6 +680,7 @@
       android:theme="@style/TranslucentDialog"/>
 
     <activity android:name=".tags.TagPickerActivity" />
+    <activity android:name=".themes.PaletteSettingsActivity" android:exported="false" />
 
     <activity
       android:name=".etebase.EtebaseCalendarSettingsActivity"
@@ -703,7 +704,7 @@
 
       <activity
           android:name="org.tasks.dialogs.SortSettingsActivity"
-          android:theme="@style/TranslucentWindow" />
+          android:theme="@style/Tasks" />
 
     <activity
         android:name="org.tasks.repeats.CustomRecurrenceActivity"
@@ -1039,6 +1040,40 @@
       android:icon="@mipmap/ic_launcher_grey"
       android:name="com.todoroo.astrid.activity.TaskListActivity.Grey"
       android:roundIcon="@mipmap/ic_launcher_grey"
+      android:exported="true"
+      android:targetActivity="com.todoroo.astrid.activity.MainActivity">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+
+      <meta-data
+        android:name="android.app.shortcuts"
+        android:resource="@xml/shortcuts" />
+    </activity-alias>
+
+    <activity-alias
+      android:enabled="false"
+      android:icon="@mipmap/ic_launcher_blue_variant"
+      android:name="com.todoroo.astrid.activity.TaskListActivity.Blue"
+      android:roundIcon="@mipmap/ic_launcher_blue_variant"
+      android:exported="true"
+      android:targetActivity="com.todoroo.astrid.activity.MainActivity">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+
+      <meta-data
+        android:name="android.app.shortcuts"
+        android:resource="@xml/shortcuts" />
+    </activity-alias>
+
+    <activity-alias
+      android:enabled="false"
+      android:icon="@mipmap/ic_launcher_white"
+      android:name="com.todoroo.astrid.activity.TaskListActivity.White"
+      android:roundIcon="@mipmap/ic_launcher_white"
       android:exported="true"
       android:targetActivity="com.todoroo.astrid.activity.MainActivity">
       <intent-filter>

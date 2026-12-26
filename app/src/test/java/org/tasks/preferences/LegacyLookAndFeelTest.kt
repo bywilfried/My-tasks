@@ -16,6 +16,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.tasks.R
+import org.tasks.themes.AppPaletteSettings
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -39,6 +40,30 @@ class LegacyLookAndFeelTest {
     @Test
     fun noLastViewedListByDefault() = runTest {
         assertNull(preferences.lastViewedList())
+    }
+
+    @Test
+    fun oldThemeColorIsUsedForBothPalettesByDefault() {
+        val seed = 0xFF123456.toInt()
+        preferences.setInt(R.string.p_theme_color, seed)
+
+        assertEquals(seed, preferences.appPaletteSettings.manualSeed(false))
+        assertEquals(seed, preferences.appPaletteSettings.manualSeed(true))
+    }
+
+    @Test
+    fun savingSeparatePalettesPreservesLegacyDayColorAndSystemPreference() {
+        val palette = AppPaletteSettings(
+            daySeed = 0xFF123456.toInt(),
+            nightSeed = 0xFFABCDEF.toInt(),
+            sameDayNight = false,
+            useSystem = true,
+        )
+        preferences.saveAppPaletteSettings(palette)
+
+        assertEquals(palette, preferences.appPaletteSettings)
+        assertEquals(palette.daySeed, preferences.defaultThemeColor)
+        assertEquals(true, preferences.dynamicColor)
     }
 
     @Test

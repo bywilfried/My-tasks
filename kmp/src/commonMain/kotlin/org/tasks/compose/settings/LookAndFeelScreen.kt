@@ -70,6 +70,10 @@ fun LookAndFeelScreen(
     onDefaultFilter: () -> Unit,
     onLanguage: () -> Unit,
     onTranslations: () -> Unit,
+    paletteTitle: String? = null,
+    paletteSummary: String? = null,
+    onPaletteClick: (() -> Unit)? = null,
+    launcherIconPreview: (@Composable () -> Unit)? = null,
 ) {
     Column(
         modifier = Modifier
@@ -83,9 +87,10 @@ fun LookAndFeelScreen(
             modifier = Modifier.padding(horizontal = SettingsContentPadding),
             verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
         ) {
-            val showColor = !dynamicColorEnabled
-            val total = 1 + (if (dynamicColorAvailable) 1 else 0) +
-                    (if (showColor) 1 else 0) + (if (showLauncherIcon) 1 else 0)
+            val showColor = onPaletteClick == null && !dynamicColorEnabled
+            val showDynamicColor = onPaletteClick == null && dynamicColorAvailable
+            val total = 1 + (if (showDynamicColor) 1 else 0) +
+                    (if (showColor || onPaletteClick != null) 1 else 0) + (if (showLauncherIcon) 1 else 0)
             var i = 0
 
             SettingsItemCard(position = CardPosition.forIndex(i++, total)) {
@@ -95,7 +100,7 @@ fun LookAndFeelScreen(
                     onClick = onTheme,
                 )
             }
-            if (dynamicColorAvailable) {
+            if (showDynamicColor) {
                 SettingsItemCard(position = CardPosition.forIndex(i++, total)) {
                     SwitchPreferenceRow(
                         title = stringResource(Res.string.theme_dynamic),
@@ -106,6 +111,16 @@ fun LookAndFeelScreen(
                             stringResource(Res.string.subscription_required)
                         else
                             null,
+                    )
+                }
+            }
+            if (onPaletteClick != null) {
+                SettingsItemCard(position = CardPosition.forIndex(i++, total)) {
+                    PreferenceRow(
+                        title = paletteTitle ?: stringResource(Res.string.color),
+                        summary = paletteSummary,
+                        leading = { ColorIcon(Color(themeColor)) },
+                        onClick = onPaletteClick,
                     )
                 }
             }
@@ -122,7 +137,7 @@ fun LookAndFeelScreen(
                 SettingsItemCard(position = CardPosition.forIndex(i, total)) {
                     PreferenceRow(
                         title = stringResource(Res.string.launcher_icon),
-                        leading = { ColorIcon(Color(launcherColor)) },
+                        leading = launcherIconPreview ?: { ColorIcon(Color(launcherColor)) },
                         onClick = onLauncher,
                     )
                 }

@@ -79,7 +79,10 @@ class FilterSettingsActivity : BaseListSettingsActivity() {
         }
 
         setContent {
-            TasksTheme { ActivityContent() }
+            TasksTheme(
+                theme = tasksTheme.themeBase.index,
+                primary = tasksTheme.themeColor.primaryColor,
+            ) { ActivityContent() }
         }
     }
 

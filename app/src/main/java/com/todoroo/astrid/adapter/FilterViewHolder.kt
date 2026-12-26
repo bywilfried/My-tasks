@@ -63,6 +63,12 @@ class FilterViewHolder internal constructor(
         }
     }
 
+    fun setPresentationColors(onSurface: Int, onSurfaceVariant: Int) {
+        text.setTextColor(onSurface)
+        size.setTextColor(onSurfaceVariant)
+        shareIndicator.setColorFilter(onSurfaceVariant)
+    }
+
     fun setMoving(moving: Boolean) {
         itemView.isSelected = moving
     }

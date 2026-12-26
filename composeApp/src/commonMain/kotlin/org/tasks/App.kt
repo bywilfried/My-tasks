@@ -2977,6 +2977,14 @@ private fun SettingsScreen(
                             onNavigateBack = {
                                 scope.launch { navigator.navigateBack() }
                             },
+                            onWorksWithClick = {
+                                scope.launch {
+                                    navigator.navigateTo(
+                                        ListDetailPaneScaffoldRole.Detail,
+                                        org.tasks.compose.settings.SettingsDestination.WorksWith,
+                                    )
+                                }
+                            },
                         )
                     }
                     is org.tasks.compose.settings.SettingsDestination.McpServer -> {

@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +28,7 @@ import org.tasks.compose.settings.addWidgetCallback
 import org.tasks.compose.settings.setReloadResult
 import org.tasks.preferences.DefaultFilterProvider
 import org.tasks.themes.TasksTheme
+import org.tasks.themes.Theme
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.add_account
 import tasks.kmp.generated.resources.dismiss
@@ -39,6 +39,7 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class LocalListSettingsActivity : AppCompatActivity() {
 
+    @Inject lateinit var tasksTheme: Theme
     @Inject lateinit var defaultFilterProvider: DefaultFilterProvider
     @Inject lateinit var firebase: Firebase
     @Inject lateinit var shortcutManager: ShortcutManager
@@ -47,10 +48,13 @@ class LocalListSettingsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        tasksTheme.applyPageTheme(this)
 
         setContent {
-            TasksTheme {
+            TasksTheme(
+                theme = tasksTheme.themeBase.index,
+                primary = tasksTheme.themeColor.primaryColor,
+            ) {
                 val state by viewModel.state.collectAsStateWithLifecycle()
                 var showColorWheel by rememberSaveable { mutableStateOf(false) }
                 val primaryColor = MaterialTheme.colorScheme.primary

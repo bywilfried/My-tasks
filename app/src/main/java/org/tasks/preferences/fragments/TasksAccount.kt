@@ -239,7 +239,7 @@ class TasksAccount : Fragment() {
         super.onResume()
         localBroadcastManager.registerRefreshListReceiver(refreshReceiver)
         viewModel.refreshAccount()
-        val surfaceColor = theme.themeBase.getSettingsSurfaceColor(requireActivity())
+        val surfaceColor = theme.getSettingsSurfaceColor(requireActivity())
         (activity as? org.tasks.preferences.BasePreferences)?.toolbar?.let { toolbar ->
             toolbar.setBackgroundColor(surfaceColor)
             (toolbar.parent as? android.view.View)?.setBackgroundColor(surfaceColor)

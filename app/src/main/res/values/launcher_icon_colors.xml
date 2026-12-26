@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launcher_light_blue">Light blue</string>
+    <string name="launcher_cyan">Cyan</string>
+    <string name="launcher_light_green">Light green</string>
+    <string name="launcher_lime">Lime</string>
+    <string name="launcher_deep_purple">Deep purple</string>
+    <string name="launcher_deep_orange">Deep orange</string>
+    <string name="launcher_amber">Amber</string>
+    <string name="launcher_dark_gray">Dark gray</string>
+    <string name="launcher_white">White</string>
+</resources>

@@ -1,5 +1,6 @@
 package org.tasks.preferences.fragments
 
+import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Handler
@@ -13,6 +14,13 @@ import androidx.core.os.LocaleListCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.fragment.compose.content
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.dp
+import org.tasks.compose.settings.LauncherIconPickerDialog
+import org.tasks.compose.settings.LauncherIconPreview
 import com.todoroo.andlib.utility.AndroidUtilities.atLeastTiramisu
 import dagger.hilt.android.AndroidEntryPoint
 import org.tasks.R
@@ -22,15 +30,13 @@ import org.tasks.compose.FilterSelectionActivity.Companion.registerForFilterPick
 import org.jetbrains.compose.resources.stringResource
 import org.tasks.compose.settings.LookAndFeelScreen
 import org.tasks.compose.settings.baseThemeName
-import org.tasks.dialogs.ColorPalettePicker
-import org.tasks.dialogs.ColorPalettePicker.Companion.newColorPalette
-import org.tasks.dialogs.ColorPickerAdapter
-import org.tasks.dialogs.ColorWheelPicker
 import org.tasks.dialogs.ThemePickerDialog
 import org.tasks.dialogs.ThemePickerDialog.Companion.newThemePickerDialog
 import org.tasks.extensions.Context.openUri
 import org.tasks.locale.LocalePickerDialog
 import org.tasks.preferences.BasePreferences
+import org.tasks.preferences.Preferences
+import org.tasks.themes.PaletteSettingsActivity
 import org.tasks.themes.Theme
 import org.tasks.themes.ThemeBase
 import tasks.kmp.generated.resources.Res
@@ -42,11 +48,22 @@ import javax.inject.Inject
 class LookAndFeel : Fragment() {
 
     @Inject lateinit var theme: Theme
+    @Inject lateinit var preferences: Preferences
 
     private val viewModel: LookAndFeelHiltViewModel by viewModels()
 
     private val listPickerLauncher = registerForFilterPickerResult {
         viewModel.setDefaultOpenFilter(it)
+    }
+
+    private val paletteLauncher = registerForActivityResult(StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            requireActivity().recreate()
+        }
+    }
+
+    private fun openPalette() {
+        paletteLauncher.launch(Intent(requireContext(), PaletteSettingsActivity::class.java))
     }
 
     private val purchaseLauncher = registerForActivityResult(StartActivityForResult()) { result ->
@@ -77,23 +94,6 @@ class LookAndFeel : Fragment() {
             }
         }
         parentFragmentManager.setFragmentResultListener(
-            REQUEST_KEY_COLOR, this
-        ) { _, bundle ->
-            val color = bundle.getInt(
-                ColorWheelPicker.EXTRA_SELECTED,
-                theme.themeColor.primaryColor
-            )
-            if (viewModel.handleColorPickerResult(color)) {
-                requireActivity().recreate()
-            }
-        }
-        parentFragmentManager.setFragmentResultListener(
-            REQUEST_KEY_LAUNCHER, this
-        ) { _, bundle ->
-            val index = bundle.getInt(ColorPalettePicker.EXTRA_SELECTED, 0)
-            viewModel.handleLauncherPickerResult(requireContext(), index)
-        }
-        parentFragmentManager.setFragmentResultListener(
             LocalePickerDialog.REQUEST_KEY, this
         ) { _, bundle ->
             val languageTag = bundle.getString(LocalePickerDialog.EXTRA_LOCALE)
@@ -110,6 +110,7 @@ class LookAndFeel : Fragment() {
     ) = content {
         SettingsTheme(theme) {
             val translationsUrl = stringResource(Res.string.url_translations)
+            var showLauncherPicker by rememberSaveable { mutableStateOf(false) }
             LookAndFeelScreen(
                 themeName = baseThemeName(viewModel.themeIndex),
                 dynamicColorAvailable = viewModel.dynamicColorAvailable,
@@ -128,19 +129,19 @@ class LookAndFeel : Fragment() {
                 onDynamicColor = { enabled ->
                     viewModel.updateDynamicColor(enabled)
                 },
-                onColor = {
-                    newColorPalette(
-                        REQUEST_KEY_COLOR,
-                        theme.themeColor.pickerColor,
-                        ColorPickerAdapter.Palette.COLORS,
-                    ).show(parentFragmentManager, FRAG_TAG_COLOR_PICKER)
-                },
-                onLauncher = {
-                    newColorPalette(
-                        REQUEST_KEY_LAUNCHER,
-                        viewModel.launcherColor,
-                        ColorPickerAdapter.Palette.LAUNCHERS,
-                    ).show(parentFragmentManager, FRAG_TAG_COLOR_PICKER)
+                onColor = ::openPalette,
+                paletteTitle = getString(R.string.app_palette),
+                paletteSummary = getString(
+                    when {
+                        viewModel.dynamicColorEnabled -> R.string.app_palette_system
+                        preferences.appPaletteSettings.sameDayNight -> R.string.app_palette_linked
+                        else -> R.string.app_palette_separate
+                    }
+                ),
+                onPaletteClick = ::openPalette,
+                onLauncher = { showLauncherPicker = true },
+                launcherIconPreview = {
+                    LauncherIconPreview(viewModel.launcherIndex, size = 32.dp)
                 },
                 onMarkdown = { enabled ->
                     viewModel.setMarkdown(enabled)
@@ -175,6 +176,24 @@ class LookAndFeel : Fragment() {
                     context?.openUri(translationsUrl)
                 },
             )
+            if (showLauncherPicker) {
+                LauncherIconPickerDialog(
+                    selectedIndex = viewModel.launcherIndex,
+                    isAvailable = viewModel::canSelectLauncher,
+                    onSelect = { index ->
+                        showLauncherPicker = false
+                        viewModel.handleLauncherPickerResult(requireContext(), index)
+                    },
+                    onDismiss = { showLauncherPicker = false },
+                    onUpgrade = {
+                        showLauncherPicker = false
+                        startActivity(
+                            Intent(context, PurchaseActivity::class.java)
+                                .putExtra(PurchaseActivity.EXTRA_SOURCE, "colors"),
+                        )
+                    },
+                )
+            }
         }
     }
 
@@ -184,7 +203,7 @@ class LookAndFeel : Fragment() {
             themeBaseIndex = theme.themeBase.index,
             themeColorPickerColor = theme.themeColor.pickerColor,
         )
-        val surfaceColor = theme.themeBase.getSettingsSurfaceColor(requireActivity())
+        val surfaceColor = theme.getSettingsSurfaceColor(requireActivity())
         (activity as? BasePreferences)?.toolbar?.let { toolbar ->
             toolbar.setBackgroundColor(surfaceColor)
             (toolbar.parent as? View)?.setBackgroundColor(surfaceColor)
@@ -215,10 +234,7 @@ class LookAndFeel : Fragment() {
     }
 
     companion object {
-        private const val REQUEST_KEY_COLOR = "color_picker_result"
-        private const val REQUEST_KEY_LAUNCHER = "launcher_picker_result"
         private const val FRAG_TAG_LOCALE_PICKER = "frag_tag_locale_picker"
         private const val FRAG_TAG_THEME_PICKER = "frag_tag_theme_picker"
-        private const val FRAG_TAG_COLOR_PICKER = "frag_tag_color_picker"
     }
 }

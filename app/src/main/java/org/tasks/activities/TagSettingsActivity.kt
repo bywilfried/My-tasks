@@ -9,7 +9,6 @@ import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.material3.MaterialTheme
@@ -37,11 +36,13 @@ import org.tasks.compose.settings.setReloadResult
 import org.tasks.filters.TagFilter
 import org.tasks.preferences.DefaultFilterProvider
 import org.tasks.themes.TasksTheme
+import org.tasks.themes.Theme
 import javax.inject.Inject
 
 @AndroidEntryPoint
 class TagSettingsActivity : AppCompatActivity() {
 
+    @Inject lateinit var tasksTheme: Theme
     @Inject lateinit var defaultFilterProvider: DefaultFilterProvider
     @Inject lateinit var firebase: Firebase
     @Inject lateinit var shortcutManager: ShortcutManager
@@ -50,10 +51,13 @@ class TagSettingsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        tasksTheme.applyPageTheme(this)
 
         setContent {
-            TasksTheme {
+            TasksTheme(
+                theme = tasksTheme.themeBase.index,
+                primary = tasksTheme.themeColor.primaryColor,
+            ) {
                 val state by viewModel.viewState.collectAsStateWithLifecycle()
                 var showColorWheel by rememberSaveable { mutableStateOf(false) }
                 val primaryColor = MaterialTheme.colorScheme.primary

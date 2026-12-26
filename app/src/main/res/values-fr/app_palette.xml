@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_palette">Palette de couleurs</string>
+    <string name="app_palette_system">Couleurs du système</string>
+    <string name="app_palette_system_summary">Suivre les couleurs du fond d’écran sur les appareils compatibles.</string>
+    <string name="app_palette_linked">Même palette le jour et la nuit</string>
+    <string name="app_palette_linked_summary">Adapter automatiquement la couleur choisie aux thèmes clair et sombre.</string>
+    <string name="app_palette_separate">Palettes jour et nuit distinctes</string>
+    <string name="app_palette_day">Jour</string>
+    <string name="app_palette_night">Nuit</string>
+    <string name="app_palette_preview">Aperçu</string>
+    <string name="app_palette_preview_title">Mes tâches</string>
+    <string name="app_palette_preview_item">À faire</string>
+    <string name="app_palette_presets">Palettes prédéfinies</string>
+    <string name="app_palette_blue">Bleu</string>
+    <string name="app_palette_blue_gray">Gris bleuté</string>
+    <string name="app_palette_gray">Gris</string>
+    <string name="app_palette_indigo">Indigo</string>
+    <string name="app_palette_purple">Violet</string>
+    <string name="app_palette_pink">Rose</string>
+    <string name="app_palette_red">Rouge</string>
+    <string name="app_palette_orange">Orange</string>
+    <string name="app_palette_yellow">Jaune</string>
+    <string name="app_palette_green">Vert</string>
+    <string name="app_palette_teal">Turquoise</string>
+    <string name="app_palette_brown">Marron</string>
+    <string name="app_palette_custom">Couleur personnalisée</string>
+    <string name="app_palette_hex_hint">Format hexadécimal : #RRGGBB</string>
+    <string name="app_palette_hex_error">Saisissez une couleur hexadécimale à six caractères.</string>
+    <string name="app_palette_custom_locked">Les palettes supplémentaires et les couleurs personnalisées nécessitent l’accès aux thèmes.</string>
+    <string name="app_palette_reset">Rétablir la palette par défaut</string>
+    <string name="app_palette_adjust">Ajuster la couleur</string>
+    <string name="app_palette_hide_adjustments">Masquer les ajustements</string>
+    <string name="app_palette_hue">Teinte</string>
+    <string name="app_palette_saturation">Saturation</string>
+    <string name="app_palette_brightness">Luminosité</string>
+    <string name="app_palette_visual_area">Saturation et luminosité</string>
+    <string name="app_palette_hex_code">Code hexadécimal</string>
+</resources>

@@ -8,6 +8,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.tasks.Strings
+import org.tasks.R
+import org.tasks.compose.FullScreenPage
 import org.tasks.compose.pickers.TagPicker
 import org.tasks.data.entity.TagData
 import org.tasks.extensions.addBackPressedCallback
@@ -49,16 +51,22 @@ class TagPickerActivity : ThemedInjectingAppCompatActivity() {
                 theme = theme.themeBase.index,
                 primary = theme.themeColor.primaryColor,
             ) {
-                TagPicker(
-                    viewModel = viewModel,
-                    onBackClicked = { handleBackPressed() },
-                    getTagIcon = viewModel::getIcon,
-                    getTagColor = viewModel::getColor,
-                    manageItemsTitle = getString(org.tasks.R.string.manage_drawer_items),
-                    onManageItems = {
-                        manageTags.launch(Intent(this@TagPickerActivity, org.tasks.activities.NavigationDrawerCustomization::class.java))
-                    },
-                )
+                FullScreenPage(
+                    title = getString(R.string.tags),
+                    onBack = { handleBackPressed() },
+                ) {
+                    TagPicker(
+                        viewModel = viewModel,
+                        onBackClicked = { handleBackPressed() },
+                        getTagIcon = viewModel::getIcon,
+                        getTagColor = viewModel::getColor,
+                        manageItemsTitle = getString(R.string.manage_drawer_items),
+                        standalonePage = true,
+                        onManageItems = {
+                            manageTags.launch(Intent(this@TagPickerActivity, org.tasks.activities.NavigationDrawerCustomization::class.java))
+                        },
+                    )
+                }
             }
         }
     }

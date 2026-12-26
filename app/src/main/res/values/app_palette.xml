@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_palette">Color palette</string>
+    <string name="app_palette_system">System colors</string>
+    <string name="app_palette_system_summary">Follow your wallpaper colors on compatible devices.</string>
+    <string name="app_palette_linked">Same palette for day and night</string>
+    <string name="app_palette_linked_summary">Automatically adapt the selected color to the light and dark themes.</string>
+    <string name="app_palette_separate">Separate day and night palettes</string>
+    <string name="app_palette_day">Day</string>
+    <string name="app_palette_night">Night</string>
+    <string name="app_palette_preview">Preview</string>
+    <string name="app_palette_preview_title">My tasks</string>
+    <string name="app_palette_preview_item">To do</string>
+    <string name="app_palette_presets">Preset palettes</string>
+    <string name="app_palette_blue">Blue</string>
+    <string name="app_palette_blue_gray">Blue gray</string>
+    <string name="app_palette_gray">Gray</string>
+    <string name="app_palette_indigo">Indigo</string>
+    <string name="app_palette_purple">Purple</string>
+    <string name="app_palette_pink">Pink</string>
+    <string name="app_palette_red">Red</string>
+    <string name="app_palette_orange">Orange</string>
+    <string name="app_palette_yellow">Yellow</string>
+    <string name="app_palette_green">Green</string>
+    <string name="app_palette_teal">Teal</string>
+    <string name="app_palette_brown">Brown</string>
+    <string name="app_palette_custom">Custom color</string>
+    <string name="app_palette_hex_hint">Hex format: #RRGGBB</string>
+    <string name="app_palette_hex_error">Enter a six-digit hexadecimal color.</string>
+    <string name="app_palette_custom_locked">Additional palettes and custom colors require the themes entitlement.</string>
+    <string name="app_palette_reset">Restore default palette</string>
+    <string name="app_palette_adjust">Adjust color</string>
+    <string name="app_palette_hide_adjustments">Hide color adjustments</string>
+    <string name="app_palette_hue">Hue</string>
+    <string name="app_palette_saturation">Saturation</string>
+    <string name="app_palette_brightness">Brightness</string>
+    <string name="app_palette_visual_area">Saturation and brightness</string>
+    <string name="app_palette_hex_code">Hexadecimal color</string>
+</resources>

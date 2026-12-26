@@ -225,6 +225,8 @@
   <string name="tasker_locale">Tasker/Locale</string>
   <string name="p_theme">theme_style</string>
   <string name="p_theme_color">theme_color</string>
+  <string name="p_theme_color_night" translatable="false">theme_color_night</string>
+  <string name="p_theme_same_day_night" translatable="false">theme_same_day_night</string>
   <string name="p_theme_launcher">theme_launcher</string>
   <string name="p_language">language</string>
 

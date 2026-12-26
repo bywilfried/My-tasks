@@ -1,62 +1,152 @@
 package org.tasks.dialogs
 
-import android.content.Context
-import androidx.appcompat.app.AlertDialog
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.triStateToggleable
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TriStateCheckbox
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.unit.dp
 import org.tasks.R
+import org.tasks.compose.FullScreenPage
+import org.tasks.compose.settings.CardPosition
+import org.tasks.compose.settings.SettingsItemCard
 import org.tasks.data.entity.TagData
 import org.tasks.preferences.EmptyTagGroupSelection
 
-/** Reused by the app and widget settings. Cancel leaves the stored selection alone. */
-fun showEmptyTagGroupSelectionDialog(
-    context: Context,
-    tags: List<TagData>,
+/** A draft selection: Back cancels; Save or Manage persists the user's choice. */
+@Composable
+fun EmptyTagGroupSelectionPage(
+    tags: List<TagData>?,
     selection: Set<String>?,
-    onManage: (() -> Unit)? = null,
+    onSelectionChange: (Set<String>?) -> Unit,
+    onBack: () -> Unit,
     onSave: (Set<String>?) -> Unit,
+    onManage: (Set<String>?) -> Unit,
 ) {
-    val choices = tags.mapNotNull { tag ->
-        val uid = tag.remoteId ?: return@mapNotNull null
-        val name = tag.name?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
-        uid to name
-    }.distinctBy { it.first } + (EmptyTagGroupSelection.UNTAGGED to context.getString(R.string.filter_no_tags))
-    val labels = arrayOf(context.getString(R.string.select_all), *choices.map { it.second }.toTypedArray())
-    val checked = BooleanArray(labels.size) { index ->
-        index == 0 && selection == null ||
-            index > 0 && (selection == null || choices[index - 1].first in selection)
+    val untagged = stringResource(R.string.filter_no_tags)
+    val choices = remember(tags, untagged) {
+        tags.orEmpty().mapNotNull { tag ->
+            val uid = tag.remoteId ?: return@mapNotNull null
+            val name = tag.name?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            uid to name
+        }.distinctBy { it.first } + (EmptyTagGroupSelection.UNTAGGED to untagged)
     }
-    fun selectedTags(): Set<String>? =
-        if (checked[0]) null else choices.filterIndexed { index, _ ->
-            checked[index + 1]
-        }.map { it.first }.toSet()
+    val choiceIds = remember(choices) { choices.map { it.first }.toSet() }
+    // Null also includes future tags, while an explicit set does not.
+    val selectedIds = selection?.intersect(choiceIds) ?: choiceIds
+    val currentSelection = if (selection == null) null else selectedIds
+    val allState = when {
+        selection == null -> ToggleableState.On
+        selectedIds.isEmpty() -> ToggleableState.Off
+        else -> ToggleableState.Indeterminate
+    }
 
-    MaterialAlertDialogBuilder(context)
-        .setTitle(R.string.show_empty_tag_groups)
-        .setMultiChoiceItems(labels, checked) { dialog, index, enabled ->
-            val list = (dialog as AlertDialog).listView
-            checked[index] = enabled
-            if (index == 0) {
-                for (i in 1 until checked.size) {
-                    checked[i] = enabled
-                    list?.setItemChecked(i, enabled)
+    FullScreenPage(
+        title = stringResource(R.string.show_empty_tag_groups),
+        onBack = onBack,
+        actions = {
+            TextButton(
+                enabled = tags != null,
+                onClick = { onSave(currentSelection) },
+            ) {
+                Text(stringResource(R.string.save))
+            }
+        },
+    ) {
+        if (tags == null) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+        } else {
+            Column(Modifier.fillMaxSize()) {
+                LazyColumn(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    item(key = "select_all") {
+                        SettingsItemCard(position = CardPosition.First) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth()
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .triStateToggleable(
+                                        state = allState,
+                                        role = Role.Checkbox,
+                                        onClick = {
+                                            onSelectionChange(if (allState == ToggleableState.On) emptySet() else null)
+                                        },
+                                    )
+                                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                TriStateCheckbox(state = allState, onClick = null)
+                                Text(
+                                    text = stringResource(R.string.select_all),
+                                    modifier = Modifier.padding(start = 16.dp),
+                                    style = MaterialTheme.typography.titleMedium,
+                                )
+                            }
+                        }
+                    }
+                    itemsIndexed(choices, key = { _, choice -> "tag_${choice.first}" }) { index, (uid, name) ->
+                        val checked = uid in selectedIds
+                        SettingsItemCard(
+                            position = if (index == choices.lastIndex) CardPosition.Last else CardPosition.Middle,
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth()
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .toggleable(
+                                        value = checked,
+                                        role = Role.Checkbox,
+                                        onValueChange = { enabled ->
+                                            val next = if (enabled) selectedIds + uid else selectedIds - uid
+                                            onSelectionChange(if (next == choiceIds) null else next)
+                                        },
+                                    )
+                                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Checkbox(checked = checked, onCheckedChange = null)
+                                Text(
+                                    text = name,
+                                    modifier = Modifier.padding(start = 16.dp),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                )
+                            }
+                        }
+                    }
                 }
-            } else {
-                // All follows the actual checkboxes, including the untagged group.
-                checked[0] = (1 until checked.size).all { checked[it] }
-                list?.setItemChecked(0, checked[0])
+                HorizontalDivider()
+                TextButton(
+                    onClick = { onManage(currentSelection) },
+                    modifier = Modifier.fillMaxWidth().padding(8.dp),
+                ) {
+                    Text(stringResource(R.string.manage_drawer_items))
+                }
             }
         }
-        .setNegativeButton(R.string.cancel, null)
-        .setPositiveButton(R.string.ok) { _, _ -> onSave(selectedTags()) }
-        .apply {
-            if (onManage != null) {
-                setNeutralButton(R.string.tag_settings) { _, _ ->
-                    // Keep the user's current selection before editing or adding tags.
-                    onSave(selectedTags())
-                    onManage()
-                }
-            }
-        }
-        .show()
+    }
 }
-

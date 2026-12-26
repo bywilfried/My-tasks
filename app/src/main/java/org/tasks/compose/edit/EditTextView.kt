@@ -11,12 +11,14 @@ import android.widget.EditText
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
@@ -42,6 +44,8 @@ fun EditTextView(
     viewId: Int = View.NO_ID,
 ) {
     val context = LocalContext.current
+    val textColor = MaterialTheme.colorScheme.onSurface.toArgb()
+    val hintColor = MaterialTheme.colorScheme.onSurfaceVariant.toArgb()
     var shouldRequestFocus by remember { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
     AndroidView(
@@ -111,6 +115,8 @@ fun EditTextView(
             }
         },
         update = { view ->
+            view.setTextColor(textColor)
+            view.setHintTextColor(hintColor)
             if (shouldRequestFocus) {
                 shouldRequestFocus = false
                 view.post {

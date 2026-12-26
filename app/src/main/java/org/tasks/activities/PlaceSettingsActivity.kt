@@ -94,7 +94,10 @@ class PlaceSettingsActivity : BaseListSettingsActivity(),
         sliderPos.floatValue = (place.radius / STEP * STEP).toFloat()
 
         setContent {
-            TasksTheme {
+            TasksTheme(
+                theme = tasksTheme.themeBase.index,
+                primary = tasksTheme.themeColor.primaryColor,
+            ) {
                 BaseSettingsContent {
                     Row(
                         modifier = Modifier

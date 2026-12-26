@@ -8,27 +8,22 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.BasicAlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.IntentCompat
 import androidx.fragment.app.Fragment
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import org.tasks.R
 import org.tasks.analytics.AnalyticsEvents
 import org.tasks.auth.SignInActivity
 import org.tasks.data.NewListAccounts
@@ -48,9 +43,9 @@ class FilterSelectionActivity : AppCompatActivity() {
     @Inject lateinit var theme: Theme
     @Inject lateinit var newListAccounts: NewListAccounts
 
-    @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         val widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1)
         val selected = IntentCompat.getParcelableExtra(intent, EXTRA_FILTER, Filter::class.java)
         setContent {
@@ -76,22 +71,17 @@ class FilterSelectionActivity : AppCompatActivity() {
                     setResult(RESULT_OK, Intent().putExtra(EXTRA_FILTER, filter))
                     finish()
                 }
-                BasicAlertDialog(
-                    onDismissRequest = { finish() },
-                    modifier = Modifier.padding(vertical = 32.dp)
+                val searching = state.query.isNotBlank()
+                val goBack: () -> Unit = {
+                    if (searching) viewModel.onQueryChange("") else finish()
+                }
+                BackHandler(onBack = goBack)
+                FullScreenPage(
+                    title = stringResource(
+                        if (intent.getBooleanExtra(EXTRA_LISTS_ONLY, false)) R.string.list else R.string.filter
+                    ),
+                    onBack = goBack,
                 ) {
-                    val searching by remember(state.query) {
-                        derivedStateOf {
-                            state.query.isNotBlank()
-                        }
-                    }
-                    BackHandler {
-                        if (searching) {
-                            viewModel.onQueryChange("")
-                        } else {
-                            finish()
-                        }
-                    }
                     val isDark = isSystemInDarkTheme()
                     val onSurface = MaterialTheme.colorScheme.onSurface.toArgb()
                     SearchableFilterPicker(

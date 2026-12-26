@@ -4,10 +4,17 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.graphics.Rect
+import android.widget.TextView
 import android.os.Parcelable
 import android.view.MenuItem
 import android.view.ViewGroup
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
+import androidx.core.graphics.drawable.DrawableCompat
+import kotlin.math.roundToInt
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -70,36 +77,71 @@ class NavigationDrawerCustomization : ThemedInjectingAppCompatActivity(), Toolba
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        val scheme = tasksTheme.colorScheme(this)
+        val light = scheme.surface.luminance() > 0.5f
+        val barStyle = if (light) SystemBarStyle.light(0, 0) else SystemBarStyle.dark(0)
+        enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
 
         binding = ActivityTagOrganizerBinding.inflate(layoutInflater)
 
         setContentView(binding.root)
 
         toolbar = binding.toolbar.toolbar
+        binding.root.setBackgroundColor(scheme.surface.toArgb())
+        toolbar.setBackgroundColor(scheme.surface.toArgb())
+        toolbar.setTitleTextColor(scheme.onSurface.toArgb())
+        binding.reorderHint.setTextColor(scheme.onSurfaceVariant.toArgb())
+        val inset = (16 * resources.displayMetrics.density).roundToInt()
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             val toolbarParams = toolbar.layoutParams as ViewGroup.MarginLayoutParams
             toolbarParams.topMargin = systemBars.top
-            binding.recyclerView.setPadding(0, 0, 0, systemBars.bottom)
+            toolbar.layoutParams = toolbarParams
+            binding.recyclerView.setPadding(inset, 0, inset, systemBars.bottom + inset)
             insets
         }
 
         with(toolbar) {
-            title = getString(R.string.customize_drawer)
-            navigationIcon = getDrawable(R.drawable.ic_outline_arrow_back_24px)
+            title = getString(R.string.manage_drawer_items)
+            // Allow the longer management title to wrap rather than truncating it.
+            for (i in 0 until childCount) {
+                (getChildAt(i) as? TextView)?.takeIf { it.text == title }?.apply {
+                    setSingleLine(false)
+                    maxLines = 2
+                    textSize = 17f
+                }
+            }
+            navigationIcon = getDrawable(R.drawable.ic_outline_arrow_back_24px)?.mutate()?.also {
+                DrawableCompat.setTint(it, scheme.onSurface.toArgb())
+            }
             setNavigationOnClickListener { finish() }
             setOnMenuItemClickListener(this@NavigationDrawerCustomization)
             inflateMenu(R.menu.menu_nav_drawer_customization)
         }
 
-        themeColor.applyToNavigationBar(this)
-
+        adapter.setPresentationColors(
+            card = scheme.surfaceContainer.toArgb(),
+            header = scheme.surfaceContainerHigh.toArgb(),
+            selected = scheme.secondaryContainer.toArgb(),
+            onSurface = scheme.onSurface.toArgb(),
+            onSurfaceVariant = scheme.onSurfaceVariant.toArgb(),
+            accent = scheme.primary.toArgb(),
+        )
         adapter.setOnClick(this::onClick)
         binding.recyclerView.layoutManager = LinearLayoutManager(this)
         binding.recyclerView.adapter = adapter
         binding.recyclerView.clipToPadding = false
+        binding.recyclerView.addItemDecoration(object : RecyclerView.ItemDecoration() {
+            override fun getItemOffsets(
+                outRect: Rect, view: android.view.View, parent: RecyclerView, state: RecyclerView.State,
+            ) {
+                val position = parent.getChildAdapterPosition(view)
+                if (position == RecyclerView.NO_POSITION || position >= adapter.itemCount) return
+                val isHeader = adapter.getItemViewType(position) == FilterListItem.Type.SUBHEADER.ordinal
+                outRect.top = ((if (isHeader || position == 0) 10 else 2) * resources.displayMetrics.density).roundToInt()
+            }
+        })
 
         val itemTouchHelper = ItemTouchHelper(ItemTouchHelperCallback())
         itemTouchHelper.attachToRecyclerView(binding.recyclerView)

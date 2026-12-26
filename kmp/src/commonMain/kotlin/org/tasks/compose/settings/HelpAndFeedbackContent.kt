@@ -3,6 +3,7 @@ package org.tasks.compose.settings
 import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.stringResource
 import org.tasks.TasksUrls
+import org.tasks.TasksBuildConfig
 import org.tasks.analytics.AnalyticsEvents.SettingsClick
 import org.tasks.viewmodel.HelpAndFeedbackViewModel
 import tasks.kmp.generated.resources.Res
@@ -10,60 +11,54 @@ import tasks.kmp.generated.resources.restart_later
 import tasks.kmp.generated.resources.restart_now
 import tasks.kmp.generated.resources.restart_required
 
+private const val FORK_REPOSITORY = "https://github.com/bywilfried/My-tasks"
+
 @Composable
 fun HelpAndFeedbackContent(
     viewModel: HelpAndFeedbackViewModel,
     openUri: (String) -> Unit,
     onRestartApplication: () -> Unit,
-    onRateTasks: (() -> Unit)? = null,
-    onContactDeveloper: (() -> Unit)? = null,
+    editionName: String = "My Tasks",
+    versionName: String = viewModel.versionName,
+    versionCode: Int = TasksBuildConfig.VERSION_CODE,
     onSendLogs: (() -> Unit)? = null,
     onThirdPartyLicenses: (() -> Unit)? = null,
     onCollectStatisticsChanged: ((Boolean) -> Unit)? = null,
+    onWorksWithClick: (() -> Unit)? = null,
     bottomInsets: @Composable () -> Unit = {},
 ) {
     HelpAndFeedbackScreen(
-        versionName = viewModel.versionName,
-        isGooglePlay = viewModel.isGooglePlay,
+        versionName = versionName,
+        versionCode = versionCode,
+        editionName = editionName,
+        showThirdPartyLicenses = viewModel.isGooglePlay && onThirdPartyLicenses != null,
         showTermsOfService = viewModel.showTermsOfService,
-        showSendLogs = viewModel.showSendLogs,
+        showSendLogs = viewModel.showSendLogs && onSendLogs != null,
         showCollectStatistics = viewModel.showCollectStatistics,
         collectStatistics = viewModel.collectStatistics,
         onWhatsNew = {
             viewModel.logEvent(SettingsClick.WHATS_NEW)
-            openUri(TasksUrls.CHANGELOG)
-        },
-        onRateTasks = {
-            viewModel.logEvent(SettingsClick.RATE_TASKS)
-            onRateTasks?.invoke()
+            openUri("$FORK_REPOSITORY/releases")
         },
         onDocumentation = {
             viewModel.logEvent(SettingsClick.DOCUMENTATION)
-            openUri(TasksUrls.DOCUMENTATION)
+            openUri("$FORK_REPOSITORY#readme")
         },
         onIssueTracker = {
             viewModel.logEvent(SettingsClick.ISSUE_TRACKER)
-            openUri(TasksUrls.ISSUE_TRACKER)
-        },
-        onContactDeveloper = {
-            viewModel.logEvent(SettingsClick.CONTACT_DEVELOPER)
-            if (onContactDeveloper != null) {
-                onContactDeveloper()
-            } else {
-                openUri("mailto:${TasksUrls.SUPPORT_EMAIL}?subject=Tasks%20Feedback")
-            }
+            openUri("$FORK_REPOSITORY/issues")
         },
         onSendLogs = {
             viewModel.logEvent(SettingsClick.SEND_LOGS)
             onSendLogs?.invoke()
         },
-        onReddit = {
-            viewModel.logEvent(SettingsClick.REDDIT)
-            openUri(TasksUrls.REDDIT)
-        },
+        onDeveloperWebsite = { openUri("https://apps.bywilfried.fr") },
+        onDonate = { openUri("https://buymeacoffee.com/bywilfried") },
+        onCredits = { openUri("$FORK_REPOSITORY#acknowledgements") },
+        onLicense = { openUri("$FORK_REPOSITORY/blob/main/LICENSE") },
         onSourceCode = {
             viewModel.logEvent(SettingsClick.SOURCE_CODE)
-            openUri(TasksUrls.SOURCE_CODE)
+            openUri(FORK_REPOSITORY)
         },
         onThirdPartyLicenses = {
             viewModel.logEvent(SettingsClick.THIRD_PARTY_LICENSES)
@@ -83,6 +78,7 @@ fun HelpAndFeedbackContent(
             viewModel.updateCollectStatistics(enabled)
             onCollectStatisticsChanged?.invoke(enabled)
         },
+        onWorksWithClick = onWorksWithClick,
         bottomInsets = bottomInsets,
     )
 

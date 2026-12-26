@@ -116,7 +116,7 @@ class Notifications : Fragment() {
     override fun onResume() {
         super.onResume()
         viewModel.refreshState()
-        val surfaceColor = theme.themeBase.getSettingsSurfaceColor(requireActivity())
+        val surfaceColor = theme.getSettingsSurfaceColor(requireActivity())
         (activity as? BasePreferences)?.toolbar?.let { toolbar ->
             toolbar.setBackgroundColor(surfaceColor)
             (toolbar.parent as? View)?.setBackgroundColor(surfaceColor)

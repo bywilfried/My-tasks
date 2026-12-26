@@ -320,8 +320,8 @@
     <string name="metadata_move_message">Метаподатоците за ознаките моментално се чуваат на %1$s. Да се преместат на оваа сметка?</string>
     <string name="metadata_not_supported">Овој сервер не поддржува синхронизација на метаподатоци за ознаките</string>
     <string name="link_desktop">Поврзи ја десктоп-апликацијата</string>
-    <string name="works_with_tasks">Работи со Tasks.org</string>
-    <string name="works_with_tasks_description">Апликации, услуги за синхронизација и интеграции</string>
+    <string name="works_with_tasks">Компатибилни апликации и услуги</string>
+    <string name="works_with_tasks_description">Синхронизација и интеграции</string>
     <string name="works_with_sync">Апликации за синхронизација</string>
     <string name="works_with_servers">Сопствен хостинг</string>
     <string name="works_with_mobile">Мобилни апликации</string>
@@ -331,7 +331,7 @@
     <string name="works_with_calendars">Календари и виџети</string>
     <string name="works_with_automation">Автоматизација</string>
     <string name="works_with_launchers">Стартувачи</string>
-    <string name="works_with_tag_official">Официјално</string>
+    <string name="works_with_tag_official">Tasks.org</string>
     <string name="works_with_tag_sync">Синхронизација</string>
     <string name="works_with_developers">Развивачи</string>
     <string name="works_with_filter_all">Сите</string>

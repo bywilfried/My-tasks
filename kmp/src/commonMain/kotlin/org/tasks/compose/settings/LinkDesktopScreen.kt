@@ -122,7 +122,7 @@ fun LinkDesktopScreen(
                     else -> {
                         Surface(
                             shape = RoundedCornerShape(SettingsCardRadius),
-                            color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                            color = MaterialTheme.colorScheme.surfaceContainer,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = SettingsContentPadding),

@@ -535,8 +535,8 @@
     <string name="undo_delete">Verwijdering ongedaan maken</string>
     <string name="metadata_stored_on_account">Momenteel opgeslagen op %1$s</string>
     <string name="link_desktop">Desktop-app koppelen</string>
-    <string name="works_with_tasks">Werkt met Tasks.org</string>
-    <string name="works_with_tasks_description">Apps, synchronisatieservices en integraties</string>
+    <string name="works_with_tasks">Compatibele apps en diensten</string>
+    <string name="works_with_tasks_description">Synchronisatie en integraties</string>
     <string name="works_with_sync">Synchronisatie-apps</string>
     <string name="works_with_servers">Self-hosting</string>
     <string name="works_with_mobile">Mobiele apps</string>
@@ -545,7 +545,7 @@
     <string name="works_with_calendars">Kalenders &amp; widgets</string>
     <string name="works_with_automation">Automatisering</string>
     <string name="works_with_tag_sync">Synchronisatie</string>
-    <string name="works_with_tag_official">Officieel</string>
+    <string name="works_with_tag_official">Tasks.org</string>
     <string name="works_with_filter_all">Alle</string>
     <string name="desktop">Desktop</string>
     <string name="works_with_kvaesitso_description">Doorzoek je taken en bekijk ze in de Kalender widget</string>

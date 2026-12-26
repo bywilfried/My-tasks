@@ -1,7 +1,6 @@
 package org.tasks.preferences.fragments
 
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -18,13 +17,14 @@ import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import org.tasks.R
-import org.tasks.TasksUrls
+import org.tasks.BuildConfig
 import org.tasks.analytics.Firebase
 import org.tasks.compose.settings.HelpAndFeedbackContent
+import org.tasks.compose.settings.SettingsDestination
+import org.tasks.resources.getString
 import org.tasks.extensions.Context.openUri
 import org.tasks.logging.AndroidLogExporter
 import org.tasks.preferences.BasePreferences
-import org.tasks.preferences.DiagnosticInfo
 import org.tasks.preferences.Preferences
 import org.tasks.themes.Theme
 import javax.inject.Inject
@@ -34,7 +34,6 @@ import kotlin.system.exitProcess
 class HelpAndFeedback : Fragment() {
 
     @Inject lateinit var theme: Theme
-    @Inject lateinit var diagnosticInfo: DiagnosticInfo
     @Inject lateinit var logExporter: AndroidLogExporter
     @Inject lateinit var preferences: Preferences
     @Inject lateinit var firebase: Firebase
@@ -51,23 +50,12 @@ class HelpAndFeedback : Fragment() {
                 viewModel = viewModel,
                 openUri = { context?.openUri(it) },
                 onRestartApplication = { exitProcess(0) },
-                onRateTasks = {
-                    context?.openUri(R.string.market_url)
-                },
-                onContactDeveloper = {
-                    val uri = Uri.fromParts(
-                        "mailto",
-                        "Alex <${TasksUrls.SUPPORT_EMAIL}>",
-                        null
-                    )
-                    val intent = Intent(Intent.ACTION_SENDTO, uri)
-                        .putExtra(Intent.EXTRA_SUBJECT, "Tasks Feedback")
-                        .putExtra(Intent.EXTRA_TEXT, diagnosticInfo.debugInfo)
-                    startActivity(intent)
-                },
+                editionName = getString(R.string.app_name),
+                versionName = BuildConfig.VERSION_NAME,
+                versionCode = BuildConfig.VERSION_CODE,
                 onSendLogs = {
                     lifecycleScope.launch {
-                        startActivity(logExporter.intent())
+                        startActivity(Intent.createChooser(logExporter.intent(), null))
                     }
                 },
                 onThirdPartyLicenses = {
@@ -81,6 +69,14 @@ class HelpAndFeedback : Fragment() {
                         firebase.statisticsDisabled()
                     }
                 },
+                onWorksWithClick = {
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        (activity as? BasePreferences)?.startPreference(
+                            WorksWith(),
+                            getString(SettingsDestination.WorksWith.titleRes),
+                        )
+                    }
+                },
                 bottomInsets = {
                     Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                 },
@@ -90,7 +86,13 @@ class HelpAndFeedback : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        val surfaceColor = theme.themeBase.getSettingsSurfaceColor(requireActivity())
+        viewLifecycleOwner.lifecycleScope.launch {
+            val title = getString(SettingsDestination.HelpAndFeedback.titleRes)
+            if (isResumed) {
+                (activity as? BasePreferences)?.toolbar?.title = title
+            }
+        }
+        val surfaceColor = theme.getSettingsSurfaceColor(requireActivity())
         (activity as? BasePreferences)?.toolbar?.let { toolbar ->
             toolbar.setBackgroundColor(surfaceColor)
             (toolbar.parent as? View)?.setBackgroundColor(surfaceColor)

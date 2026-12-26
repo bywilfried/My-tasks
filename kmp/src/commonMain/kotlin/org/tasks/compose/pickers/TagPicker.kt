@@ -2,6 +2,7 @@ package org.tasks.compose.pickers
 
 import org.tasks.compose.components.SymbolIcon
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,9 +14,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Icon
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -37,6 +40,8 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.tasks.compose.components.TasksIcon
+import org.tasks.compose.settings.CardPosition
+import org.tasks.compose.settings.SettingsItemCard
 import org.tasks.data.entity.TagData
 import org.tasks.tags.TagPickerViewModel
 import org.tasks.themes.TasksIcons
@@ -52,17 +57,18 @@ fun TagPicker(
     getTagColor: (TagData) -> Color,
     manageItemsTitle: String? = null,
     onManageItems: () -> Unit = {},
+    standalonePage: Boolean = false,
 ) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .windowInsetsPadding(WindowInsets.systemBars)
+            .then(if (standalonePage) Modifier else Modifier.windowInsetsPadding(WindowInsets.systemBars))
     ) {
-        Column(modifier = Modifier.padding(horizontal = 12.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             Box(modifier = Modifier.fillMaxWidth()) {
-                TagSearchBar(viewModel, onBackClicked)
+                TagSearchBar(viewModel, onBackClicked, showBack = !standalonePage)
             }
-            Box(modifier = Modifier.weight(1f)) {
+            Box(modifier = Modifier.weight(1f).padding(top = 12.dp)) {
                 PickerBox(
                     viewModel = viewModel,
                     getTagIcon = getTagIcon,
@@ -70,8 +76,10 @@ fun TagPicker(
                 )
             }
             if (manageItemsTitle != null) {
-                androidx.compose.material3.HorizontalDivider()
-                androidx.compose.material3.TextButton(onClick = onManageItems, modifier = Modifier.fillMaxWidth()) {
+                FilledTonalButton(
+                    onClick = onManageItems,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                ) {
                     Text(manageItemsTitle)
                 }
             }
@@ -83,17 +91,19 @@ fun TagPicker(
 private fun TagSearchBar(
     viewModel: TagPickerViewModel,
     onBack: () -> Unit,
+    showBack: Boolean,
 ) {
     val searchPattern = remember { viewModel.searchText }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        SymbolIcon(
-            name = TasksIcons.ARROW_BACK,
-            contentDescription = null,
-            modifier = Modifier
-                .padding(6.dp)
-                .clickable { onBack() },
-            tint = MaterialTheme.colorScheme.onSurface,
-        )
+        if (showBack) {
+            IconButton(onClick = onBack) {
+                SymbolIcon(
+                    name = TasksIcons.ARROW_BACK,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
 
         TextField(
             value = searchPattern.value,
@@ -101,20 +111,22 @@ private fun TagSearchBar(
             placeholder = {
                 Text(
                     text = stringResource(Res.string.enter_tag_name),
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             },
             colors = TextFieldDefaults.colors(
                 focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                unfocusedContainerColor = Color.Transparent,
-                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 focusedIndicatorColor = Color.Transparent,
                 unfocusedIndicatorColor = Color.Transparent
             ),
             textStyle = TextStyle(
                 textDirection = TextDirection.Content
             ),
-            modifier = Modifier.padding(start = 6.dp),
+            shape = RoundedCornerShape(28.dp),
+            singleLine = true,
+            modifier = Modifier.weight(1f),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Words,
             )
@@ -128,42 +140,46 @@ private fun PickerBox(
     getTagIcon: (TagData) -> String,
     getTagColor: (TagData) -> Color,
 ) {
-    val onClick: (TagData) -> Unit = {
-        viewModel.viewModelScope.launch {
-            viewModel.toggle(it, viewModel.getState(it) != ToggleableState.On)
-        }
-    }
-
     val newItem: (String) -> Unit = {
         viewModel.viewModelScope.launch { viewModel.createNew(it); viewModel.search("") }
     }
 
-    LazyColumn {
+    val tags = viewModel.tags.value
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         if (viewModel.tagToCreate.value != "") {
             item(key = -1) {
-                TagRow(
-                    icon = TasksIcons.ADD,
-                    iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    text = "${stringResource(Res.string.new_tag)} \"${viewModel.tagToCreate.value}\"",
-                    onClick = { newItem(viewModel.searchText.value) }
-                )
+                SettingsItemCard {
+                    TagRow(
+                        icon = TasksIcons.ADD,
+                        iconColor = MaterialTheme.colorScheme.primary,
+                        text = "${stringResource(Res.string.new_tag)} \"${viewModel.tagToCreate.value}\"",
+                        onClick = { newItem(viewModel.searchText.value) },
+                    )
+                }
             }
         }
 
-        items(viewModel.tags.value, key = { tag -> tag.id!! }) {
-            val checked = remember { mutableStateOf(viewModel.getState(it)) }
-            val clickChecked: () -> Unit = { onClick(it); checked.value = viewModel.getState(it) }
-            TagRow(
-                icon = getTagIcon(it),
-                iconColor = getTagColor(it),
-                text = it.name!!,
-                onClick = clickChecked
-            ) {
-                TriStateCheckbox(
-                    modifier = Modifier.padding(6.dp),
-                    state = checked.value,
+        itemsIndexed(tags, key = { _, tag -> tag.id!! }) { index, tag ->
+            val initial = viewModel.getState(tag)
+            val checked = remember(tag, initial) { mutableStateOf(initial) }
+            val clickChecked: () -> Unit = {
+                viewModel.viewModelScope.launch {
+                    checked.value = viewModel.toggle(tag, checked.value != ToggleableState.On)
+                }
+            }
+            SettingsItemCard(position = CardPosition.forIndex(index, tags.size)) {
+                TagRow(
+                    icon = getTagIcon(tag),
+                    iconColor = getTagColor(tag),
+                    text = tag.name!!,
                     onClick = clickChecked
-                )
+                ) {
+                    TriStateCheckbox(
+                        modifier = Modifier.padding(horizontal = 6.dp),
+                        state = checked.value,
+                        onClick = clickChecked,
+                    )
+                }
             }
         }
     }
@@ -180,7 +196,8 @@ private fun TagRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onClick() },
+            .clickable { onClick() }
+            .padding(horizontal = 12.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TasksIcon(

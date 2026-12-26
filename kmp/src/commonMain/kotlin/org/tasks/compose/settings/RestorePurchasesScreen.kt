@@ -587,7 +587,7 @@ private fun SelectionCard(
         modifier = modifier,
         shape = RoundedCornerShape(SettingsCardRadius),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
         ),
     ) {
         Column(

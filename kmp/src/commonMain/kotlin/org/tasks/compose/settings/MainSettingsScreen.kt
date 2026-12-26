@@ -24,6 +24,7 @@ import org.tasks.data.entity.CaldavAccount
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.EPr_edit_screen_options
 import tasks.kmp.generated.resources.add_account
+import tasks.kmp.generated.resources.accounts_and_sync
 import tasks.kmp.generated.resources.backup_BPr_header
 import tasks.kmp.generated.resources.date_and_time
 import tasks.kmp.generated.resources.debug
@@ -39,7 +40,6 @@ import tasks.kmp.generated.resources.link_desktop
 import tasks.kmp.generated.resources.link_desktop_description
 import tasks.kmp.generated.resources.widget_settings
 import tasks.kmp.generated.resources.works_with_tasks
-import tasks.kmp.generated.resources.works_with_tasks_description
 
 sealed interface SettingsPane : CommonParcelable
 
@@ -114,6 +114,7 @@ fun MainSettingsScreen(
     manageTagsTitle: String? = null,
     manageTagsSummary: String? = null,
     onManageTags: () -> Unit = {},
+    onSynchronizationClick: (() -> Unit)? = null,
     bottomContent: @Composable () -> Unit = {},
 ) {
     Column(
@@ -124,76 +125,18 @@ fun MainSettingsScreen(
     ) {
         Spacer(modifier = Modifier.height(SettingsContentPadding))
 
-        // Pro/tasks.org card
-        if (proCardState != null) {
-            AccountSettingsCard(
-                state = proCardState,
-                onClick = onProCardClick,
-                modifier = Modifier.padding(horizontal = SettingsContentPadding),
+        if (onSynchronizationClick == null) {
+            AccountSettingsSection(
+                accounts = accounts,
+                proCardState = proCardState,
                 environmentLabel = environmentLabel,
+                onAccountClick = onAccountClick,
+                onAddAccountClick = onAddAccountClick,
+                onProCardClick = onProCardClick,
+                showDesktopLinking = showDesktopLinking,
+                onLinkDesktopClick = onLinkDesktopClick,
             )
-            Spacer(modifier = Modifier.height(SettingsContentPadding))
         }
-
-        // Accounts card group
-        val hasTasksOrg = proCardState is ProCardState.TasksOrgAccount
-        if (accounts.isNotEmpty() || !hasTasksOrg) {
-            val totalAccountItems = accounts.size + if (!hasTasksOrg) 1 else 0
-            Column(
-                modifier = Modifier.padding(horizontal = SettingsContentPadding),
-                verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
-            ) {
-                accounts.forEachIndexed { index, account ->
-                    SettingsItemCard(
-                        position = CardPosition.forIndex(index, totalAccountItems),
-                    ) {
-                        AccountRow(
-                            account = account,
-                            onClick = { onAccountClick(account) },
-                        )
-                    }
-                }
-                if (!hasTasksOrg) {
-                    SettingsItemCard(
-                        position = if (accounts.isEmpty()) CardPosition.Only else CardPosition.Last,
-                    ) {
-                        PreferenceRow(
-                            title = stringResource(Res.string.add_account),
-                            icon = TasksIcons.ADD,
-                            onClick = onAddAccountClick
-                        )
-                    }
-                }
-            }
-            Spacer(modifier = Modifier.height(SettingsContentPadding))
-        }
-
-        Column(
-            modifier = Modifier.padding(horizontal = SettingsContentPadding),
-            verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
-        ) {
-            if (showDesktopLinking) {
-                SettingsItemCard(position = CardPosition.First) {
-                    PreferenceRow(
-                        title = stringResource(Res.string.link_desktop),
-                        summary = stringResource(Res.string.link_desktop_description),
-                        icon = TasksIcons.LAPTOP,
-                        onClick = onLinkDesktopClick,
-                    )
-                }
-            }
-            SettingsItemCard(
-                position = if (showDesktopLinking) CardPosition.Last else CardPosition.Only,
-            ) {
-                PreferenceRow(
-                    title = stringResource(Res.string.works_with_tasks),
-                    summary = stringResource(Res.string.works_with_tasks_description),
-                    icon = TasksIcons.EXTENSION,
-                    onClick = { onSettingsClick(SettingsDestination.WorksWith) },
-                )
-            }
-        }
-        Spacer(modifier = Modifier.height(SettingsContentPadding))
 
         SettingsCategories(
             showBackupWarning = showBackupWarning,
@@ -205,6 +148,7 @@ fun MainSettingsScreen(
             manageTagsTitle = manageTagsTitle,
             manageTagsSummary = manageTagsSummary,
             onManageTags = onManageTags,
+            onSynchronizationClick = onSynchronizationClick,
         )
 
         bottomContent()
@@ -222,6 +166,7 @@ fun SettingsCategories(
     manageTagsTitle: String? = null,
     manageTagsSummary: String? = null,
     onManageTags: () -> Unit = {},
+    onSynchronizationClick: (() -> Unit)? = null,
 ) {
     // Appearance island
     Column(
@@ -284,6 +229,19 @@ fun SettingsCategories(
     }
 
     Spacer(modifier = Modifier.height(SettingsContentPadding))
+
+    if (onSynchronizationClick != null) {
+        SettingsItemCard(
+            modifier = Modifier.padding(horizontal = SettingsContentPadding),
+        ) {
+            PreferenceRow(
+                title = stringResource(Res.string.accounts_and_sync),
+                icon = TasksIcons.CLOUD,
+                onClick = onSynchronizationClick,
+            )
+        }
+        Spacer(modifier = Modifier.height(SettingsContentPadding))
+    }
 
     // Configuration island
     Column(
@@ -367,6 +325,109 @@ fun SettingsCategories(
     }
 
     Spacer(modifier = Modifier.height(SettingsContentPadding))
+}
+
+@Composable
+fun SynchronizationSettingsScreen(
+    accounts: List<CaldavAccount>,
+    proCardState: ProCardState?,
+    environmentLabel: String?,
+    onAccountClick: (CaldavAccount) -> Unit,
+    onAddAccountClick: () -> Unit,
+    onProCardClick: () -> Unit,
+    showDesktopLinking: Boolean,
+    onLinkDesktopClick: () -> Unit,
+    bottomContent: @Composable () -> Unit = {},
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surface)
+            .verticalScroll(rememberScrollState()),
+    ) {
+        Spacer(modifier = Modifier.height(SettingsContentPadding))
+        AccountSettingsSection(
+            accounts = accounts,
+            proCardState = proCardState,
+            environmentLabel = environmentLabel,
+            onAccountClick = onAccountClick,
+            onAddAccountClick = onAddAccountClick,
+            onProCardClick = onProCardClick,
+            showDesktopLinking = showDesktopLinking,
+            onLinkDesktopClick = onLinkDesktopClick,
+        )
+        bottomContent()
+    }
+}
+
+@Composable
+private fun AccountSettingsSection(
+    accounts: List<CaldavAccount>,
+    proCardState: ProCardState?,
+    environmentLabel: String?,
+    onAccountClick: (CaldavAccount) -> Unit,
+    onAddAccountClick: () -> Unit,
+    onProCardClick: () -> Unit,
+    showDesktopLinking: Boolean,
+    onLinkDesktopClick: () -> Unit,
+) {
+    // Pro/tasks.org card
+    if (proCardState != null) {
+        AccountSettingsCard(
+            state = proCardState,
+            onClick = onProCardClick,
+            modifier = Modifier.padding(horizontal = SettingsContentPadding),
+            environmentLabel = environmentLabel,
+        )
+        Spacer(modifier = Modifier.height(SettingsContentPadding))
+    }
+
+    // Accounts card group
+    val hasTasksOrg = proCardState is ProCardState.TasksOrgAccount
+    if (accounts.isNotEmpty() || !hasTasksOrg) {
+        val totalAccountItems = accounts.size + if (!hasTasksOrg) 1 else 0
+        Column(
+            modifier = Modifier.padding(horizontal = SettingsContentPadding),
+            verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
+        ) {
+            accounts.forEachIndexed { index, account ->
+                SettingsItemCard(
+                    position = CardPosition.forIndex(index, totalAccountItems),
+                ) {
+                    AccountRow(
+                        account = account,
+                        onClick = { onAccountClick(account) },
+                    )
+                }
+            }
+            if (!hasTasksOrg) {
+                SettingsItemCard(
+                    position = if (accounts.isEmpty()) CardPosition.Only else CardPosition.Last,
+                ) {
+                    PreferenceRow(
+                        title = stringResource(Res.string.add_account),
+                        icon = TasksIcons.ADD,
+                        onClick = onAddAccountClick
+                    )
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(SettingsContentPadding))
+    }
+
+    if (showDesktopLinking) {
+        SettingsItemCard(
+            modifier = Modifier.padding(horizontal = SettingsContentPadding),
+        ) {
+            PreferenceRow(
+                title = stringResource(Res.string.link_desktop),
+                summary = stringResource(Res.string.link_desktop_description),
+                icon = TasksIcons.LAPTOP,
+                onClick = onLinkDesktopClick,
+            )
+        }
+        Spacer(modifier = Modifier.height(SettingsContentPadding))
+    }
 }
 
 @Composable

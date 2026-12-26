@@ -621,8 +621,8 @@
     <string name="snoozed_reminder">Lembrete de soneca</string>
     <string name="repeat_monthly_on_last_day">Mensalmente no último dia do mês</string>
     <string name="repeat_monthly_last_day">o último dia</string>
-    <string name="works_with_tasks">Funciona com Tasks.org</string>
-    <string name="works_with_tasks_description">Aplicativos, dispositivos sincronizados e integrações</string>
+    <string name="works_with_tasks">Aplicativos e serviços compatíveis</string>
+    <string name="works_with_tasks_description">Sincronização e integrações</string>
     <string name="sign_in_with_apple">Logar com Apple</string>
     <string name="mcp_server_enable">Enviar seus dados sobre MCP</string>
     <string name="mcp_server_enable_summary">Roda apenas neste computador, em 127.0.0.1. Nada é exposto à rede.</string>
@@ -661,7 +661,7 @@
     <string name="works_with_calendars">Calendários e widgets</string>
     <string name="works_with_automation">Automação</string>
     <string name="works_with_tag_sync">Sincronia</string>
-    <string name="works_with_tag_official">Oficial</string>
+    <string name="works_with_tag_official">Tasks.org</string>
     <string name="works_with_developers">Desenvolvedores</string>
     <string name="works_with_filter_all">Tudo</string>
     <string name="desktop">Desktop</string>

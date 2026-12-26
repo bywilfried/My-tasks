@@ -159,6 +159,8 @@ import org.tasks.tasklist.SectionedDataSource
 import org.tasks.tasklist.TaskViewHolder
 import org.tasks.tasklist.TasksResults
 import org.tasks.tasklist.ViewHolderFactory
+import androidx.compose.ui.graphics.toArgb
+import org.tasks.themes.BaseTheme
 import org.tasks.themes.ColorProvider
 import org.tasks.themes.TasksTheme
 import org.tasks.themes.Theme
@@ -461,9 +463,14 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
             }
         }
 
-        val typedValue = TypedValue()
-        requireContext().theme.resolveAttribute(android.R.attr.colorBackground, typedValue, true)
-        val scrimColor = typedValue.data
+        val scheme = theme.colorScheme(requireActivity())
+        val scrimColor = scheme.surface.toArgb()
+        if (theme.themeBase.index != BaseTheme.WALLPAPER) {
+            binding.taskListCoordinator.setBackgroundColor(scrimColor)
+            binding.appbarlayout.setBackgroundColor(scrimColor)
+            binding.toolbar.setBackgroundColor(scrimColor)
+            binding.bottomAppBar.backgroundTint = ColorStateList.valueOf(scheme.surfaceContainer.toArgb())
+        }
         binding.systemBarScrim.setBackgroundColor((scrimColor and 0x00FFFFFF) or 0xCC000000.toInt()) // 80% opacity
         with (binding.fab) {
             backgroundTintList = ColorStateList.valueOf(themeColor.primaryColor)
