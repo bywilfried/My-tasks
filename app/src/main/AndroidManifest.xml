@@ -231,14 +231,14 @@
       android:excludeFromRecents="true"
       android:name=".compose.FilterSelectionActivity"
       android:taskAffinity=""
-      android:theme="@style/TranslucentDialog"/>
+      android:theme="@style/Tasks"/>
 
     <activity
         android:name=".compose.IconPickerActivity"
         android:excludeFromRecents="true"
         android:exported="true"
         android:taskAffinity=""
-        android:theme="@style/TranslucentDialog" />
+        android:theme="@style/Tasks" />
 
     <activity
       android:name=".activities.CameraActivity"
@@ -703,7 +703,7 @@
 
       <activity
           android:name="org.tasks.dialogs.SortSettingsActivity"
-          android:theme="@style/TranslucentWindow" />
+          android:theme="@style/Tasks" />
 
     <activity
         android:name="org.tasks.repeats.CustomRecurrenceActivity"
