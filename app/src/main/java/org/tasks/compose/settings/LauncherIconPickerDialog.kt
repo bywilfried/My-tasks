@@ -66,6 +66,7 @@ private val choices = listOf(
     0 to R.string.app_palette_blue_gray,
     19 to R.string.app_palette_gray,
     1 to R.string.launcher_dark_gray,
+    ThemeColor.WHITE_LAUNCHER to R.string.launcher_white,
 )
 
 @Composable

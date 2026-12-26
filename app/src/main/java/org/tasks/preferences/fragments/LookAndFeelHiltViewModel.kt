@@ -125,7 +125,7 @@ class LookAndFeelHiltViewModel @Inject constructor(
 
     fun canSelectLauncher(index: Int): Boolean =
         index in ThemeColor.LAUNCHERS.indices &&
-            (inventory.purchasedThemes() || getLauncherColor(context, index).isFree)
+            (index == ThemeColor.WHITE_LAUNCHER || inventory.purchasedThemes() || getLauncherColor(context, index).isFree)
 
     fun handleLauncherPickerResult(context: Context, selectedIndex: Int) {
         if (!canSelectLauncher(selectedIndex) || selectedIndex == currentLauncherIndex) return
