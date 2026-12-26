@@ -1,42 +1,56 @@
-# Tasks.org API Reference
+# My Tasks API Reference
 
-Content provider API for reading and writing Tasks.org data from another app.
+Content provider API for reading and writing My Tasks data from another app.
 
 > **`v0` is unstable.** Columns and parameters may change between releases. Check the
-> [changelog](#changelog) when you update Tasks.
+> [changelog](#changelog) when you update My Tasks.
 
 ## Base configuration
 
 | Setting | Value |
 | --- | --- |
-| **Authority** | `org.tasks.api` |
-| **Base URI** | `content://org.tasks.api/v0` |
+| **Authority** | `com.bywilfried.tasks.api` |
+| **Base URI** | `content://com.bywilfried.tasks.api/v0` |
 | **Default limit** | 100 rows, no maximum |
-| **Required permissions** | `org.tasks.permission.READ_TASKS`, `org.tasks.permission.WRITE_TASKS` |
+| **Required permissions** | `com.bywilfried.tasks.permission.READ_TASKS`, `com.bywilfried.tasks.permission.WRITE_TASKS` |
+
+### Development edition
+
+The examples below target the release edition. To address Tasks-dev, use its independent
+content provider and permissions instead:
+
+| Setting | Value |
+| --- | --- |
+| **Authority** | `com.bywilfried.tasksdev.api` |
+| **Base URI** | `content://com.bywilfried.tasksdev.api/v0` |
+| **Required permissions** | `com.bywilfried.tasksdev.permission.READ_TASKS`, `com.bywilfried.tasksdev.permission.WRITE_TASKS` |
+
+Use the matching authority and both matching permission names throughout the examples.
+The two editions are separately installed and do not share their application data.
 
 ### Getting connected
 
 Add the following to your manifest:
 
 ```xml
-<uses-permission android:name="org.tasks.permission.READ_TASKS" />
-<uses-permission android:name="org.tasks.permission.WRITE_TASKS" />
+<uses-permission android:name="com.bywilfried.tasks.permission.READ_TASKS" />
+<uses-permission android:name="com.bywilfried.tasks.permission.WRITE_TASKS" />
 
 <queries>
-  <provider android:authorities="org.tasks.api" />
+  <provider android:authorities="com.bywilfried.tasks.api" />
 </queries>
 ```
 
 Check if the content provider is available, and which release provides it:
 
 ```kotlin
-val provider = packageManager.resolveContentProvider("org.tasks.api", 0)
+val provider = packageManager.resolveContentProvider("com.bywilfried.tasks.api", 0)
 val versionCode = provider?.let {
     PackageInfoCompat.getLongVersionCode(packageManager.getPackageInfo(it.packageName, 0))
 }
 ```
 
-`null` means Tasks.org is not installed. [Changelog](#changelog) entries are headed with
+`null` means the addressed edition of My Tasks is not installed. [Changelog](#changelog) entries are headed with
 this version code.
 
 Request runtime permissions:
@@ -44,8 +58,8 @@ Request runtime permissions:
 ```kotlin
 requestPermissions(
     arrayOf(
-        "org.tasks.permission.READ_TASKS",
-        "org.tasks.permission.WRITE_TASKS",
+        "com.bywilfried.tasks.permission.READ_TASKS",
+        "com.bywilfried.tasks.permission.WRITE_TASKS",
     ),
     RC,
 )
@@ -121,7 +135,7 @@ var offset = 0
 var total = Int.MAX_VALUE
 
 while (offset < total) {
-    val uri = "content://org.tasks.api/v0/tasks?limit=500&offset=$offset".toUri()
+    val uri = "content://com.bywilfried.tasks.api/v0/tasks?limit=500&offset=$offset".toUri()
     val page = resolver.query(uri, null, null, null, null) ?: break
     page.use { c ->
         total = c.extras.getInt(ContentResolver.EXTRA_TOTAL_COUNT, 0)
@@ -151,7 +165,7 @@ and `sort=start`, unset dates sort first ascending, last descending.
 
 ```kotlin
 val overdue = resolver.query(
-    "content://org.tasks.api/v0/tasks?limit=0&overdue=1&completed=0".toUri(),
+    "content://com.bywilfried.tasks.api/v0/tasks?limit=0&overdue=1&completed=0".toUri(),
     null, null, null, null
 )?.use { it.extras.getInt(ContentResolver.EXTRA_TOTAL_COUNT, 0) } ?: 0
 ```
@@ -167,7 +181,7 @@ val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
 }
 
 resolver.registerContentObserver(
-    "content://org.tasks.api/v0/tasks".toUri(),
+    "content://com.bywilfried.tasks.api/v0/tasks".toUri(),
     true,
     observer,
 )
@@ -183,7 +197,7 @@ The notification carries no payload.
 Register on the base URI for one signal covering everything:
 
 ```kotlin
-resolver.registerContentObserver("content://org.tasks.api/v0".toUri(), true, observer)
+resolver.registerContentObserver("content://com.bywilfried.tasks.api/v0".toUri(), true, observer)
 ```
 
 ### Empty values
@@ -223,7 +237,7 @@ fetch the collection and match names yourself.
 
 ```kotlin
 val listId = resolver.query(
-    "content://org.tasks.api/v0/lists".toUri(), null, null, null, null
+    "content://com.bywilfried.tasks.api/v0/lists".toUri(), null, null, null, null
 )?.use { c ->
     val id = c.getColumnIndexOrThrow("_id")
     val title = c.getColumnIndexOrThrow("title")
@@ -275,7 +289,7 @@ request never reached the provider: Tasks is not installed, or `<queries>` is mi
 ## List tasks
 
 ```
-content://org.tasks.api/v0/tasks
+content://com.bywilfried.tasks.api/v0/tasks
 ```
 
 ### Parameters
@@ -363,7 +377,7 @@ A place implies no reminder on its own; arrival and departure triggers are
 
 ```kotlin
 // Unfinished tasks due today in the Work list, most urgent first
-val uri = ("content://org.tasks.api/v0/tasks?" +
+val uri = ("content://com.bywilfried.tasks.api/v0/tasks?" +
         "list_id=$workListId" +
         "&due_after=$startOfDay&due_before=$endOfDay" +
         "&completed=0" +
@@ -382,7 +396,7 @@ resolver.query(uri, null, null, null, null)?.use { c ->
 ## Get one task
 
 ```
-content://org.tasks.api/v0/tasks/{id}
+content://com.bywilfried.tasks.api/v0/tasks/{id}
 ```
 
 Same columns. Returns an empty cursor if the id does not exist or has been deleted.
@@ -393,13 +407,13 @@ The item URI is also viewable: an `ACTION_VIEW` intent on it opens the task's ed
 one on the collection URI opens a new task.
 
 ```kotlin
-startActivity(Intent(Intent.ACTION_VIEW, "content://org.tasks.api/v0/tasks/$taskId".toUri()))
+startActivity(Intent(Intent.ACTION_VIEW, "content://com.bywilfried.tasks.api/v0/tasks/$taskId".toUri()))
 ```
 
 ## Create a task
 
 ```
-insert content://org.tasks.api/v0/tasks
+insert content://com.bywilfried.tasks.api/v0/tasks
 ```
 
 Requires `WRITE_TASKS`. Returns the new task's item URI, or throws.
@@ -426,7 +440,7 @@ val values = contentValuesOf(
     "priority" to "high",
     "list_id" to personalListId,
 )
-val uri = resolver.insert("content://org.tasks.api/v0/tasks".toUri(), values)
+val uri = resolver.insert("content://com.bywilfried.tasks.api/v0/tasks".toUri(), values)
 val id = ContentUris.parseId(uri!!)
 ```
 
@@ -440,7 +454,7 @@ default list.
 ## Update a task
 
 ```
-update content://org.tasks.api/v0/tasks/{id}
+update content://com.bywilfried.tasks.api/v0/tasks/{id}
 ```
 
 Requires `WRITE_TASKS`. A **patch**: only the keys you supply change, and a key mapped to
@@ -462,7 +476,7 @@ Some values are not plain column writes:
 Writes to a task on a read-only list throw `UnsupportedOperationException`.
 
 ```kotlin
-val task = "content://org.tasks.api/v0/tasks/$id".toUri()
+val task = "content://com.bywilfried.tasks.api/v0/tasks/$id".toUri()
 
 resolver.update(task, contentValuesOf("title" to "Renew passport", "priority" to "high"), null, null)
 
@@ -507,7 +521,7 @@ deletes the whole series.
 ## Delete a task
 
 ```
-delete content://org.tasks.api/v0/tasks/{id}
+delete content://com.bywilfried.tasks.api/v0/tasks/{id}
 ```
 
 Requires `WRITE_TASKS`. Deletes the task **and all of its subtasks**; there is no undo.
@@ -523,8 +537,8 @@ arriving at or leaving the task's place.
 ## List reminders
 
 ```
-content://org.tasks.api/v0/reminders
-content://org.tasks.api/v0/reminders/{id}
+content://com.bywilfried.tasks.api/v0/reminders
+content://com.bywilfried.tasks.api/v0/reminders/{id}
 ```
 
 | Parameter | Type | Description |
@@ -558,9 +572,9 @@ Which columns apply depends on the type. Sending one that does not apply throws:
 ## Create, update, delete a reminder
 
 ```
-insert content://org.tasks.api/v0/reminders
-update content://org.tasks.api/v0/reminders/{id}
-delete content://org.tasks.api/v0/reminders/{id}
+insert content://com.bywilfried.tasks.api/v0/reminders
+update content://com.bywilfried.tasks.api/v0/reminders/{id}
+delete content://com.bywilfried.tasks.api/v0/reminders/{id}
 ```
 
 Requires `WRITE_TASKS`. `task_id` and `type` are required on insert. An insert matching an
@@ -568,14 +582,14 @@ existing reminder on the same task in every field returns that row's URI.
 
 ```kotlin
 // Two hours before it's due
-resolver.insert("content://org.tasks.api/v0/reminders".toUri(), contentValuesOf(
+resolver.insert("content://com.bywilfried.tasks.api/v0/reminders".toUri(), contentValuesOf(
     "task_id" to taskId,
     "type" to "relative_due",
     "offset_ms" to -TimeUnit.HOURS.toMillis(2),
 ))
 
 // A day after it's due, then daily for six more days
-resolver.insert("content://org.tasks.api/v0/reminders".toUri(), contentValuesOf(
+resolver.insert("content://com.bywilfried.tasks.api/v0/reminders".toUri(), contentValuesOf(
     "task_id" to taskId,
     "type" to "relative_due",
     "offset_ms" to TimeUnit.DAYS.toMillis(1),
@@ -590,7 +604,7 @@ The place must exist first — see [Places](#places).
 
 ```kotlin
 // "Remind me when I leave home"
-resolver.insert("content://org.tasks.api/v0/reminders".toUri(), contentValuesOf(
+resolver.insert("content://com.bywilfried.tasks.api/v0/reminders".toUri(), contentValuesOf(
     "task_id" to taskId,
     "type" to "location_departure",
     "place_id" to homeId,
@@ -609,7 +623,7 @@ resolver.insert("content://org.tasks.api/v0/reminders".toUri(), contentValuesOf(
 ```kotlin
 // Match a saved place by name
 val home = resolver.query(
-    "content://org.tasks.api/v0/places".toUri(), null, null, null, null
+    "content://com.bywilfried.tasks.api/v0/places".toUri(), null, null, null, null
 )?.use { c ->
     val id = c.getColumnIndexOrThrow("_id")
     val name = c.getColumnIndexOrThrow("display_name")
@@ -618,11 +632,11 @@ val home = resolver.query(
         ?.getLong(id)
 } ?: return
 
-resolver.applyBatch("org.tasks.api", arrayListOf(
-    ContentProviderOperation.newInsert("content://org.tasks.api/v0/tasks".toUri())
+resolver.applyBatch("com.bywilfried.tasks.api", arrayListOf(
+    ContentProviderOperation.newInsert("content://com.bywilfried.tasks.api/v0/tasks".toUri())
         .withValue("title", "Water the plants")
         .build(),
-    ContentProviderOperation.newInsert("content://org.tasks.api/v0/reminders".toUri())
+    ContentProviderOperation.newInsert("content://com.bywilfried.tasks.api/v0/reminders".toUri())
         .withValueBackReference("task_id", 0)
         .withValue("type", "location_arrival")
         .withValue("place_id", home)
@@ -637,8 +651,8 @@ resolver.applyBatch("org.tasks.api", arrayListOf(
 The join between tasks and tags. Create the tag itself via [Tags](#tags).
 
 ```
-content://org.tasks.api/v0/task_tags
-content://org.tasks.api/v0/task_tags/{id}
+content://com.bywilfried.tasks.api/v0/task_tags
+content://com.bywilfried.tasks.api/v0/task_tags/{id}
 ```
 
 | Parameter | Type | Description |
@@ -656,9 +670,9 @@ There is no `task_id` read parameter; a task's tags are the `tag_ids` column on 
 | `tag_id` | long | insert | The tag applied to the task |
 
 ```
-insert content://org.tasks.api/v0/task_tags              // task_id + tag_id
-delete content://org.tasks.api/v0/task_tags/{id}
-delete content://org.tasks.api/v0/task_tags?task_id={id}&tag_id={id}
+insert content://com.bywilfried.tasks.api/v0/task_tags              // task_id + tag_id
+delete content://com.bywilfried.tasks.api/v0/task_tags/{id}
+delete content://com.bywilfried.tasks.api/v0/task_tags?task_id={id}&tag_id={id}
 ```
 
 Inserting a pair that already exists returns the existing row's URI.
@@ -668,18 +682,18 @@ Inserting a pair that already exists returns the existing row's URI.
 ```kotlin
 // Add
 val row = resolver.insert(
-    "content://org.tasks.api/v0/task_tags".toUri(),
+    "content://com.bywilfried.tasks.api/v0/task_tags".toUri(),
     contentValuesOf("task_id" to taskId, "tag_id" to tagId),
 )!!
 
 // Read back off the task
 val tags = resolver.query(
-    "content://org.tasks.api/v0/tasks/$taskId".toUri(), arrayOf("tag_ids"), null, null, null
+    "content://com.bywilfried.tasks.api/v0/tasks/$taskId".toUri(), arrayOf("tag_ids"), null, null, null
 )!!.use { it.moveToFirst(); it.getString(0) }.split(",").filter { it.isNotEmpty() }.map(String::toLong)
 
 // Remove by natural key
 resolver.delete(
-    "content://org.tasks.api/v0/task_tags?task_id=$taskId&tag_id=$tagId".toUri(), null, null,
+    "content://com.bywilfried.tasks.api/v0/task_tags?task_id=$taskId&tag_id=$tagId".toUri(), null, null,
 )
 ```
 
@@ -688,8 +702,8 @@ resolver.delete(
 # Lists
 
 ```
-content://org.tasks.api/v0/lists
-content://org.tasks.api/v0/lists/{id}
+content://com.bywilfried.tasks.api/v0/lists
+content://com.bywilfried.tasks.api/v0/lists/{id}
 ```
 
 | Parameter | Type | Description |
@@ -714,9 +728,9 @@ content://org.tasks.api/v0/lists/{id}
 ## Create, update, delete a list
 
 ```
-insert content://org.tasks.api/v0/lists          // account_id + title required
-update content://org.tasks.api/v0/lists/{id}     // title, color, icon
-delete content://org.tasks.api/v0/lists/{id}
+insert content://com.bywilfried.tasks.api/v0/lists          // account_id + title required
+update content://com.bywilfried.tasks.api/v0/lists/{id}     // title, color, icon
+delete content://com.bywilfried.tasks.api/v0/lists/{id}
 ```
 
 Requires `WRITE_TASKS`. On CalDAV, Google, Microsoft and Etebase accounts, all three block
@@ -732,7 +746,7 @@ list. Re-list `/v0/lists` and match on `title` before retrying.
 ```kotlin
 // Pick an account
 val accountId = resolver.query(
-    "content://org.tasks.api/v0/accounts".toUri(), null, null, null, null
+    "content://com.bywilfried.tasks.api/v0/accounts".toUri(), null, null, null, null
 )!!.use { c ->
     val id = c.getColumnIndexOrThrow("_id")
     val type = c.getColumnIndexOrThrow("type")
@@ -743,7 +757,7 @@ val accountId = resolver.query(
 
 // Create
 val created = resolver.insert(
-    "content://org.tasks.api/v0/lists".toUri(),
+    "content://com.bywilfried.tasks.api/v0/lists".toUri(),
     contentValuesOf("account_id" to accountId, "title" to "Groceries", "color" to 0),
 )!!
 val listId = ContentUris.parseId(created)
@@ -760,8 +774,8 @@ resolver.delete(created, null, null)
 # Tags
 
 ```
-content://org.tasks.api/v0/tags
-content://org.tasks.api/v0/tags/{id}
+content://com.bywilfried.tasks.api/v0/tags
+content://com.bywilfried.tasks.api/v0/tags/{id}
 ```
 
 | Parameter | Type | Description |
@@ -778,9 +792,9 @@ content://org.tasks.api/v0/tags/{id}
 | `order` | int |  | Display order in the app's drawer |
 
 ```
-insert content://org.tasks.api/v0/tags        // name required; color, icon optional
-update content://org.tasks.api/v0/tags/{id}   // rename, recolor, change icon
-delete content://org.tasks.api/v0/tags/{id}   // also removes it from every task
+insert content://com.bywilfried.tasks.api/v0/tags        // name required; color, icon optional
+update content://com.bywilfried.tasks.api/v0/tags/{id}   // rename, recolor, change icon
+delete content://com.bywilfried.tasks.api/v0/tags/{id}   // also removes it from every task
 ```
 
 Tag names are unique case-insensitively. Inserting an existing name returns that tag's URI
@@ -794,7 +808,7 @@ Renaming onto a name another tag holds throws `IllegalArgumentException`, with t
 ```kotlin
 // Create
 val created = resolver.insert(
-    "content://org.tasks.api/v0/tags".toUri(),
+    "content://com.bywilfried.tasks.api/v0/tags".toUri(),
     contentValuesOf("name" to "admin", "color" to 0xFF4CAF50.toInt()),
 )!!
 val tagId = ContentUris.parseId(created)
@@ -813,8 +827,8 @@ resolver.delete(created, null, null)
 Saved locations.
 
 ```
-content://org.tasks.api/v0/places
-content://org.tasks.api/v0/places/{id}
+content://com.bywilfried.tasks.api/v0/places
+content://com.bywilfried.tasks.api/v0/places/{id}
 ```
 
 | Parameter | Type | Description |
@@ -838,9 +852,9 @@ content://org.tasks.api/v0/places/{id}
 | `order` | int |  | Display order in the app's drawer |
 
 ```
-insert content://org.tasks.api/v0/places       // latitude + longitude required
-update content://org.tasks.api/v0/places/{id}
-delete content://org.tasks.api/v0/places/{id}  // also unfiles its tasks and drops their reminders
+insert content://com.bywilfried.tasks.api/v0/places       // latitude + longitude required
+update content://com.bywilfried.tasks.api/v0/places/{id}
+delete content://com.bywilfried.tasks.api/v0/places/{id}  // also unfiles its tasks and drops their reminders
 ```
 
 Places are unique by coordinate. Inserting coordinates that match a saved place returns that
@@ -851,7 +865,7 @@ place's URI. There is no geocoding; supply coordinates.
 ```kotlin
 // Create
 val created = resolver.insert(
-    "content://org.tasks.api/v0/places".toUri(),
+    "content://com.bywilfried.tasks.api/v0/places".toUri(),
     contentValuesOf(
         "name" to "Home",
         "address" to "221B Baker Street",
@@ -876,8 +890,8 @@ resolver.delete(created, null, null)
 Read-only.
 
 ```
-content://org.tasks.api/v0/accounts
-content://org.tasks.api/v0/accounts/{id}
+content://com.bywilfried.tasks.api/v0/accounts
+content://com.bywilfried.tasks.api/v0/accounts/{id}
 ```
 
 | Parameter | Type | Description |
@@ -910,7 +924,7 @@ Accounts are added and removed in the app.
 ## Example
 
 ```kotlin
-resolver.query("content://org.tasks.api/v0/accounts".toUri(), null, null, null, null)!!.use { c ->
+resolver.query("content://com.bywilfried.tasks.api/v0/accounts".toUri(), null, null, null, null)!!.use { c ->
     val name = c.getColumnIndexOrThrow("name")
     val type = c.getColumnIndexOrThrow("type")
     val error = c.getColumnIndexOrThrow("error")
@@ -936,27 +950,27 @@ Target `task_id`, `tag_id`, `place_id` and `parent_id`. `list_id` takes a litera
 ```kotlin
 val ops = arrayListOf(
     // 0 — the tag
-    ContentProviderOperation.newInsert("content://org.tasks.api/v0/tags".toUri())
+    ContentProviderOperation.newInsert("content://com.bywilfried.tasks.api/v0/tags".toUri())
         .withValue("name", "admin")
         .build(),
     // 1 — the task
-    ContentProviderOperation.newInsert("content://org.tasks.api/v0/tasks".toUri())
+    ContentProviderOperation.newInsert("content://com.bywilfried.tasks.api/v0/tasks".toUri())
         .withValue("title", "Renew passport")
         .withValue("due_date", dueMillis)
         .withValue("due_all_day", 1)
         .withValue("list_id", listId)
         .build(),
-    ContentProviderOperation.newInsert("content://org.tasks.api/v0/reminders".toUri())
+    ContentProviderOperation.newInsert("content://com.bywilfried.tasks.api/v0/reminders".toUri())
         .withValueBackReference("task_id", 1)      // the id from operation 1
         .withValue("type", "relative_due")
         .withValue("offset_ms", -TimeUnit.DAYS.toMillis(7))
         .build(),
-    ContentProviderOperation.newInsert("content://org.tasks.api/v0/task_tags".toUri())
+    ContentProviderOperation.newInsert("content://com.bywilfried.tasks.api/v0/task_tags".toUri())
         .withValueBackReference("task_id", 1)
         .withValueBackReference("tag_id", 0)       // the tag from operation 0
         .build(),
 )
-val results = resolver.applyBatch("org.tasks.api", ops)
+val results = resolver.applyBatch("com.bywilfried.tasks.api", ops)
 ```
 
 Change notifications fire once at the end of a batch, not per operation.
@@ -978,7 +992,7 @@ Reminders need a second query, scoped to the ids from the first:
 
 ```kotlin
 val tasks = resolver.query(
-    "content://org.tasks.api/v0/tasks?completed=0&limit=100".toUri(),
+    "content://com.bywilfried.tasks.api/v0/tasks?completed=0&limit=100".toUri(),
     null, null, null, null
 )!!.use { c ->
     val id = c.getColumnIndexOrThrow("_id")
@@ -998,7 +1012,7 @@ val tasks = resolver.query(
 // Size the limit for the rows coming back, not the ids going out
 val idParams = tasks.joinToString("&") { (id, _, _) -> "task_id=$id" }
 val remindersByTask: Map<Long, List<String>> = resolver.query(
-    "content://org.tasks.api/v0/reminders?$idParams&limit=1000".toUri(), null, null, null, null
+    "content://com.bywilfried.tasks.api/v0/reminders?$idParams&limit=1000".toUri(), null, null, null, null
 )!!.use { c ->
     val taskId = c.getColumnIndexOrThrow("task_id")
     val type = c.getColumnIndexOrThrow("type")

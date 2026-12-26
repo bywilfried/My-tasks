@@ -55,7 +55,7 @@ jobs:
       - name: Install Compose test dependencies
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgl1 libx11-6
       - name: Run Android and JVM tests
-        run: ./gradlew :app:testGenericDebugUnitTest :kmp:testDebugUnitTest :kmp:jvmTest :data:jvmTest :composeApp:desktopTest --no-daemon
+        run: ./gradlew :app:testGenericDebugUnitTest :kmp:testDebugUnitTest :kmp:jvmTest :data:jvmTest :composeApp:desktopTest --continue --no-daemon
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -65,3 +65,17 @@ jobs:
             kmp/build/reports/tests/**
             data/build/reports/tests/**
             composeApp/build/reports/tests/**
+
+  lint:
+    if: github.ref == 'refs/heads/dev/upstream-sync'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-gradle
+      - name: Run Android release lint
+        run: ./gradlew :app:lintGenericRelease --no-daemon
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: upstream-sync-lint-reports
+          path: app/build/reports/lint-results-*
