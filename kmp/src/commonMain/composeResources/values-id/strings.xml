@@ -609,8 +609,8 @@
     <string name="mcp_reveal">Tampilkan</string>
     <string name="mcp_hide">Sembunyikan</string>
     <string name="mcp_clipboard_note">Apa pun yang Anda salin di sini berisi token dan akan dihapus dari papan klip setelah satu menit.</string>
-    <string name="works_with_tasks">Berfungsi dengan Tasks.org</string>
-    <string name="works_with_tasks_description">Aplikasi, layanan sinkronisasi, dan integrasi</string>
+    <string name="works_with_tasks">Aplikasi dan layanan yang kompatibel</string>
+    <string name="works_with_tasks_description">Sinkronisasi dan integrasi</string>
     <string name="works_with_sync">Aplikasi sinkronisasi</string>
     <string name="works_with_servers">Hosting mandiri</string>
     <string name="works_with_mobile">Aplikasi seluler</string>

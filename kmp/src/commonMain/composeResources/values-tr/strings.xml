@@ -595,8 +595,8 @@
     <string name="repeat_monthly_on_last_day">Son günde aylık</string>
     <string name="repeat_monthly_last_day">son gün</string>
     <string name="works_with_desktop">Masaüstü için Tasks.org</string>
-    <string name="works_with_tasks">Tasks.org ile çalışır</string>
-    <string name="works_with_tasks_description">Uygulamalar, eşzamanlama hizmetleri ve bütünleşmeler</string>
+    <string name="works_with_tasks">Uyumlu uygulamalar ve hizmetler</string>
+    <string name="works_with_tasks_description">Eşzamanlama ve entegrasyonlar</string>
     <string name="works_with_sync">Uygulamaları eşzamanla</string>
     <string name="works_with_servers">Kendi sunucunda barındır</string>
     <string name="works_with_mobile">Mobil uygulamalar</string>

@@ -608,7 +608,7 @@
     <string name="upgrade_blurb_2">私は何千時間もかけて Tasks.org を開発し、すべてのソースコードをオンラインで無料公開しています。私の仕事をサポートしていただくために、いくつかの機能は有料です</string>
     <string name="dialog_pane_title">ダイアログ</string>
     <string name="above_average">平均以上</string>
-    <string name="works_with_tasks">Tasks.orgと連携</string>
+    <string name="works_with_tasks">対応アプリとサービス</string>
     <string name="works_with_android">Android版Tasks.org</string>
     <string name="works_with_submit_pull_request">プルリクエストを送信</string>
     <string name="works_with_ios">iOS版Tasks.org</string>
@@ -641,7 +641,7 @@
     <string name="wrong_account_message_unknown">あなたのサブスクリプションは別のアカウントにリンクしてします。これがエラーの場合は %1$sに連絡してください</string>
     <string name="mcp_manual_summary">ローカルモデルまたは他のMCPクライアントの場合は、Streamable HTTP transport で、bearer token authentication で接続してください。</string>
     <string name="metadata_move_message">タグのメタデータは、%1$sに保存されています。このアカウントに移動させますか？</string>
-    <string name="works_with_tasks_description">アプリと同期サービス、統合</string>
+    <string name="works_with_tasks_description">同期と連携</string>
     <string name="works_with_thunderbird_description">Thunderbird over CalDAV でタスクを同期する</string>
     <string name="works_with_apple_reminders_description">システム設定で CalDAV アカウントに接続してください</string>
     <string name="works_with_radicale_description">軽量な CalDAV サーバー</string>

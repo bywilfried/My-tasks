@@ -620,8 +620,8 @@
     <string name="mcp_reveal">Прикажи</string>
     <string name="mcp_hide">Сакриј</string>
     <string name="undo_delete">Поништи брисање</string>
-    <string name="works_with_tasks">Ради на Tasks.org</string>
-    <string name="works_with_tasks_description">Апликације, синхронизовани сервиси и интеграције</string>
+    <string name="works_with_tasks">Компатибилне апликације и услуге</string>
+    <string name="works_with_tasks_description">Синхронизација и интеграције</string>
     <string name="works_with_sync">Синхронизуј апликације</string>
     <string name="works_with_mobile">Мобилне апликације</string>
     <string name="works_with_desktop_apps">Десктоп апликације</string>

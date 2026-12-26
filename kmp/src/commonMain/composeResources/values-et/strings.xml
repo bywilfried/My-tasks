@@ -647,8 +647,8 @@
     <string name="mcp_manual">Või seadista ta käsitsi</string>
     <string name="mcp_endpoint">Serveri aadress</string>
     <string name="mcp_auth_header">Autentimispäis</string>
-    <string name="works_with_tasks">Toimib Tasks.org-i teenusega</string>
-    <string name="works_with_tasks_description">Rakendused, sünkroonimisteenused ja lõimingud</string>
+    <string name="works_with_tasks">Ühilduvad rakendused ja teenused</string>
+    <string name="works_with_tasks_description">Sünkroonimine ja lõimingud</string>
     <string name="works_with_sync">Sünkroonimisrakendused</string>
     <string name="works_with_servers">Enda hallatud teenused</string>
     <string name="works_with_kvaesitso_description">Otsi oma ülesandeid ja näed neid kalendrividinas</string>

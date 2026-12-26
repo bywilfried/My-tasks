@@ -604,8 +604,8 @@
     <string name="subtask_list_locked">Nye underopgaver bruger den overordnede opgaves liste</string>
     <string name="repeat_monthly_on_last_day">Månedligt på den sidste dag</string>
     <string name="repeat_monthly_last_day">den sidste dag</string>
-    <string name="works_with_tasks">Fungerer med Tasks.org</string>
-    <string name="works_with_tasks_description">Apps, synkroniseringstjenester og integrationer</string>
+    <string name="works_with_tasks">Kompatible apps og tjenester</string>
+    <string name="works_with_tasks_description">Synkronisering og integrationer</string>
     <string name="works_with_sync">Synkroniseringsapps</string>
     <string name="works_with_servers">Egen server</string>
     <string name="works_with_mobile">Mobilapps</string>

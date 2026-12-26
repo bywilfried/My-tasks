@@ -286,8 +286,8 @@
     <string name="metadata_not_supported">This server doesn't support tag metadata sync</string>
     <string name="link_desktop">Link desktop app</string>
 
-    <string name="works_with_tasks">Works with Tasks.org</string>
-    <string name="works_with_tasks_description">Apps, sync services, and integrations</string>
+    <string name="works_with_tasks">Compatible apps and services</string>
+    <string name="works_with_tasks_description">Synchronization and integrations</string>
     <string name="works_with_sync">Sync apps</string>
     <string name="works_with_servers">Self-hosting</string>
     <string name="works_with_mobile">Mobile apps</string>

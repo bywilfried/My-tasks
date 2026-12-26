@@ -610,7 +610,7 @@
     <string name="tasks">Taksoj</string>
     <string name="mcp_endpoint">Adreso de Servilo</string>
     <string name="mcp_reveal">Montri</string>
-    <string name="works_with_tasks">Funkcias per Tasks.org</string>
+    <string name="works_with_tasks">Kongruaj aplikaĵoj kaj servoj</string>
     <string name="works_with_launchers">Lanĉiloj</string>
     <string name="works_with_tag_official">Oficiala</string>
     <string name="works_with_filter_all">Ĉiuj</string>
@@ -630,7 +630,7 @@
     <string name="mcp_copied">Kopiite</string>
     <string name="mcp_tools_group_accounts">Sinkronigi kontojn</string>
     <string name="mcp_hide">Kaŝi</string>
-    <string name="works_with_tasks_description">Aplikaĵoj, sinkronigaj servoj, kaj integrigoj</string>
+    <string name="works_with_tasks_description">Sinkronigo kaj integrigoj</string>
     <string name="works_with_sync">Sinkronigi aplikaĵojn</string>
     <string name="works_with_mobile">Poŝtelefonaj aplikaĵoj</string>
     <string name="works_with_desktop_apps">Labortablaj aplikaĵoj</string>

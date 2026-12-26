@@ -612,8 +612,8 @@
     <string name="supporter">Tasks.org-supporter</string>
     <string name="repeat_monthly_on_last_day">Månadsvis på sista dagen</string>
     <string name="repeat_monthly_last_day">sista dagen</string>
-    <string name="works_with_tasks">Fungerar med Tasks.org</string>
-    <string name="works_with_tasks_description">Appar, synktjänster och integrationer</string>
+    <string name="works_with_tasks">Kompatibla appar och tjänster</string>
+    <string name="works_with_tasks_description">Synkronisering och integrationer</string>
     <string name="works_with_sync">Synkappar</string>
     <string name="works_with_servers">Egen värd</string>
     <string name="works_with_mobile">Mobilappar</string>

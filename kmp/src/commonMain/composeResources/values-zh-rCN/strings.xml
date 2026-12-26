@@ -587,8 +587,8 @@
     <string name="repeat_monthly_on_last_day">每月最后一天</string>
     <string name="repeat_monthly_last_day">最后一天</string>
     <string name="works_with_desktop">Tasks.org 桌面版</string>
-    <string name="works_with_tasks">使用 Tasks.org</string>
-    <string name="works_with_tasks_description">应用程序、同步服务、集成</string>
+    <string name="works_with_tasks">兼容的应用和服务</string>
+    <string name="works_with_tasks_description">同步与集成</string>
     <string name="works_with_sync">同步应用</string>
     <string name="works_with_servers">自托管</string>
     <string name="works_with_mobile">移动应用</string>

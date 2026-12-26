@@ -187,6 +187,7 @@ fun MainSettingsScreen(
             ) {
                 PreferenceRow(
                     title = stringResource(Res.string.works_with_tasks),
+                    titleMaxLines = 2,
                     summary = stringResource(Res.string.works_with_tasks_description),
                     icon = TasksIcons.EXTENSION,
                     onClick = { onSettingsClick(SettingsDestination.WorksWith) },

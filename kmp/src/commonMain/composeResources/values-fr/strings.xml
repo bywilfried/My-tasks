@@ -614,8 +614,8 @@
     <string name="repeat_monthly_on_last_day">Chaque mois, le dernier jour</string>
     <string name="repeat_monthly_last_day">le dernier jour</string>
     <string name="works_with_desktop">Tasks.org pour bureau</string>
-    <string name="works_with_tasks">Fonctionne avec Tasks.org</string>
-    <string name="works_with_tasks_description">Applications, services de synchronisation et intégrations</string>
+    <string name="works_with_tasks">Applications et services compatibles</string>
+    <string name="works_with_tasks_description">Synchronisation et intégrations</string>
     <string name="works_with_servers">Auto-hébergement</string>
     <string name="works_with_mobile">Applications mobiles</string>
     <string name="works_with_desktop_apps">Applications de bureau</string>
