@@ -39,6 +39,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
@@ -283,6 +284,9 @@ private fun PalettePage(
                 }
 
                 if (customAllowed) {
+                    key(editingNight) {
+                        PaletteVisualPicker(seed = selected, onColor = ::choose)
+                    }
                     TextButton(onClick = { showAdjustments = !showAdjustments }) {
                         Text(stringResource(if (showAdjustments)
                             R.string.app_palette_hide_adjustments else R.string.app_palette_adjust))
@@ -303,7 +307,7 @@ private fun PalettePage(
                                 }
                             }
                         },
-                        label = { Text(stringResource(R.string.app_palette_custom)) },
+                        label = { Text(stringResource(R.string.app_palette_hex_code)) },
                         singleLine = true,
                         isError = parsePaletteHex(selectedHex) == null,
                         supportingText = {

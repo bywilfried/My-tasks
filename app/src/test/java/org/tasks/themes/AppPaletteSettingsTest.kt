@@ -21,6 +21,14 @@ class AppPaletteSettingsTest {
     }
 
     @Test
+    fun visualPickerCoordinatesClampToColorSurface() {
+        assertEquals(0f, paletteUnitCoordinate(-20f, 200f), 0f)
+        assertEquals(0.5f, paletteUnitCoordinate(100f, 200f), 0f)
+        assertEquals(1f, paletteUnitCoordinate(250f, 200f), 0f)
+        assertEquals(0f, paletteUnitCoordinate(10f, 0f), 0f)
+    }
+
+    @Test
     fun hexadecimalColorsRoundTripAsOpaqueSeeds() {
         assertEquals("#ABCDEF", paletteHex(0xFFABCDEF.toInt()))
         assertEquals(0xFFABCDEF.toInt(), parsePaletteHex("#abcdef"))

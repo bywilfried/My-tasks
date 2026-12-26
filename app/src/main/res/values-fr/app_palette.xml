@@ -34,4 +34,6 @@
     <string name="app_palette_hue">Teinte</string>
     <string name="app_palette_saturation">Saturation</string>
     <string name="app_palette_brightness">Luminosité</string>
+    <string name="app_palette_visual_area">Saturation et luminosité</string>
+    <string name="app_palette_hex_code">Code hexadécimal</string>
 </resources>
