@@ -10,7 +10,7 @@ import dagger.hilt.android.components.ActivityComponent
 import dagger.hilt.android.scopes.ActivityScoped
 import org.tasks.billing.Inventory
 import org.tasks.preferences.Preferences
-import org.tasks.themes.ColorProvider
+import org.tasks.kmp.org.tasks.themes.ColorProvider as KmpColorProvider
 import org.tasks.themes.ThemeBase
 import org.tasks.themes.ThemeColor
 
@@ -26,7 +26,7 @@ class ActivityModule {
     @Provides
     @ActivityScoped
     fun getThemeColor(
-        colorProvider: ColorProvider,
+        themeBase: ThemeBase,
         preferences: Preferences,
         activity: Activity
     ): ThemeColor {
@@ -37,7 +37,9 @@ class ActivityModule {
             val dynamicColor = typedValue.data
             ThemeColor(context, dynamicColor)
         } else {
-            colorProvider.getThemeColor(preferences.defaultThemeColor, true)
+            val isDark = themeBase.isDarkTheme(activity)
+            val seed = preferences.appPaletteSettings.manualSeed(isDark)
+            ThemeColor(activity, seed, KmpColorProvider.getColor(seed, isDark, adjust = true))
         }
     }
 }

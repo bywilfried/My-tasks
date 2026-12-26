@@ -30,6 +30,7 @@ import org.tasks.data.entity.Task
 import org.tasks.data.entity.TaskAttachment
 import org.tasks.extensions.Context.getResourceUri
 import org.tasks.kmp.org.tasks.themes.ColorProvider.BLUE_500
+import org.tasks.themes.AppPaletteSettings
 import org.tasks.themes.ThemeBase
 import org.tasks.time.DateTime
 import timber.log.Timber
@@ -796,6 +797,26 @@ class Preferences @JvmOverloads constructor(
 
     val dynamicColor: Boolean
         get() = getBoolean(R.string.p_dynamic_color, false)
+
+    val appPaletteSettings: AppPaletteSettings
+        get() {
+            val day = defaultThemeColor
+            return AppPaletteSettings(
+                daySeed = day,
+                nightSeed = getInt(R.string.p_theme_color_night, day),
+                sameDayNight = getBoolean(R.string.p_theme_same_day_night, true),
+                useSystem = dynamicColor,
+            )
+        }
+
+    fun saveAppPaletteSettings(palette: AppPaletteSettings) {
+        prefs.edit()
+            .putInt(context.getString(R.string.p_theme_color), palette.daySeed)
+            .putInt(context.getString(R.string.p_theme_color_night), palette.nightSeed)
+            .putBoolean(context.getString(R.string.p_theme_same_day_night), palette.sameDayNight)
+            .putBoolean(context.getString(R.string.p_dynamic_color), palette.useSystem)
+            .apply()
+    }
 
     val markdown: Boolean
         get() = getBoolean(R.string.p_markdown, false)

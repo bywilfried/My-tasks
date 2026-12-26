@@ -132,9 +132,11 @@ import org.tasks.preferences.TasksPreferences
 import org.tasks.sync.SyncSource
 import org.tasks.sync.microsoft.MicrosoftSignInDialogs
 import org.tasks.sync.microsoft.MicrosoftSignInViewModel
+import org.tasks.themes.AppPaletteSettings
 import org.tasks.themes.ColorProvider
 import org.tasks.themes.TasksTheme
 import org.tasks.themes.Theme
+import org.tasks.themes.ThemeBase
 import org.tasks.viewmodel.PendingTaskSaves
 import org.tasks.viewmodel.SubscriptionOnboardingHiltViewModel
 import org.tasks.xr.XrContent
@@ -173,6 +175,7 @@ class MainActivity : AppCompatActivity() {
 
     private val viewModel: MainActivityViewModel by viewModels()
     private var currentNightMode = 0
+    private var currentPalette: AppPaletteSettings? = null
     private var currentPro = false
     private var actionMode: ActionMode? = null
     private var navController: NavController? = null
@@ -194,6 +197,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun setUpContent() {
         currentNightMode = nightMode
+        currentPalette = preferences.appPaletteSettings
         currentPro = inventory.hasPro
 
         enableEdgeToEdge(
@@ -852,9 +856,14 @@ class MainActivity : AppCompatActivity() {
         if (upgrading) {
             return
         }
-        if (currentNightMode != nightMode || currentPro != inventory.hasPro) {
+        if (currentNightMode != nightMode || currentPro != inventory.hasPro ||
+            theme.themeBase.index != ThemeBase.getThemeBase(preferences, inventory, intent).index
+        ) {
             restartActivity()
             return
+        }
+        if (currentPalette?.let { it != preferences.appPaletteSettings } == true) {
+            recreate()
         }
     }
 
