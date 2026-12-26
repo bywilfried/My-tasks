@@ -1,0 +1,67 @@
+name: Validate upstream synchronization
+
+on:
+  push:
+    branches: [dev/upstream-sync]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upstream-sync-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-build:
+    if: github.ref == 'refs/heads/dev/upstream-sync'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-gradle
+      - name: Create temporary signing key for validation only
+        run: |
+          keytool -genkeypair -keystore "$RUNNER_TEMP/validation.jks" \
+            -storepass validation-only -keypass validation-only \
+            -alias validation -keyalg RSA -keysize 2048 -validity 1 \
+            -dname "CN=Upstream validation"
+      - name: Compile development and release APKs
+        env:
+          ORG_GRADLE_PROJECT_tasksStoreFile: ${{ runner.temp }}/validation.jks
+          ORG_GRADLE_PROJECT_tasksKeyAlias: validation
+          ORG_GRADLE_PROJECT_tasksStorePassword: validation-only
+          ORG_GRADLE_PROJECT_tasksKeyPassword: validation-only
+        run: ./gradlew :app:assembleGenericDebug :app:assembleGenericRelease --no-daemon
+      - name: Verify the APK package names and labels
+        run: |
+          set -euo pipefail
+          aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -1)"
+          debug="$("$aapt" dump badging app/build/outputs/apk/generic/debug/app-generic-debug.apk)"
+          release="$("$aapt" dump badging app/build/outputs/apk/generic/release/app-generic-release.apk)"
+          grep -F "package: name='com.bywilfried.tasksdev'" <<< "$debug"
+          grep -F "application-label:'Tasks-dev'" <<< "$debug"
+          grep -F "package: name='com.bywilfried.tasks'" <<< "$release"
+          grep -F "application-label:'Tasks'" <<< "$release"
+      - name: Remove temporary signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/validation.jks"
+
+  unit-tests:
+    if: github.ref == 'refs/heads/dev/upstream-sync'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-gradle
+      - name: Install Compose test dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgl1 libx11-6
+      - name: Run Android and JVM tests
+        run: ./gradlew :app:testGenericDebugUnitTest :kmp:testDebugUnitTest :kmp:jvmTest :data:jvmTest :composeApp:desktopTest --no-daemon
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: upstream-sync-test-reports
+          path: |
+            app/build/reports/tests/**
+            kmp/build/reports/tests/**
+            data/build/reports/tests/**
+            composeApp/build/reports/tests/**
