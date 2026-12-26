@@ -20,18 +20,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -44,7 +40,6 @@ import org.tasks.themes.TasksIcons
 import org.tasks.widget.WidgetSettingsState
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.lists
-import kotlin.math.roundToInt
 
 @Composable
 fun WidgetConfigurationScreen(
@@ -107,7 +102,6 @@ fun WidgetConfigurationScreen(
                 )
                 1 -> PreferenceRow(
                     title = stringResource(R.string.preferences_advanced),
-                    indent = false,
                     onClick = { advancedOpacity = !advancedOpacity },
                     trailing = {
                         SymbolIcon(
@@ -186,7 +180,6 @@ fun WidgetConfigurationScreen(
                 1 -> WidgetValue(state, R.string.p_widget_spacing_dp, R.string.row_spacing, 0..24, "dp")
                 2 -> PreferenceRow(
                     title = stringResource(R.string.due_date),
-                    indent = false,
                     summary = dueDateName,
                     showChevron = true,
                     onClick = onDueDate,
@@ -227,7 +220,6 @@ fun WidgetConfigurationScreen(
                 3 -> SwitchPreferenceRow(
                     title = kmpStringResource(Res.string.lists),
                     checked = state.flag(R.string.p_widget_show_lists),
-                    indent = false,
                     onCheckedChange = { state.setFlag(R.string.p_widget_show_lists, it) },
                 )
                 4 -> WidgetSwitch(state, R.string.p_widget_show_tags, R.string.tags)
@@ -262,7 +254,6 @@ private fun WidgetSwitch(
         title = stringResource(title),
         checked = state.flag(key),
         enabled = enabled,
-        indent = false,
         onCheckedChange = {
             state.setFlag(key, it)
             onChanged()
@@ -293,8 +284,8 @@ private fun WidgetValue(
     )
 }
 
-/** Keep intermediate slider values local; persist only when the user releases the thumb.
- * This avoids repeated widget reconfiguration while dragging.
+/** Use the same Material 3 control as task-list settings, while keeping widget updates
+ * deferred until the gesture finishes.
  */
 @Composable
 private fun WidgetSlider(
@@ -306,36 +297,17 @@ private fun WidgetSlider(
     enabled: Boolean = true,
     onValueChange: (Int) -> Unit,
 ) {
-    var draft by remember(value, range, step) {
-        mutableFloatStateOf(value.coerceIn(range.first, range.last).toFloat())
-    }
-    val current = draft.roundToInt().coerceIn(range.first, range.last)
-    Column(
-        modifier = Modifier.fillMaxWidth()
-            .alpha(if (enabled) 1f else 0.38f)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-            Text(
-                text = if (unit == "%") "$current%" else "$current $unit",
-                color = MaterialTheme.colorScheme.primary,
-                style = MaterialTheme.typography.labelLarge,
-            )
-        }
-        Slider(
-            value = draft,
-            onValueChange = { draft = it },
-            onValueChangeFinished = { onValueChange(draft.roundToInt().coerceIn(range.first, range.last)) },
-            valueRange = range.first.toFloat()..range.last.toFloat(),
-            steps = ((range.last - range.first) / step - 1).coerceAtLeast(0),
-            enabled = enabled,
-        )
-    }
+    SliderPreferenceRow(
+        title = title,
+        value = value,
+        min = range.first,
+        max = range.last,
+        step = step,
+        unit = unit,
+        enabled = enabled,
+        commitOnRelease = true,
+        onValueChange = onValueChange,
+    )
 }
 
 @Composable
