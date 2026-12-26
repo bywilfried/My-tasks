@@ -5,6 +5,7 @@ import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -13,7 +14,6 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import com.materialkolor.dynamicColorScheme
 import org.tasks.kmp.org.tasks.themes.ThemeColor
@@ -63,6 +63,26 @@ fun isDarkTheme(theme: Int): Boolean = when (theme) {
     else -> isSystemInDarkTheme()
 }
 
+/** One color scheme for Compose screens and the Android View-based pages. */
+fun tasksColorScheme(theme: Int, primary: Int, isDark: Boolean): ColorScheme {
+    val seedColor = if (primary == WHITE) BLACK else primary
+    val generated = dynamicColorScheme(seedColor = Color(seedColor), isDark = isDark)
+    return when (theme) {
+        BaseTheme.BLACK -> generated.copy(
+            background = Color.Black,
+            surface = Color.Black,
+            surfaceContainerLowest = Color.Black,
+            surfaceContainerLow = Color(0xFF121212),
+            surfaceContainer = Color(0xFF181818),
+        )
+        BaseTheme.WALLPAPER -> generated.copy(
+            background = Color.Transparent,
+            surface = Color(0x99000000),
+        )
+        else -> generated.copy(background = generated.surface)
+    }
+}
+
 @Composable
 fun TasksTheme(
     theme: Int = BaseTheme.DEFAULT,
@@ -71,39 +91,8 @@ fun TasksTheme(
 ) {
     val isDark = isDarkTheme(theme)
     val seedColor = if (primary == WHITE) BLACK else primary
-    val generated = dynamicColorScheme(
-        seedColor = Color(seedColor),
-        isDark = isDark,
-    )
-    val colorScheme = when (theme) {
-        0 -> generated.copy(
-            surface = Color(0xFFF0F0F0),
-            background = Color.White,
-            surfaceContainerLowest = Color.White,
-        )
-        1 -> generated.copy(
-            background = Color.Black,
-            surface = Color.Black,
-            surfaceContainerLowest = Color(0xFF121212),
-        )
-        2 -> generated.copy(
-            surface = Color(0xFF0F1416),
-            background = Color(0xFF0F1416),
-            surfaceContainerLowest = Color(0xFF1B2023),
-        )
-        3 -> generated.copy(
-            background = Color.Transparent,
-            surface = Color(0x99000000),
-        )
-        else -> if (isDark) generated.copy(
-            surface = Color(0xFF0F1416),
-            background = Color(0xFF0F1416),
-            surfaceContainerLowest = Color(0xFF1B2023),
-        ) else generated.copy(
-            surface = Color(0xFFF0F0F0),
-            background = Color.White,
-            surfaceContainerLowest = Color.White,
-        )
+    val colorScheme = remember(theme, primary, isDark) {
+        tasksColorScheme(theme, primary, isDark)
     }
     MaterialTheme(colorScheme = colorScheme) {
         CompositionLocalProvider(
@@ -135,6 +124,10 @@ fun FilterTheme(
             background = current.background,
             surface = current.surface,
             surfaceContainerLowest = current.surfaceContainerLowest,
+            surfaceContainerLow = current.surfaceContainerLow,
+            surfaceContainer = current.surfaceContainer,
+            surfaceContainerHigh = current.surfaceContainerHigh,
+            surfaceContainerHighest = current.surfaceContainerHighest,
         )
     }
     MaterialTheme(colorScheme = colorScheme, content = content)
@@ -142,30 +135,13 @@ fun FilterTheme(
 
 val WarningColor = Color(0xFFFF9800)
 
-// Settings screen colors — referenced from ThemeBase.java for window background
-const val SETTINGS_SURFACE_LIGHT = 0xFFEFECF6.toInt()
-const val SETTINGS_SURFACE_DARK = 0xFF191920.toInt()
-private const val SETTINGS_CARD_LIGHT = 0xFFF8F8FE.toInt()
-private const val SETTINGS_CARD_DARK = 0xFF2B2B34.toInt()
+// Retained for legacy Java callers of ThemeBase. Modern screens use tasksColorScheme.
+const val SETTINGS_SURFACE_LIGHT = 0xFFF0F0F0.toInt()
+const val SETTINGS_SURFACE_DARK = 0xFF0F1416.toInt()
 
 @Composable
 fun TasksSettingsTheme(
-    theme: Int = 5,
+    theme: Int = BaseTheme.DEFAULT,
     primary: Int = BLUE,
     content: @Composable () -> Unit,
-) {
-    TasksTheme(
-        theme = theme,
-        primary = primary,
-    ) {
-        val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-        MaterialTheme(
-            colorScheme = MaterialTheme.colorScheme.copy(
-                surface = Color(if (isDark) SETTINGS_SURFACE_DARK else SETTINGS_SURFACE_LIGHT),
-                surfaceContainerLowest = Color(if (isDark) SETTINGS_CARD_DARK else SETTINGS_CARD_LIGHT),
-            ),
-        ) {
-            content()
-        }
-    }
-}
+) = TasksTheme(theme = theme, primary = primary, content = content)

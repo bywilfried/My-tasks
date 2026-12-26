@@ -86,7 +86,12 @@ fun TagSettingsScreen(
             .union(WindowInsets.ime),
         topBar = {
             TopAppBar(
-                title = {},
+                title = {
+                    Text(
+                        text = if (isNew) stringResource(Res.string.new_tag) else state.name,
+                        maxLines = 1,
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = navigateBackOrPrompt) {
                         SymbolIcon(

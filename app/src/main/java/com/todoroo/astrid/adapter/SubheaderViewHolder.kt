@@ -29,6 +29,13 @@ internal class SubheaderViewHolder(
 
     private lateinit var subheader: NavigationDrawerSubheader
 
+    fun setPresentationColors(onSurface: Int, onSurfaceVariant: Int, accent: Int) {
+        text.setTextColor(onSurface)
+        chevron.setColorFilter(onSurfaceVariant)
+        add.setColorFilter(accent)
+        itemView.findViewById<View>(R.id.divider).visibility = View.GONE
+    }
+
     fun bind(subheader: NavigationDrawerSubheader) {
         add.isVisible = subheader.addIntentRc > 0
         this.subheader = subheader

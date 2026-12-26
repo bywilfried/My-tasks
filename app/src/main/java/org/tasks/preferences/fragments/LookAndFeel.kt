@@ -184,7 +184,7 @@ class LookAndFeel : Fragment() {
             themeBaseIndex = theme.themeBase.index,
             themeColorPickerColor = theme.themeColor.pickerColor,
         )
-        val surfaceColor = theme.themeBase.getSettingsSurfaceColor(requireActivity())
+        val surfaceColor = theme.getSettingsSurfaceColor(requireActivity())
         (activity as? BasePreferences)?.toolbar?.let { toolbar ->
             toolbar.setBackgroundColor(surfaceColor)
             (toolbar.parent as? View)?.setBackgroundColor(surfaceColor)

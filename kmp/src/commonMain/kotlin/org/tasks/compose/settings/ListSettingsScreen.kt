@@ -231,7 +231,12 @@ fun ListSettingsScreen(
             .union(WindowInsets.ime),
         topBar = {
             TopAppBar(
-                title = {},
+                title = {
+                    Text(
+                        text = if (state.isNew) stringResource(Res.string.new_list) else state.name,
+                        maxLines = 1,
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = {
                         if (state.hasChanges) {

@@ -55,6 +55,7 @@ abstract class BaseListSettingsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        tasksTheme.applyPageTheme(this)
 
         baseViewModel.setIcon(defaultIcon)
 

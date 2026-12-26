@@ -25,7 +25,10 @@ class OpenTasksListSettingsActivity : BaseCaldavCalendarSettingsActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            TasksTheme {
+            TasksTheme(
+                theme = tasksTheme.themeBase.index,
+                primary = tasksTheme.themeColor.primaryColor,
+            ) {
                 val viewState = baseViewModel.viewState.collectAsStateWithLifecycle().value
                 val color = if (viewState.color == 0) MaterialTheme.colorScheme.primary else Color(viewState.color)
                 ListSettingsScaffold(

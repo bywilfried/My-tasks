@@ -203,7 +203,7 @@ fun TaskListDrawer(
                             top = if (isFirst && index > 0) 8.dp else 0.dp,
                         ),
                     shape = shape,
-                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
                 ) {
                     when (item) {
                         is DrawerItem.Filter -> FilterItem(

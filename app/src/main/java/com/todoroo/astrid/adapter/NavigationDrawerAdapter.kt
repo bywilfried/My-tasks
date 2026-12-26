@@ -6,6 +6,9 @@
 package com.todoroo.astrid.adapter
 
 import android.app.Activity
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
@@ -45,6 +48,51 @@ class NavigationDrawerAdapter @Inject constructor(
     override var items = initializeDiffer(ArrayList())
     override var dragging = false
 
+    private data class PresentationColors(
+        val card: Int,
+        val header: Int,
+        val selected: Int,
+        val onSurface: Int,
+        val onSurfaceVariant: Int,
+        val accent: Int,
+    )
+
+    private var presentation: PresentationColors? = null
+
+    fun setPresentationColors(card: Int, header: Int, selected: Int, onSurface: Int, onSurfaceVariant: Int, accent: Int) {
+        presentation = PresentationColors(card, header, selected, onSurface, onSurfaceVariant, accent)
+    }
+
+    private fun styleRow(holder: RecyclerView.ViewHolder, position: Int, colors: PresentationColors) {
+        val header = getItemViewType(position) == FilterListItem.Type.SUBHEADER.ordinal
+        val first = position == 0 || header
+        val last = position == itemCount - 1 ||
+            getItemViewType(position + 1) == FilterListItem.Type.SUBHEADER.ordinal
+        val density = activity.resources.displayMetrics.density
+        val top = (if (first) 20f else 4f) * density
+        val bottom = (if (last) 20f else 4f) * density
+        fun shape(color: Int) = GradientDrawable().apply {
+            setColor(color)
+            cornerRadii = floatArrayOf(top, top, top, top, bottom, bottom, bottom, bottom)
+        }
+        holder.itemView.apply {
+            background = StateListDrawable().apply {
+                addState(intArrayOf(android.R.attr.state_selected), shape(colors.selected))
+                addState(intArrayOf(), shape(if (header) colors.header else colors.card))
+            }
+            clipToOutline = true
+            if (header) {
+                val ripple = TypedValue()
+                context.theme.resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)
+                if (ripple.resourceId != 0) foreground = context.getDrawable(ripple.resourceId)
+            }
+        }
+        when (holder) {
+            is FilterViewHolder -> holder.setPresentationColors(colors.onSurface, colors.onSurfaceVariant)
+            is SubheaderViewHolder -> holder.setPresentationColors(colors.onSurface, colors.onSurfaceVariant, colors.accent)
+        }
+    }
+
     fun setOnClick(onClick: (FilterListItem?) -> Unit) {
         this.onClick = onClick
     }
@@ -76,6 +124,7 @@ class NavigationDrawerAdapter @Inject constructor(
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val item = getItem(position)
+        presentation?.let { styleRow(holder, position, it) }
         when (item.itemType) {
             FilterListItem.Type.ITEM ->
                 (holder as FilterViewHolder).bind(item as Filter, false, max(item.count, 0))
