@@ -144,19 +144,20 @@ class TaskRowTest {
     }
 
     @Test
-    fun aRowWithNothingLeftToDoKeepsItsChip() = runComposeUiTest {
+    fun aRowWithNothingLeftToDoHidesItsChip() = runComposeUiTest {
         val clicks = Clicks()
         setContent {
             Row(task(children = 3, uncompletedChildren = 0), doomed = false, clicks = clicks)
         }
 
-        onNodeWithText("0").assertIsEnabled().performClick()
+        onNodeWithText("0").assertDoesNotExist()
+        onNodeWithText("3").assertDoesNotExist()
 
-        assertEquals(1, clicks.foldedAway)
+        assertEquals(0, clicks.foldedAway)
     }
 
     @Test
-    fun aTickedOffRowCountsWhatIsUnderItInstead() = runComposeUiTest {
+    fun aCompletedRowWithNothingLeftToDoHidesItsChip() = runComposeUiTest {
         setContent {
             Row(
                 task(children = 13, uncompletedChildren = 0, completed = true),
@@ -165,7 +166,24 @@ class TaskRowTest {
             )
         }
 
-        onNodeWithText("13").assertIsEnabled()
+        onNodeWithText("13").assertDoesNotExist()
+        onNodeWithText("0").assertDoesNotExist()
+    }
+
+    @Test
+    fun aCompletedRowWithUnfinishedSubtasksCountsOnlyThoseLeftToDo() = runComposeUiTest {
+        val clicks = Clicks()
+        setContent {
+            Row(
+                task(children = 13, uncompletedChildren = 5, completed = true),
+                doomed = false,
+                clicks = clicks,
+            )
+        }
+
+        onNodeWithText("5").assertIsEnabled().performClick()
+        onNodeWithText("13").assertDoesNotExist()
+        assertEquals(1, clicks.foldedAway)
     }
 
     @Test

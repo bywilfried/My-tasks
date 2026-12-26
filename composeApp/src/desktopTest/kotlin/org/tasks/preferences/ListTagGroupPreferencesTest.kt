@@ -15,6 +15,7 @@ class ListTagGroupPreferencesTest {
 
     @Test
     fun emptyGroupsAreIndependentEvenWithGlobalSorting() {
+        val global = DefaultQueryPreferences()
         val groceries = global.forFilter(store, "groceries", perListSort = false)
         val work = global.forFilter(store, "work", perListSort = false)
 
