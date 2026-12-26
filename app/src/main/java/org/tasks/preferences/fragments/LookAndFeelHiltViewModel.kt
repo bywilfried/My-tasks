@@ -13,6 +13,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import org.tasks.PlatformConfiguration
 import org.tasks.R
+import org.tasks.BuildConfig
 import org.tasks.billing.Inventory
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.dialogs.ThemePickerDialog
@@ -47,13 +48,19 @@ class LookAndFeelHiltViewModel @Inject constructor(
 
     private var currentThemeColor by mutableIntStateOf(preferences.defaultThemeColor)
 
-    private var currentLauncherColor by mutableIntStateOf(launcherPickerColor())
+    private var currentLauncherIndex by mutableIntStateOf(readLauncherIndex())
+
+    val launcherIndex: Int get() = currentLauncherIndex
 
     override val themeIndex: Int get() = currentThemeBaseIndex
 
     override val themeColor: Int get() = currentThemeColor
 
-    override val launcherColor: Int get() = currentLauncherColor
+    override val launcherColor: Int
+        get() = getLauncherColor(
+            context,
+            if (BuildConfig.DEBUG && launcherIndex == ThemeColor.DEFAULT_LAUNCHER) 2 else launcherIndex,
+        ).pickerColor
 
     override val dynamicColorAvailable: Boolean get() = DynamicColors.isDynamicColorAvailable()
 
@@ -67,7 +74,7 @@ class LookAndFeelHiltViewModel @Inject constructor(
     fun refreshState(themeBaseIndex: Int, themeColorPickerColor: Int) {
         currentThemeBaseIndex = themeBaseIndex
         currentThemeColor = themeColorPickerColor
-        currentLauncherColor = launcherPickerColor()
+        currentLauncherIndex = readLauncherIndex()
         refreshState()
     }
 
@@ -116,27 +123,39 @@ class LookAndFeelHiltViewModel @Inject constructor(
         return true
     }
 
+    fun canSelectLauncher(index: Int): Boolean =
+        index in ThemeColor.LAUNCHERS.indices &&
+            (inventory.purchasedThemes() || getLauncherColor(context, index).isFree)
+
     fun handleLauncherPickerResult(context: Context, selectedIndex: Int) {
+        if (!canSelectLauncher(selectedIndex) || selectedIndex == currentLauncherIndex) return
         setLauncherIcon(context, selectedIndex)
         preferences.setInt(R.string.p_theme_launcher, selectedIndex)
-        currentLauncherColor = getLauncherColor(context, selectedIndex).pickerColor
+        currentLauncherIndex = selectedIndex
     }
 
-    private fun launcherPickerColor() =
-        getLauncherColor(context, preferences.getInt(R.string.p_theme_launcher, DEFAULT_LAUNCHER))
-            .pickerColor
+    private fun readLauncherIndex(): Int =
+        preferences.getInt(R.string.p_theme_launcher, ThemeColor.DEFAULT_LAUNCHER)
+            .takeIf { it in ThemeColor.LAUNCHERS.indices } ?: ThemeColor.DEFAULT_LAUNCHER
 
     private fun setLauncherIcon(context: Context, index: Int) {
         val packageManager = context.packageManager
+        fun component(i: Int) = ComponentName(
+            context,
+            "com.todoroo.astrid.activity.TaskListActivity" + ThemeColor.LAUNCHERS[i],
+        )
+        // Enable the replacement before disabling the previous launcher alias.
+        packageManager.setComponentEnabledSetting(
+            component(index),
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+            PackageManager.DONT_KILL_APP,
+        )
         for (i in ThemeColor.LAUNCHERS.indices) {
-            val componentName = ComponentName(
-                context,
-                "com.todoroo.astrid.activity.TaskListActivity" + ThemeColor.LAUNCHERS[i]
-            )
+            if (i == index) continue
             packageManager.setComponentEnabledSetting(
-                componentName,
-                if (index == i) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                PackageManager.DONT_KILL_APP
+                component(i),
+                PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                PackageManager.DONT_KILL_APP,
             )
         }
     }
@@ -146,7 +165,4 @@ class LookAndFeelHiltViewModel @Inject constructor(
         data object PurchaseRequired : ThemePickerResult
     }
 
-    companion object {
-        private const val DEFAULT_LAUNCHER = 7
-    }
 }

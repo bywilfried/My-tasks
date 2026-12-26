@@ -73,6 +73,7 @@ fun LookAndFeelScreen(
     paletteTitle: String? = null,
     paletteSummary: String? = null,
     onPaletteClick: (() -> Unit)? = null,
+    launcherIconPreview: (@Composable () -> Unit)? = null,
 ) {
     Column(
         modifier = Modifier
@@ -136,7 +137,7 @@ fun LookAndFeelScreen(
                 SettingsItemCard(position = CardPosition.forIndex(i, total)) {
                     PreferenceRow(
                         title = stringResource(Res.string.launcher_icon),
-                        leading = { ColorIcon(Color(launcherColor)) },
+                        leading = launcherIconPreview ?: { ColorIcon(Color(launcherColor)) },
                         onClick = onLauncher,
                     )
                 }

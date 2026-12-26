@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launcher_light_blue">Bleu clair</string>
+    <string name="launcher_cyan">Cyan</string>
+    <string name="launcher_light_green">Vert clair</string>
+    <string name="launcher_lime">Vert citron</string>
+    <string name="launcher_deep_purple">Violet foncé</string>
+    <string name="launcher_deep_orange">Orange foncé</string>
+    <string name="launcher_amber">Ambre</string>
+    <string name="launcher_dark_gray">Gris foncé</string>
+</resources>

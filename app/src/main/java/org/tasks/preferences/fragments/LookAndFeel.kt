@@ -14,6 +14,13 @@ import androidx.core.os.LocaleListCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.fragment.compose.content
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.dp
+import org.tasks.compose.settings.LauncherIconPickerDialog
+import org.tasks.compose.settings.LauncherIconPreview
 import com.todoroo.andlib.utility.AndroidUtilities.atLeastTiramisu
 import dagger.hilt.android.AndroidEntryPoint
 import org.tasks.R
@@ -23,9 +30,6 @@ import org.tasks.compose.FilterSelectionActivity.Companion.registerForFilterPick
 import org.jetbrains.compose.resources.stringResource
 import org.tasks.compose.settings.LookAndFeelScreen
 import org.tasks.compose.settings.baseThemeName
-import org.tasks.dialogs.ColorPalettePicker
-import org.tasks.dialogs.ColorPalettePicker.Companion.newColorPalette
-import org.tasks.dialogs.ColorPickerAdapter
 import org.tasks.dialogs.ThemePickerDialog
 import org.tasks.dialogs.ThemePickerDialog.Companion.newThemePickerDialog
 import org.tasks.extensions.Context.openUri
@@ -90,12 +94,6 @@ class LookAndFeel : Fragment() {
             }
         }
         parentFragmentManager.setFragmentResultListener(
-            REQUEST_KEY_LAUNCHER, this
-        ) { _, bundle ->
-            val index = bundle.getInt(ColorPalettePicker.EXTRA_SELECTED, 0)
-            viewModel.handleLauncherPickerResult(requireContext(), index)
-        }
-        parentFragmentManager.setFragmentResultListener(
             LocalePickerDialog.REQUEST_KEY, this
         ) { _, bundle ->
             val languageTag = bundle.getString(LocalePickerDialog.EXTRA_LOCALE)
@@ -112,6 +110,7 @@ class LookAndFeel : Fragment() {
     ) = content {
         SettingsTheme(theme) {
             val translationsUrl = stringResource(Res.string.url_translations)
+            var showLauncherPicker by rememberSaveable { mutableStateOf(false) }
             LookAndFeelScreen(
                 themeName = baseThemeName(viewModel.themeIndex),
                 dynamicColorAvailable = viewModel.dynamicColorAvailable,
@@ -140,12 +139,9 @@ class LookAndFeel : Fragment() {
                     }
                 ),
                 onPaletteClick = ::openPalette,
-                onLauncher = {
-                    newColorPalette(
-                        REQUEST_KEY_LAUNCHER,
-                        viewModel.launcherColor,
-                        ColorPickerAdapter.Palette.LAUNCHERS,
-                    ).show(parentFragmentManager, FRAG_TAG_COLOR_PICKER)
+                onLauncher = { showLauncherPicker = true },
+                launcherIconPreview = {
+                    LauncherIconPreview(viewModel.launcherIndex, size = 32.dp)
                 },
                 onMarkdown = { enabled ->
                     viewModel.setMarkdown(enabled)
@@ -180,6 +176,24 @@ class LookAndFeel : Fragment() {
                     context?.openUri(translationsUrl)
                 },
             )
+            if (showLauncherPicker) {
+                LauncherIconPickerDialog(
+                    selectedIndex = viewModel.launcherIndex,
+                    isAvailable = viewModel::canSelectLauncher,
+                    onSelect = { index ->
+                        showLauncherPicker = false
+                        viewModel.handleLauncherPickerResult(requireContext(), index)
+                    },
+                    onDismiss = { showLauncherPicker = false },
+                    onUpgrade = {
+                        showLauncherPicker = false
+                        startActivity(
+                            Intent(context, PurchaseActivity::class.java)
+                                .putExtra(PurchaseActivity.EXTRA_SOURCE, "colors"),
+                        )
+                    },
+                )
+            }
         }
     }
 
@@ -220,9 +234,7 @@ class LookAndFeel : Fragment() {
     }
 
     companion object {
-        private const val REQUEST_KEY_LAUNCHER = "launcher_picker_result"
         private const val FRAG_TAG_LOCALE_PICKER = "frag_tag_locale_picker"
         private const val FRAG_TAG_THEME_PICKER = "frag_tag_theme_picker"
-        private const val FRAG_TAG_COLOR_PICKER = "frag_tag_color_picker"
     }
 }

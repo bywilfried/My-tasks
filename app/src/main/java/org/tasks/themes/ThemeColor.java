@@ -16,6 +16,9 @@ import org.tasks.dialogs.ColorPalettePicker.Pickable;
 
 public class ThemeColor implements Pickable {
 
+  public static final int DEFAULT_LAUNCHER = 7;
+  public static final int BLUE_LAUNCHER = 20;
+
   public static final int[] ICONS =
       new int[] {
         org.tasks.kmp.R.mipmap.ic_launcher_blue_grey,
@@ -37,7 +40,8 @@ public class ThemeColor implements Pickable {
         org.tasks.kmp.R.mipmap.ic_launcher_orange,
         org.tasks.kmp.R.mipmap.ic_launcher_deep_orange,
         org.tasks.kmp.R.mipmap.ic_launcher_brown,
-        org.tasks.kmp.R.mipmap.ic_launcher_grey
+        org.tasks.kmp.R.mipmap.ic_launcher_grey,
+        org.tasks.kmp.R.mipmap.ic_launcher_blue_variant
       };
 
   public static final String[] LAUNCHERS =
@@ -61,7 +65,8 @@ public class ThemeColor implements Pickable {
         ".Orange",
         ".DeepOrange",
         ".Brown",
-        ".Grey"
+        ".Grey",
+        ".Blue"
       };
 
   public static final int[] LAUNCHER_COLORS =
@@ -85,7 +90,8 @@ public class ThemeColor implements Pickable {
         org.tasks.kmp.R.color.orange_500,
         org.tasks.kmp.R.color.deep_orange_500,
         org.tasks.kmp.R.color.brown_500,
-        org.tasks.kmp.R.color.grey_500
+        org.tasks.kmp.R.color.grey_500,
+        org.tasks.kmp.R.color.blue_500
       };
 
   public static final Parcelable.Creator<ThemeColor> CREATOR =

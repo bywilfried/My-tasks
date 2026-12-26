@@ -1052,6 +1052,23 @@
         android:resource="@xml/shortcuts" />
     </activity-alias>
 
+    <activity-alias
+      android:enabled="false"
+      android:icon="@mipmap/ic_launcher_blue_variant"
+      android:name="com.todoroo.astrid.activity.TaskListActivity.Blue"
+      android:roundIcon="@mipmap/ic_launcher_blue_variant"
+      android:exported="true"
+      android:targetActivity="com.todoroo.astrid.activity.MainActivity">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+
+      <meta-data
+        android:name="android.app.shortcuts"
+        android:resource="@xml/shortcuts" />
+    </activity-alias>
+
     <!-- See https://github.com/tasks/tasks/issues/1056 and https://developer.samsung.com/samsung-dex/modify-optimizing.html. -->
     <!-- Version < 3.0. DeX Mode and Screen Mirroring support -->
     <meta-data android:name="com.samsung.android.keepalive.density" android:value="true"/>
