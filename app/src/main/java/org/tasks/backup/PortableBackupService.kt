@@ -203,11 +203,11 @@ internal class PortableBackupService @Inject constructor(
                                     .all { it in tags || it == EmptyTagGroupSelection.UNTAGGED || it == "*" }
                             if (importSettings) {
                                 val sharedValues = settings.shared.values()
-                                if ("empty_tag_group_selection" !in sharedValues) {
+                                if ("empty_tag_group_selection" !in sharedValues && "empty_tag_group_selection" in oldShared) {
                                     sharedChanges["empty_tag_group_selection"] = null
                                 }
                                 for ((key, value) in sharedValues) {
-                                    if (key !in PortablePolicy.sharedKeys || value is Double) {
+                                    if (!PortablePolicy.sharedValue(key, value)) {
                                         skipped++
                                         continue
                                     }
@@ -250,21 +250,21 @@ internal class PortableBackupService @Inject constructor(
                             for ((source, target) in widgetMapping) {
                                 val template = settings.widgets.getValue(source).preferences.values()
                                 // Missing template keys mean that widget uses its defaults.
-                                PortablePolicy.widgetKeys.filter { it !in template }.forEach { sharedChanges[it + target] = null }
+                                PortablePolicy.widgetKeys.filter { it !in template && it + target in oldShared }.forEach { sharedChanges[it + target] = null }
                                 for ((key, value) in template) {
                                     val dest = key + target
                                     val mapped = if (key == "widget-id-") (value as? String)?.let { remapFilter(it) }
                                     else if (key == "widget_empty_tag_group_selection") value.takeIf(::validTagSelection)
                                     else value
-                                    if (key !in PortablePolicy.widgetKeys || mapped == null || mapped is Double ||
+                                    if (mapped == null || !PortablePolicy.widgetValue(key, mapped) ||
                                         !compatible(oldShared[dest], mapped)) skipped++
                                     else sharedChanges[dest] = mapped
                                 }
                             }
                             skipped += settings.widgets.size - widgetMapping.size
                         }
-                        preferences.applyPortableChanges(sharedChanges)
-                        tasksPreferences.applyPortableChanges(storeChanges)
+                        if (sharedChanges.isNotEmpty()) preferences.applyPortableChanges(sharedChanges)
+                        if (storeChanges.isNotEmpty()) tasksPreferences.applyPortableChanges(storeChanges)
                         (sharedChanges["theme_launcher"] as? Int)?.let { index ->
                             val aliases = ThemeColor.LAUNCHERS.map {
                                 ComponentName(context, "com.todoroo.astrid.activity.TaskListActivity" + it)

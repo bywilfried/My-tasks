@@ -41,6 +41,49 @@ internal object PortablePolicy {
         "widget-spacing-dp-", "widget-header-spacing-dp-", "widget-header-font-size-", "widget_tag_group_font_size",
         "widget_tag_group_padding", "widget_tag_group_color", "widget_show_empty_tag_groups", "widget_empty_tag_group_selection",
     )
+    private val intKeys = setOf(
+        "completed_mode", "date_shortcut_afternoon", "date_shortcut_evening", "date_shortcut_morning",
+        "date_shortcut_night", "font_size_v2", "group_mode", "notif_qend_new",
+        "notif_qstart_new", "reminder_time_new", "row_padding", "sort_mode",
+        "subtask_mode", "tag_group_font_size", "tag_group_padding", "theme_color",
+        "theme_color_night", "theme_launcher", "theme_style", "widget-color-",
+        "widget-color-v2", "widget-empty-space-opacity-", "widget-font-size-", "widget-group-",
+        "widget-header-font-size-", "widget-header-opacity-", "widget-header-spacing-dp-", "widget-opacity-v3-",
+        "widget-sort-v2-", "widget-spacing-dp-", "widget-theme-v2-", "widget_tag_group_font_size",
+        "widget_tag_group_padding",
+    )
+    private val stringKeys = setOf(
+        "badge_list", "beast_mode_order_v6", "chip_appearance", "default_list",
+        "default_location", "default_recurrence", "default_recurrence_from", "default_remote_list",
+        "default_tags", "empty_tag_group_selection", "notif_swipe_to_snooze_time_minutes", "p_def_hide",
+        "p_def_imp", "p_def_location_reminders", "p_def_urg", "p_location_update_interval",
+        "picker_mode_date", "picker_mode_time", "rmd_default_reminder_mode", "widget-due-date-position-",
+        "widget-header-spacing-", "widget-id-", "widget-spacing-", "widget_empty_tag_group_selection",
+    )
+    private val setKeys = setOf(
+        "p_def_reminders_v2", "p_default_alarms",
+    )
+
+    fun sharedValue(key: String, value: Any): Boolean =
+        key in sharedKeys && expectedValue(key, value)
+
+    fun widgetValue(key: String, value: Any): Boolean =
+        key in widgetKeys && expectedValue(key, value)
+
+    private fun expectedValue(key: String, value: Any): Boolean = when (key) {
+        in intKeys -> value is Int && when (key) {
+            "font_size_v2", "widget-font-size-" -> value in 8..64
+            "tag_group_font_size", "widget_tag_group_font_size", "widget-header-font-size-" -> value in 10..32
+            "tag_group_padding", "widget_tag_group_padding" -> value in 0..16
+            "widget-opacity-v3-", "widget-header-opacity-", "widget-empty-space-opacity-" -> value in 0..100
+            "widget-spacing-dp-", "widget-header-spacing-dp-" -> value in 0..24
+            else -> true
+        }
+        in stringKeys -> value is String
+        in setKeys -> value is Set<*> && value.all { it is String }
+        else -> value is Boolean
+    }
+
     private val sorting = setOf(
         "sort_mode", "group_mode", "completed_mode", "subtask_mode", "manual_sort",
         "astrid_sort", "sort_ascending", "group_ascending", "completed_ascending",
