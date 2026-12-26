@@ -94,7 +94,7 @@ internal class PortableBackupService @Inject constructor(
             // versions of the portable format. Historical JSON uses the existing importer.
             it.data?.let { root ->
                 val version = root["version"]?.jsonPrimitive?.intOrNull
-                require(version != null && version in TasksJsonImporter.DIRTY_FLAG_VERSION..BuildConfig.VERSION_CODE)
+                require(version != null && version in 151602..BuildConfig.VERSION_CODE)
                 require(root["data"]?.jsonObject?.containsKey("tasks") == true)
             }
         }
@@ -127,7 +127,15 @@ internal class PortableBackupService @Inject constructor(
                 PortableValues.from(shared),
                 PortableValues.from(store),
                 templates,
-                filterDao.getFilters().mapNotNull { f -> f.title?.let { f.id to it } }.toMap(),
+                customFilters = filterDao.getFilters().mapNotNull { f -> f.title?.let { f.id to it } }.toMap(),
+                tagNames = tagDataDao.getAll().mapNotNull { tag ->
+                    val id = tag.remoteId
+                    val name = tag.name
+                    if (id != null && name != null) id to name else null
+                }.toMap(),
+                listKeys = caldavDao.getCalendars().mapNotNull { calendar ->
+                    calendar.uuid?.let { calendar.filterPreferencesKey() to it }
+                }.toMap(),
             )
         } else null
         return PortableBackup(timestamp = System.currentTimeMillis(), data = root, settings = config)
@@ -184,7 +192,13 @@ internal class PortableBackupService @Inject constructor(
                             result = importer.importTasks(context, { bytes.inputStream() }, strict = true, restorePreferences = false)
                         }
                         if (settings != null) {
-                            val tags = tagDataDao.getAll().mapNotNull { it.remoteId }.toSet()
+                            val targetTags = tagDataDao.getAll()
+                            val tags = targetTags.mapNotNull { it.remoteId }.toSet()
+                            fun remapTag(id: String): String? {
+                                if (id in tags || id == EmptyTagGroupSelection.UNTAGGED || id == "*") return id
+                                val name = settings.tagNames[id] ?: return null
+                                return targetTags.filter { it.name == name }.singleOrNull()?.remoteId
+                            }
                             val places = locationDao.getPlaces().mapNotNull { it.uid }.toSet()
                             val calendars = caldavDao.getCalendars()
                             val filterKeys = calendars.map { it.filterPreferencesKey() }.toSet() +
@@ -195,12 +209,16 @@ internal class PortableBackupService @Inject constructor(
                                     val source = value.substringAfter("1:").toLongOrNull() ?: return null
                                     val title = settings.customFilters[source] ?: return null
                                     filterDao.getByName(title)?.let { "1:${it.id}" } ?: return null
+                                } else if (value.startsWith("2:")) {
+                                    remapTag(value.substringAfter("2:"))?.let { "2:$it" } ?: return null
                                 } else value
                                 return mapped.takeIf { codec.decode(it) != null }
                             }
-                            fun validTagSelection(value: Any): Boolean =
-                                value is String && value.split(',').filter { it.isNotBlank() }
-                                    .all { it in tags || it == EmptyTagGroupSelection.UNTAGGED || it == "*" }
+                            fun remapTagSelection(value: Any): String? {
+                                if (value !is String) return null
+                                return value.split(',').filter { it.isNotBlank() }
+                                    .map { remapTag(it) ?: return null }.distinct().joinToString(",")
+                            }
                             if (importSettings) {
                                 val sharedValues = settings.shared.values()
                                 if ("empty_tag_group_selection" !in sharedValues && "empty_tag_group_selection" in oldShared) {
@@ -221,7 +239,7 @@ internal class PortableBackupService @Inject constructor(
                                     val mapped = if (key in setOf("default_list", "badge_list", "default_remote_list")) {
                                         (value as? String)?.let { remapFilter(it) }
                                     } else if (key in setOf("default_tags", "empty_tag_group_selection")) {
-                                        value.takeIf(::validTagSelection)
+                                        remapTagSelection(value)
                                     } else if (key == "default_location") {
                                         value.takeIf { it is String && it in places }
                                     } else value
@@ -238,13 +256,25 @@ internal class PortableBackupService @Inject constructor(
                                         val title = custom.groupValues[1].toLongOrNull()?.let { settings.customFilters[it] }
                                         val target = title?.let { filterDao.getByName(it) }
                                         target?.let { "filter_sort_custom_${it.id}_${custom.groupValues[2]}" }
+                                    } else if (key.startsWith("filter_sort_tag_")) {
+                                        val source = settings.tagNames.keys.sortedByDescending { it.length }
+                                            .firstOrNull { key.startsWith("filter_sort_tag_${it}_") }
+                                        if (source == null) key else remapTag(source)?.let {
+                                            "filter_sort_tag_${it}_" + key.removePrefix("filter_sort_tag_${source}_")
+                                        }
+                                    } else if (key.startsWith("filter_sort_list_")) {
+                                        val source = settings.listKeys.keys.sortedByDescending { it.length }
+                                            .firstOrNull { key.startsWith("filter_sort_${it}_") }
+                                        if (source == null) key else calendars.singleOrNull { it.uuid == settings.listKeys[source] }
+                                            ?.let { "filter_sort_${it.filterPreferencesKey()}_" + key.removePrefix("filter_sort_${source}_") }
                                     } else key
                                     val hasTarget = dest != null && (!dest.startsWith("filter_sort_") ||
                                         dest.startsWith("filter_sort_builtin_") ||
                                         filterKeys.any { dest.startsWith("filter_sort_${it}_") })
-                                    if (!hasTarget || dest == null || !compatible(oldStore[dest], value) ||
-                                        (dest.endsWith("empty_tag_group_selection") && !validTagSelection(value))) skipped++
-                                    else storeChanges[dest] = value
+                                    val mapped = if (dest?.endsWith("empty_tag_group_selection") == true)
+                                        remapTagSelection(value) else value
+                                    if (!hasTarget || dest == null || mapped == null || !compatible(oldStore[dest], mapped)) skipped++
+                                    else storeChanges[dest] = mapped
                                 }
                             }
                             for ((source, target) in widgetMapping) {
@@ -254,7 +284,7 @@ internal class PortableBackupService @Inject constructor(
                                 for ((key, value) in template) {
                                     val dest = key + target
                                     val mapped = if (key == "widget-id-") (value as? String)?.let { remapFilter(it) }
-                                    else if (key == "widget_empty_tag_group_selection") value.takeIf(::validTagSelection)
+                                    else if (key == "widget_empty_tag_group_selection") remapTagSelection(value)
                                     else value
                                     if (mapped == null || !PortablePolicy.widgetValue(key, mapped) ||
                                         !compatible(oldShared[dest], mapped)) skipped++

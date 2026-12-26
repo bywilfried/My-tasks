@@ -33,6 +33,8 @@ internal data class PortableSettings(
     val dataStore: PortableValues = PortableValues(),
     val widgets: Map<Int, PortableWidget> = emptyMap(),
     val customFilters: Map<Long, String> = emptyMap(),
+    val tagNames: Map<String, String> = emptyMap(),
+    val listKeys: Map<String, String> = emptyMap(),
 )
 
 @Serializable

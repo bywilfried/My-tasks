@@ -1,5 +1,7 @@
 package org.tasks.backup
 
+import android.net.Uri
+import java.io.File
 import com.natpryce.makeiteasy.MakeItEasy.with
 import com.todoroo.astrid.service.Upgrade_15_13
 import com.todoroo.astrid.service.Upgrade_15_14_1
@@ -131,6 +133,27 @@ class TasksJsonImporterTest : InjectingTestCase() {
             )
         )
         return task
+    }
+
+    @Test
+    fun portableFilesRoundTripThroughAndroidContentResolver() = runBlocking {
+        setupAccount("acc-1")
+        setupCalendar("acc-1", "cal-1")
+        setupTask("portable file", "cal-1", "remote-1")
+        val file = File.createTempFile("portable-test", ".json", context.cacheDir)
+        try {
+            val uri = Uri.fromFile(file)
+            portableBackup.export(uri, data = true, settings = true)
+            val backup = portableBackup.read(uri)
+            assertEquals(1, backup.data!!.getValue("data").jsonObject.getValue("tasks").jsonArray.size)
+            assertTrue(backup.settings != null)
+            portableBackup.export(uri, data = false, settings = true)
+            assertNull(portableBackup.read(uri).data)
+            portableBackup.export(uri, data = true, settings = false)
+            assertNull(portableBackup.read(uri).settings)
+        } finally {
+            file.delete()
+        }
     }
 
     @Test

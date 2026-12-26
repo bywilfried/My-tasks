@@ -81,6 +81,10 @@ jobs:
           path: app/build/reports/lint-results-*
 
   backup-instrumentation:
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [30, 31, 32, 33, 34, 35, 36, 37]
     if: github.ref == 'refs/heads/feature/import-export'
     runs-on: ubuntu-latest
     steps:
@@ -91,10 +95,10 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Run backup tests (Android 11)
+      - name: Run backup tests (API ${{ matrix.api-level }})
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 30
+          api-level: ${{ matrix.api-level }}
           arch: x86_64
           target: google_apis
           force-avd-creation: false
@@ -104,5 +108,5 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: backup-instrumentation-reports
+          name: backup-instrumentation-reports-api-${{ matrix.api-level }}
           path: app/build/reports/androidTests/**
