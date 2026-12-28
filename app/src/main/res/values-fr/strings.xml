@@ -349,7 +349,7 @@
     <string name="snackbar_tasks_completed">%d tâches terminées</string>
     <string name="custom_filter_has_reminder">A un rappel</string>
     <string name="dismiss">Rejeter</string>
-    <string name="customize_edit_screen_summary">Réorganiser ou supprimer des champs</string>
+    <string name="customize_edit_screen_summary">Réorganiser ou masquer des champs</string>
     <string name="hint_customize_edit_body">Vous pouvez personnaliser cet écran en réorganisant ou en supprimant des champs</string>
     <string name="hint_customize_edit_title">Trop d\'informations \?</string>
     <string name="TEA_creation_date">Date de création</string>
@@ -401,4 +401,9 @@
     <string name="write_permission_label">Modifier les tâches</string>
     <string name="shortcut_creation_failed">Impossible d\'ajouter un raccourci</string>
     <string name="syncing_tasks">Synchronisation des tâches</string>
+  <string name="edit_fields_visible">Champs affichés</string>
+  <string name="edit_fields_hidden">Champs masqués</string>
+  <string name="edit_field_show">Afficher le champ</string>
+  <string name="edit_field_hide">Masquer le champ</string>
+  <string name="edit_field_reorder">Réorganiser le champ</string>
 </resources>
