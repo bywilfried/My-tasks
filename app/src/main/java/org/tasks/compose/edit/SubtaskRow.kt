@@ -13,6 +13,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.ContentAlpha
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +35,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
+import org.tasks.compose.components.SymbolIcon
 import org.tasks.compose.CheckBox
 import org.tasks.compose.ClearButton
 import org.tasks.compose.DisabledText
@@ -50,9 +52,11 @@ import org.tasks.filters.CaldavFilter
 import org.tasks.tasklist.SectionedDataSource
 import org.tasks.tasklist.TasksResults
 import org.tasks.tasklist.UiItem
+import org.tasks.themes.TasksIcons
 import org.tasks.themes.TasksTheme
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.TEA_add_subtask
+import tasks.kmp.generated.resources.edit_task
 import tasks.kmp.generated.resources.subtasks_multilevel_google_task
 import tasks.kmp.generated.resources.subtasks_multilevel_microsoft
 
@@ -64,6 +68,7 @@ fun SubtaskRow(
     existingSubtasks: TasksResults,
     newSubtasks: List<Task>,
     openSubtask: (Task) -> Unit,
+    openNewSubtask: (Task) -> Unit,
     completeExistingSubtask: (Task, Boolean) -> Unit,
     completeNewSubtask: (Task) -> Unit,
     toggleSubtask: (Long, Boolean) -> Unit,
@@ -130,6 +135,7 @@ fun SubtaskRow(
                             addSubtask = addSubtask,
                             onComplete = completeNewSubtask,
                             onDelete = deleteSubtask,
+                            onEdit = openNewSubtask,
                         )
                     }
                     DisabledText(
@@ -151,6 +157,7 @@ fun NewSubtaskRow(
     addSubtask: () -> Unit,
     onComplete: (Task) -> Unit,
     onDelete: (Task) -> Unit,
+    onEdit: (Task) -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         CheckBox(
@@ -193,6 +200,15 @@ fun NewSubtaskRow(
             singleLine = false,
             maxLines = Int.MAX_VALUE,
         )
+        IconButton(onClick = { onEdit(subtask) }, enabled = text.isNotBlank()) {
+            SymbolIcon(
+                name = TasksIcons.EDIT,
+                contentDescription = stringResource(Res.string.edit_task),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                    alpha = if (text.isNotBlank()) 1f else ContentAlpha.disabled,
+                ),
+            )
+        }
         ClearButton { onDelete(subtask) }
         LaunchedEffect(Unit) {
             focusRequester.requestFocus()
@@ -253,6 +269,7 @@ fun NoSubtasks() {
             existingSubtasks = TasksResults.Results(SectionedDataSource()),
             newSubtasks = emptyList(),
             openSubtask = {},
+            openNewSubtask = {},
             completeExistingSubtask = { _, _ -> },
             completeNewSubtask = {},
             toggleSubtask = { _, _ -> },
@@ -301,6 +318,7 @@ fun SubtasksPreview() {
                 Task(),
             ),
             openSubtask = {},
+            openNewSubtask = {},
             completeExistingSubtask = { _, _ -> },
             completeNewSubtask = {},
             toggleSubtask = { _, _ -> },

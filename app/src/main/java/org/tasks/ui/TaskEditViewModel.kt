@@ -302,6 +302,15 @@ class TaskEditViewModel @Inject constructor(
         }
     }
 
+    // The classic editor replaces the parent editor when opening another task.
+    // Persist the draft through the normal parent save path so its list and parent ID are retained.
+    @MainThread
+    suspend fun saveNewSubtaskForEditing(subtask: Task): Task? {
+        val staged = _viewState.value.newSubtasks.firstOrNull { it === subtask } ?: return null
+        if (staged.title.isNullOrBlank() || !save()) return null
+        return taskDao.fetch(staged.id)
+    }
+
     @MainThread
     suspend fun save(): Boolean = withContext(NonCancellable) {
         if (cleared) {

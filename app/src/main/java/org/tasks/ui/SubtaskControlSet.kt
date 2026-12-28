@@ -12,6 +12,7 @@ import org.tasks.data.TaskSaver
 import org.tasks.service.TaskCompleter
 import com.todoroo.astrid.service.TaskCreator
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.tasks.R
 import org.tasks.analytics.Firebase
@@ -38,6 +39,7 @@ class SubtaskControlSet : TaskEditControlFragment() {
     @Inject lateinit var firebase: Firebase
 
     private val mainViewModel: MainActivityViewModel by activityViewModels()
+    private var openingNewSubtask: Job? = null
 
     @Composable
     override fun Content() {
@@ -60,6 +62,7 @@ class SubtaskControlSet : TaskEditControlFragment() {
             },
             newSubtasks = viewState.newSubtasks,
             openSubtask = this@SubtaskControlSet::openSubtask,
+            openNewSubtask = this@SubtaskControlSet::openNewSubtask,
             completeExistingSubtask = this@SubtaskControlSet::complete,
             toggleSubtask = this@SubtaskControlSet::toggleSubtask,
             addSubtask = {
@@ -85,6 +88,13 @@ class SubtaskControlSet : TaskEditControlFragment() {
 
     private fun openSubtask(task: Task) = lifecycleScope.launch {
         mainViewModel.setTask(task)
+    }
+
+    private fun openNewSubtask(task: Task) {
+        if (openingNewSubtask?.isActive == true) return
+        openingNewSubtask = lifecycleScope.launch {
+            viewModel.saveNewSubtaskForEditing(task)?.let(mainViewModel::setTask)
+        }
     }
 
     private fun toggleSubtask(taskId: Long, collapsed: Boolean) = lifecycleScope.launch {
