@@ -87,7 +87,7 @@ internal class TasksWidgetBuilder(
         }
     }
 
-    private fun buildHeader(section: AdapterSection): RemoteViews {
+    private fun buildHeader(section: AdapterSection, isFirstItem: Boolean): RemoteViews {
         val sortGroup = section.value
         val header: String? = if (filter.supportsSorting()) section.header else null
         val isTagHeader = SortHelper.isTagGroup(settings.groupMode) && section.value != SectionedDataSource.HEADER_COMPLETED
@@ -109,7 +109,7 @@ internal class TasksWidgetBuilder(
             val pad = if (isTagHeader) (settings.tagGroupPadding * density).roundToInt() else context.resources.getDimensionPixelSize(R.dimen.half_keyline_first)
             val horizontal = context.resources.getDimensionPixelSize(R.dimen.keyline_first)
             val rtl = context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
-            setViewPadding(R.id.row, 0, gap, 0, gap)
+            setViewPadding(R.id.row, 0, if (isFirstItem) 0 else gap, 0, gap)
             setViewPadding(R.id.header, if (rtl) 0 else horizontal, pad, if (rtl) horizontal else 0, pad)
             setViewPadding(R.id.arrow, if (rtl) horizontal else 0, pad, if (rtl) 0 else horizontal, pad)
             setInt(R.id.tag_header_content, "setBackgroundColor", background ?: if (isTagHeader) ColorUtils.setAlphaComponent(onSurface, 20) else Color.TRANSPARENT)
@@ -397,7 +397,7 @@ internal class TasksWidgetBuilder(
                 tasks.getItem(position).id
             }
             val view = if (isHeader) {
-                buildHeader(tasks.getSection(position))
+                buildHeader(tasks.getSection(position), isFirstItem = items.isEmpty())
             } else {
                 buildUpdate(tasks.getItem(position), dateFormatter, tasks.displayTitle(position), tasks.groupTagUuid(position))
             } ?: continue
