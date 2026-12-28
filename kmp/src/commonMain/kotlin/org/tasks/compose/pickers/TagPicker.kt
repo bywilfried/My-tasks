@@ -48,6 +48,7 @@ import org.tasks.themes.TasksIcons
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.enter_tag_name
 import tasks.kmp.generated.resources.new_tag
+import tasks.kmp.generated.resources.tag_settings
 
 @Composable
 fun TagPicker(
@@ -58,6 +59,7 @@ fun TagPicker(
     manageItemsTitle: String? = null,
     onManageItems: () -> Unit = {},
     standalonePage: Boolean = false,
+    onEditTag: ((TagData) -> Unit)? = null,
 ) {
     Box(
         modifier = Modifier
@@ -73,6 +75,7 @@ fun TagPicker(
                     viewModel = viewModel,
                     getTagIcon = getTagIcon,
                     getTagColor = getTagColor,
+                    onEditTag = onEditTag,
                 )
             }
             if (manageItemsTitle != null) {
@@ -139,6 +142,7 @@ private fun PickerBox(
     viewModel: TagPickerViewModel,
     getTagIcon: (TagData) -> String,
     getTagColor: (TagData) -> Color,
+    onEditTag: ((TagData) -> Unit)?,
 ) {
     val newItem: (String) -> Unit = {
         viewModel.viewModelScope.launch { viewModel.createNew(it); viewModel.search("") }
@@ -174,6 +178,15 @@ private fun PickerBox(
                     text = tag.name!!,
                     onClick = clickChecked
                 ) {
+                    if (onEditTag != null) {
+                        IconButton(onClick = { onEditTag(tag) }) {
+                            SymbolIcon(
+                                name = TasksIcons.EDIT,
+                                contentDescription = stringResource(Res.string.tag_settings),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                     TriStateCheckbox(
                         modifier = Modifier.padding(horizontal = 6.dp),
                         state = checked.value,

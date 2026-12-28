@@ -3,12 +3,14 @@ package org.tasks.tags
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
+import android.os.Parcelable
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.tasks.Strings
 import org.tasks.R
+import org.tasks.activities.TagSettingsActivity
 import org.tasks.compose.FullScreenPage
 import org.tasks.compose.pickers.TagPicker
 import org.tasks.data.entity.TagData
@@ -25,6 +27,11 @@ class TagPickerActivity : ThemedInjectingAppCompatActivity() {
     private val viewModel: TagPickerHiltViewModel by viewModels()
     private val manageTags = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) {
         viewModel.refreshAfterManagement()
+    }
+    private val editTag = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            viewModel.refreshAfterManagement()
+        }
     }
     private var taskIds: ArrayList<Long>? = null
 
@@ -62,6 +69,12 @@ class TagPickerActivity : ThemedInjectingAppCompatActivity() {
                         getTagColor = viewModel::getColor,
                         manageItemsTitle = getString(R.string.manage_drawer_items),
                         standalonePage = true,
+                        onEditTag = { tag ->
+                            editTag.launch(
+                                Intent(this@TagPickerActivity, TagSettingsActivity::class.java)
+                                    .putExtra(TagSettingsActivity.EXTRA_TAG_DATA, tag as Parcelable)
+                            )
+                        },
                         onManageItems = {
                             manageTags.launch(Intent(this@TagPickerActivity, org.tasks.activities.NavigationDrawerCustomization::class.java))
                         },
