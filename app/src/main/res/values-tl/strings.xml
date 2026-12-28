@@ -18,4 +18,10 @@
     <string name="location_departed">Umalis %s</string>
     <string name="ok">OK</string>
     <string name="cancel">Kanselahin</string>
+    <string name="customize_edit_screen_summary">Ayusin muli o itago ang mga field</string>
+    <string name="edit_fields_visible">Mga nakikitang field</string>
+    <string name="edit_fields_hidden">Mga nakatagong field</string>
+    <string name="edit_field_show">Ipakita ang field</string>
+    <string name="edit_field_hide">Itago ang field</string>
+    <string name="edit_field_reorder">Ayusin muli ang field</string>
 </resources>

@@ -197,7 +197,7 @@
     <string name="subtasks">زیرکارها</string>
     <string name="header_spacing">فاصله گذاری</string>
     <string name="customize_edit_screen">سفارشی‌سازی صفحه ویرایش</string>
-    <string name="customize_edit_screen_summary">مرتب‌سازی یا حذف فیلدها</string>
+    <string name="customize_edit_screen_summary">تغییر ترتیب یا پنهان کردن فیلدها</string>
     <string name="add_location">افزودن مکان</string>
     <string name="geofence_radius">شعاع محدوده جغرافیایی</string>
     <string name="location_radius_meters">%s متر</string>
@@ -252,4 +252,9 @@
     <string name="help">راهنما</string>
     <string name="pro_dashclock_extension">افزونه DashClock</string>
     <string name="logout">خروج</string>
+    <string name="edit_fields_visible">فیلدهای قابل مشاهده</string>
+    <string name="edit_fields_hidden">فیلدهای پنهان</string>
+    <string name="edit_field_show">نمایش فیلد</string>
+    <string name="edit_field_hide">پنهان کردن فیلد</string>
+    <string name="edit_field_reorder">تغییر ترتیب فیلد</string>
 </resources>

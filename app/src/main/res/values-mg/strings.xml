@@ -21,4 +21,10 @@
     <string name="tomorrow">Rahampitso</string>
     <string name="TLA_no_items">Tsy Mbola misy Asa ato</string>
     <string name="TLA_menu_sort">Alamina</string>
+    <string name="customize_edit_screen_summary">Alamino indray na afeno ny saha</string>
+    <string name="edit_fields_visible">Saha hita maso</string>
+    <string name="edit_fields_hidden">Saha nafenina</string>
+    <string name="edit_field_show">Asehoy ny saha</string>
+    <string name="edit_field_hide">Afeno ny saha</string>
+    <string name="edit_field_reorder">Alamino indray ny saha</string>
 </resources>

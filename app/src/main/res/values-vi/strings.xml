@@ -341,7 +341,7 @@
     <string name="custom_filter_has_reminder">Có lời nhắc</string>
     <string name="snackbar_task_completed">Công việc đã hoàn tất</string>
     <string name="snackbar_tasks_completed">%d công việc đã hoàn tất</string>
-    <string name="customize_edit_screen_summary">Sắp xếp lại hoặc xóa các trường</string>
+    <string name="customize_edit_screen_summary">Sắp xếp lại hoặc ẩn các trường</string>
     <string name="dismiss">Bỏ qua</string>
     <string name="hint_customize_edit_title">Quá nhiều thông tin\?</string>
     <string name="hint_customize_edit_body">Bạn có thể tùy biến màn hình này bằng cách sắp xếp lại hoặc xóa các trường</string>
@@ -351,4 +351,9 @@
     <string name="change_priority">Thay đổi mức độ ưu tiên</string>
     <string name="app_settings">Cài đặt ứng dụng</string>
     <string name="customize_drawer">Tùy chỉnh ngăn kéo</string>
+    <string name="edit_fields_visible">Các trường hiển thị</string>
+    <string name="edit_fields_hidden">Các trường bị ẩn</string>
+    <string name="edit_field_show">Hiện trường</string>
+    <string name="edit_field_hide">Ẩn trường</string>
+    <string name="edit_field_reorder">Sắp xếp lại trường</string>
 </resources>

@@ -342,7 +342,7 @@
     <string name="snackbar_task_completed">Görev tamamlandı</string>
     <string name="snackbar_tasks_completed">%d görev tamamlandı</string>
     <string name="custom_filter_has_reminder">Anımsatıcılı</string>
-    <string name="customize_edit_screen_summary">Alanları yeniden düzenle veya kaldır</string>
+    <string name="customize_edit_screen_summary">Alanları yeniden düzenle veya gizle</string>
     <string name="dismiss">Kapat</string>
     <string name="hint_customize_edit_title">Çok bilgi mi var\?</string>
     <string name="hint_customize_edit_body">Alanları yeniden düzenleyerek veya kaldırarak bu ekranı özelleştirebilirsiniz</string>
@@ -395,4 +395,9 @@
     <string name="permission_write_tasks">Görevlerinizi, listelerinizi, etiketlerinizi ve konumlarınızı ekleyin, değiştirin ve silin</string>
     <string name="shortcut_creation_failed">Kısayol eklenemedi</string>
     <string name="syncing_tasks">Görevler eşzamanlanıyor</string>
+    <string name="edit_fields_visible">Görünür alanlar</string>
+    <string name="edit_fields_hidden">Gizli alanlar</string>
+    <string name="edit_field_show">Alanı göster</string>
+    <string name="edit_field_hide">Alanı gizle</string>
+    <string name="edit_field_reorder">Alanı yeniden düzenle</string>
 </resources>

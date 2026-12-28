@@ -341,7 +341,7 @@
     <string name="hint_customize_edit_body">필드 순서를 변경하거나 삭제하실 수 있습니다</string>
     <string name="custom_filter_has_reminder">알림 있음</string>
     <string name="snackbar_tasks_completed">%d 할일 완료</string>
-    <string name="customize_edit_screen_summary">필드 순서 변경 또는 삭제</string>
+    <string name="customize_edit_screen_summary">필드 순서 변경 또는 숨기기</string>
     <string name="sort_completion_group">%s 완료</string>
     <string name="dismiss">닫기</string>
     <string name="hint_customize_edit_title">정보가 너무 많은가요\?</string>
@@ -394,4 +394,9 @@
     <string name="p_per_list_sort">per_list_sort</string>
     <string name="shortcut_creation_failed">바로가기 추가 실패</string>
     <string name="syncing_tasks">할일 동기화 중</string>
+    <string name="edit_fields_visible">표시되는 필드</string>
+    <string name="edit_fields_hidden">숨겨진 필드</string>
+    <string name="edit_field_show">필드 표시</string>
+    <string name="edit_field_hide">필드 숨기기</string>
+    <string name="edit_field_reorder">필드 순서 변경</string>
 </resources>

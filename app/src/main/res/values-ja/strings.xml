@@ -294,7 +294,7 @@
     <string name="chips">チップ</string>
     <string name="now">現在</string>
     <string name="app_password">アプリパスワード</string>
-    <string name="customize_edit_screen_summary">フィールドの並び替えや削除</string>
+    <string name="customize_edit_screen_summary">フィールドの並べ替えや非表示</string>
     <string name="widget_due_date_below_title">タイトルの下</string>
     <string name="widget_due_date_after_title">タイトルの後ろ</string>
     <string name="documentation">ドキュメント</string>
@@ -394,4 +394,9 @@
     <string name="syncing_tasks">タスクを同期中</string>
     <string name="permission_write_tasks">タスク、リスト、タグ、places を追加、編集、削除する</string>
     <string name="shortcut_creation_failed">ショートカットを追加できません</string>
+    <string name="edit_fields_visible">表示するフィールド</string>
+    <string name="edit_fields_hidden">非表示のフィールド</string>
+    <string name="edit_field_show">フィールドを表示</string>
+    <string name="edit_field_hide">フィールドを非表示</string>
+    <string name="edit_field_reorder">フィールドを並べ替え</string>
 </resources>

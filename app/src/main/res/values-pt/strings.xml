@@ -343,7 +343,7 @@
     <string name="snackbar_task_completed">Tarefa terminada</string>
     <string name="snackbar_tasks_completed">%d tarefas terminadas</string>
     <string name="custom_filter_has_reminder">Tem lembrete</string>
-    <string name="customize_edit_screen_summary">Reorganizar ou remover campos</string>
+    <string name="customize_edit_screen_summary">Reorganizar ou ocultar campos</string>
     <string name="hint_customize_edit_title">Demasiada informação\?</string>
     <string name="hint_customize_edit_body">Pode personalizar este ecrã reorganizando ou removendo campos</string>
     <string name="dismiss">Dispensar</string>
@@ -391,4 +391,9 @@
     <string name="accept">Aceitar</string>
     <string name="exit">Sair</string>
     <string name="read_more">Ler mais</string>
+    <string name="edit_fields_visible">Campos visíveis</string>
+    <string name="edit_fields_hidden">Campos ocultos</string>
+    <string name="edit_field_show">Mostrar campo</string>
+    <string name="edit_field_hide">Ocultar campo</string>
+    <string name="edit_field_reorder">Reordenar campo</string>
 </resources>

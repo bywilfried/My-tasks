@@ -260,7 +260,7 @@
     <string name="subtasks">Podúlohy</string>
     <string name="filter_criteria_unstarted">Nespustené</string>
     <string name="opacity_footer">Priehľadnosť päty</string>
-    <string name="customize_edit_screen_summary">Preorganizujte alebo odstráňte polia</string>
+    <string name="customize_edit_screen_summary">Zmeňte poradie alebo skryte polia</string>
     <string name="always_display_full_date">Zobraziť celý dátum</string>
     <string name="CFC_startBefore_name">Spustenie pred…</string>
     <string name="no_start_date">Bez dátumu spustenia</string>
@@ -381,4 +381,9 @@
     <string name="multiline_title_off">Pre uloženie úlohy kliknite na Hotovo</string>
     <string name="banner_app_updated_title">Aplikácia bola aktualizovaná</string>
     <string name="banner_app_updated_description">Aplikácia Tasks bola práve aktualizovaná na verziu %s. Chcete vidieť zoznam noviniek?</string>
+    <string name="edit_fields_visible">Viditeľné polia</string>
+    <string name="edit_fields_hidden">Skryté polia</string>
+    <string name="edit_field_show">Zobraziť pole</string>
+    <string name="edit_field_hide">Skryť pole</string>
+    <string name="edit_field_reorder">Zmeniť poradie poľa</string>
 </resources>

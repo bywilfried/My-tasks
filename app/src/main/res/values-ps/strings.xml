@@ -1,2 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="customize_edit_screen_summary">د ډګرونو ترتیب بدل کړئ یا یې پټ کړئ</string>
+    <string name="edit_fields_visible">ښکاره ډګرونه</string>
+    <string name="edit_fields_hidden">پټ ډګرونه</string>
+    <string name="edit_field_show">ډګر ښکاره کړئ</string>
+    <string name="edit_field_hide">ډګر پټ کړئ</string>
+    <string name="edit_field_reorder">د ډګر ترتیب بدل کړئ</string>
+</resources>

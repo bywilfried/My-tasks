@@ -88,4 +88,10 @@
     <string name="tomorrow">Jutri</string>
     <string name="ok">V redu</string>
     <string name="cancel">Prekliči</string>
+    <string name="customize_edit_screen_summary">Prerazporedite ali skrijte polja</string>
+    <string name="edit_fields_visible">Vidna polja</string>
+    <string name="edit_fields_hidden">Skrita polja</string>
+    <string name="edit_field_show">Prikaži polje</string>
+    <string name="edit_field_hide">Skrij polje</string>
+    <string name="edit_field_reorder">Prerazporedi polje</string>
 </resources>

@@ -25,4 +25,10 @@
     <string name="TEA_title_hint">ناوی ئەرک</string>
     <string name="SSD_sort_importance">بە گرنگی</string>
     <string name="SSD_sort_modified">بە کۆتا دەستکاری</string>
+    <string name="customize_edit_screen_summary">خانەکان ڕیزبەندی بکەرەوە یان بیشارەوە</string>
+    <string name="edit_fields_visible">خانە دیارەکان</string>
+    <string name="edit_fields_hidden">خانە شاراوەکان</string>
+    <string name="edit_field_show">خانەکە پیشان بدە</string>
+    <string name="edit_field_hide">خانەکە بشارەوە</string>
+    <string name="edit_field_reorder">ڕیزبەندیی خانەکە بگۆڕە</string>
 </resources>

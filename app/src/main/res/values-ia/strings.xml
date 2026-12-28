@@ -27,4 +27,10 @@
     <string name="sort_list">Per lista</string>
     <string name="SSD_sort_start">Per data de initio</string>
     <string name="read_permission_label">Permissiones de Tasks</string>
+    <string name="customize_edit_screen_summary">Reordinar o occultar campos</string>
+    <string name="edit_fields_visible">Campos visibile</string>
+    <string name="edit_fields_hidden">Campos occultate</string>
+    <string name="edit_field_show">Monstrar le campo</string>
+    <string name="edit_field_hide">Occultar le campo</string>
+    <string name="edit_field_reorder">Reordinar le campo</string>
 </resources>

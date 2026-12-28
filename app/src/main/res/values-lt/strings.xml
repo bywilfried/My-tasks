@@ -354,9 +354,14 @@
     <string name="custom_filter_has_reminder">Turi priminimą</string>
     <string name="completed">Įvykdyta</string>
     <string name="dismiss">Atsisakyti</string>
-    <string name="customize_edit_screen_summary">Pertvarkyti arba pašalinti laukus</string>
+    <string name="customize_edit_screen_summary">Pertvarkyti arba paslėpti laukus</string>
     <string name="TEA_creation_date">Sukūrimo data</string>
     <string name="sort_completion_group">Užbaigimas %s</string>
     <string name="snackbar_task_completed">Užduotis įvykdyta</string>
     <string name="snackbar_tasks_completed">%d užduotys įvykdytos</string>
+    <string name="edit_fields_visible">Matomi laukai</string>
+    <string name="edit_fields_hidden">Paslėpti laukai</string>
+    <string name="edit_field_show">Rodyti lauką</string>
+    <string name="edit_field_hide">Slėpti lauką</string>
+    <string name="edit_field_reorder">Pertvarkyti lauką</string>
 </resources>

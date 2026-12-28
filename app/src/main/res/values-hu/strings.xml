@@ -343,7 +343,7 @@
     <string name="snackbar_tasks_completed">%d feladat elvégezve</string>
     <string name="custom_filter_has_reminder">Emlékeztetővel rendelkezik</string>
     <string name="dismiss">Nyugtáz</string>
-    <string name="customize_edit_screen_summary">Mezők átrendezése vagy törlése</string>
+    <string name="customize_edit_screen_summary">Mezők átrendezése vagy elrejtése</string>
     <string name="hint_customize_edit_title">Túl sok információ\?</string>
     <string name="hint_customize_edit_body">Ez a képernyő a mezők átrendezésével vagy eltávolításával testre szabható</string>
     <string name="TEA_creation_date">Létrehozás dátuma</string>
@@ -393,4 +393,9 @@
     <string name="sort_options">Rendezési lehetőségek</string>
     <string name="write_permission_label">Feledat módosítása</string>
     <string name="permission_write_tasks">Feladatok, listák, címkék és helyek hozzáadása, módosítása vagy törlése</string>
+    <string name="edit_fields_visible">Látható mezők</string>
+    <string name="edit_fields_hidden">Rejtett mezők</string>
+    <string name="edit_field_show">Mező megjelenítése</string>
+    <string name="edit_field_hide">Mező elrejtése</string>
+    <string name="edit_field_reorder">Mező átrendezése</string>
 </resources>

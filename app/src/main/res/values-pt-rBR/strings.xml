@@ -348,7 +348,7 @@
     <string name="custom_filter_has_reminder">Tem lembrete</string>
     <string name="snackbar_task_completed">Tarefa completa</string>
     <string name="snackbar_tasks_completed">%d tarefas concluídas</string>
-    <string name="customize_edit_screen_summary">Reordenar ou remover campos</string>
+    <string name="customize_edit_screen_summary">Reordenar ou ocultar campos</string>
     <string name="dismiss">Dispensar</string>
     <string name="hint_customize_edit_title">Informação demais\?</string>
     <string name="hint_customize_edit_body">Você pode personalizar esta tela reordenamento ou removendo campos</string>
@@ -401,4 +401,9 @@
     <string name="write_permission_label">Modificar tarefas</string>
     <string name="shortcut_creation_failed">Não foi possível adicionar o atalho</string>
     <string name="syncing_tasks">Sincronização de tarefaa</string>
+    <string name="edit_fields_visible">Campos visíveis</string>
+    <string name="edit_fields_hidden">Campos ocultos</string>
+    <string name="edit_field_show">Mostrar campo</string>
+    <string name="edit_field_hide">Ocultar campo</string>
+    <string name="edit_field_reorder">Reordenar campo</string>
 </resources>

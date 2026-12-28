@@ -173,7 +173,7 @@
     <string name="header_spacing">Oraliq masofa</string>
     <string name="row_spacing">Qatorlar oralig‘i</string>
     <string name="customize_edit_screen">Tahrirlash ekranini sozlash</string>
-    <string name="customize_edit_screen_summary">Maydonlar tartibini o‘zgartirish yoki olib tashlash</string>
+    <string name="customize_edit_screen_summary">Maydonlar tartibini o‘zgartirish yoki ularni yashirish</string>
     <string name="add_location">Joylashuv qo‘shish</string>
     <string name="remove">Olib tashlash</string>
     <string name="geofence_radius">Geozona radiusi</string>
@@ -393,4 +393,9 @@
     <string name="button_learn_more">Batafsil ma’lumot oling</string>
     <string name="widget_view_more_tasks">Ko‘proq vazifalarni ko‘rish</string>
     <string name="read_more">Batafsil o‘qish</string>
+    <string name="edit_fields_visible">Ko‘rinadigan maydonlar</string>
+    <string name="edit_fields_hidden">Yashirilgan maydonlar</string>
+    <string name="edit_field_show">Maydonni ko‘rsatish</string>
+    <string name="edit_field_hide">Maydonni yashirish</string>
+    <string name="edit_field_reorder">Maydon tartibini o‘zgartirish</string>
 </resources>

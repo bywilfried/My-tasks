@@ -350,7 +350,12 @@
     <string name="ok">Ados</string>
     <string name="custom_filter_has_reminder">Oroigarria dauka</string>
     <string name="hint_customize_edit_body">Pantaila pertsonaliza dezakezu, eremuak berrantolatzen edo ezabatzen</string>
-    <string name="customize_edit_screen_summary">Eremuak berrantolatu edo kendu</string>
+    <string name="customize_edit_screen_summary">Eremuak berrantolatu edo ezkutatu</string>
     <string name="sort_completion_group">Osatu %s</string>
     <string name="TEA_creation_date">Sortze-data</string>
+    <string name="edit_fields_visible">Ikusgai dauden eremuak</string>
+    <string name="edit_fields_hidden">Ezkutatutako eremuak</string>
+    <string name="edit_field_show">Erakutsi eremua</string>
+    <string name="edit_field_hide">Ezkutatu eremua</string>
+    <string name="edit_field_reorder">Berrantolatu eremua</string>
 </resources>

@@ -28,4 +28,10 @@
 \n</string>
     <string name="ok">ঠিক আছে</string>
     <string name="cancel">বাতিল করুন</string>
+    <string name="customize_edit_screen_summary">ক্ষেত্রগুলোর ক্রম বদলান বা লুকান</string>
+    <string name="edit_fields_visible">দৃশ্যমান ক্ষেত্র</string>
+    <string name="edit_fields_hidden">লুকানো ক্ষেত্র</string>
+    <string name="edit_field_show">ক্ষেত্র দেখান</string>
+    <string name="edit_field_hide">ক্ষেত্র লুকান</string>
+    <string name="edit_field_reorder">ক্ষেত্রের ক্রম বদলান</string>
 </resources>

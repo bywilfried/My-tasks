@@ -342,7 +342,7 @@
     <string name="snackbar_task_completed">Taak voltooid</string>
     <string name="snackbar_tasks_completed">%d taken voltooid</string>
     <string name="custom_filter_has_reminder">Heeft herinnering</string>
-    <string name="customize_edit_screen_summary">Velden herschikken of verwijderen</string>
+    <string name="customize_edit_screen_summary">Velden herschikken of verbergen</string>
     <string name="dismiss">Afwijzen</string>
     <string name="hint_customize_edit_title">Teveel informatie\?</string>
     <string name="hint_customize_edit_body">Taakscherm aanpassen door velden te verschuiven of onderaan te verbergen</string>
@@ -395,4 +395,9 @@
     <string name="read_more">Meer informatie</string>
     <string name="syncing_tasks">Taken synchroniseren</string>
     <string name="shortcut_creation_failed">Snelkoppeling toevoegen mislukt</string>
+    <string name="edit_fields_visible">Zichtbare velden</string>
+    <string name="edit_fields_hidden">Verborgen velden</string>
+    <string name="edit_field_show">Veld weergeven</string>
+    <string name="edit_field_hide">Veld verbergen</string>
+    <string name="edit_field_reorder">Veld herschikken</string>
 </resources>

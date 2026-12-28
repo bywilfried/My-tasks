@@ -349,7 +349,7 @@
     <string name="snackbar_task_completed">Задача выполнена</string>
     <string name="snackbar_tasks_completed">%d задач выполнено</string>
     <string name="custom_filter_has_reminder">С напоминанием</string>
-    <string name="customize_edit_screen_summary">Переупорядочить или удалить поля</string>
+    <string name="customize_edit_screen_summary">Изменить порядок полей или скрыть их</string>
     <string name="dismiss">Отклонить</string>
     <string name="hint_customize_edit_title">Слишком много информации\?</string>
     <string name="hint_customize_edit_body">Вы можете настроить этот экран, переставляя или удаляя поля</string>
@@ -402,4 +402,9 @@
     <string name="read_more">Читать далее</string>
     <string name="syncing_tasks">Синхронизация задач</string>
     <string name="shortcut_creation_failed">Не удалось добавить ярлык</string>
+    <string name="edit_fields_visible">Видимые поля</string>
+    <string name="edit_fields_hidden">Скрытые поля</string>
+    <string name="edit_field_show">Показать поле</string>
+    <string name="edit_field_hide">Скрыть поле</string>
+    <string name="edit_field_reorder">Изменить порядок поля</string>
 </resources>

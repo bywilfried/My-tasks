@@ -81,4 +81,10 @@
     <string name="TEA_timer_est">ഏകദേശം %s</string>
     <string name="none">ഒന്നുമില്ല</string>
     <string name="EPr_show_task_edit_comments">ടാസ്‌ക് എഡിറ്റിൽ കമന്റുകൾ കാണിക്കുക</string>
+    <string name="customize_edit_screen_summary">ഫീൽഡുകളുടെ ക്രമം മാറ്റുക അല്ലെങ്കിൽ മറയ്ക്കുക</string>
+    <string name="edit_fields_visible">ദൃശ്യമാകുന്ന ഫീൽഡുകൾ</string>
+    <string name="edit_fields_hidden">മറച്ച ഫീൽഡുകൾ</string>
+    <string name="edit_field_show">ഫീൽഡ് കാണിക്കുക</string>
+    <string name="edit_field_hide">ഫീൽഡ് മറയ്ക്കുക</string>
+    <string name="edit_field_reorder">ഫീൽഡിന്റെ ക്രമം മാറ്റുക</string>
 </resources>

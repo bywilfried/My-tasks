@@ -338,7 +338,7 @@
     <string name="ok">சரி</string>
     <string name="cancel">ரத்துசெய்</string>
     <string name="TEA_creation_date">உருவாக்கும் தேதி</string>
-    <string name="customize_edit_screen_summary">புலங்களை மறுசீரமைக்க அல்லது அகற்றவும்</string>
+    <string name="customize_edit_screen_summary">புலங்களின் வரிசையை மாற்றவும் அல்லது மறைக்கவும்</string>
     <string name="no_app_found">இந்த கோரிக்கையை எந்த பயன்பாடும் கையாள முடியாது</string>
     <string name="badges_description">பணிகளின் துவக்க ஐகானில் பணி எண்ணிக்கையைக் காண்பி. அனைத்து துவக்கிகளும் பேட்ச்களை ஆதரிக்கவில்லை.</string>
     <string name="background_location_permission_required">பயன்பாடு மூடப்பட்டிருந்தாலும் அல்லது பயன்பாட்டில் இல்லாவிட்டாலும் கூட, இருப்பிட அடிப்படையிலான நினைவூட்டல்களை இயக்க பணிகள் இருப்பிடத் தரவை சேகரிக்கின்றன.</string>
@@ -376,4 +376,9 @@
     <string name="multiline_title_off">பணியைச் சேமிக்க முடிந்தது என்பதை அழுத்தவும்</string>
     <string name="banner_app_updated_description">பணிகள் இப்போதுதான் %s ஆகப் புதுப்பிக்கப்பட்டது. வெளியீட்டுக் குறிப்புகளைப் பார்க்க விரும்புகிறீர்களா?</string>
     <string name="delete_tasks_warning">%s நீக்கப்படும். இதை செயல்தவிர்க்க முடியாது!</string>
+    <string name="edit_fields_visible">காணக்கூடிய புலங்கள்</string>
+    <string name="edit_fields_hidden">மறைக்கப்பட்ட புலங்கள்</string>
+    <string name="edit_field_show">புலத்தைக் காட்டு</string>
+    <string name="edit_field_hide">புலத்தை மறை</string>
+    <string name="edit_field_reorder">புலத்தின் வரிசையை மாற்று</string>
 </resources>

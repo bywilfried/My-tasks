@@ -333,7 +333,7 @@
     <string name="widget_view_more_tasks">Εμφάνιση περισσότερων εργασιών</string>
     <string name="widget_show_checkboxes">Εμφάνιση πλαισίων ελέγχου (κουτάκια)</string>
     <string name="customize_edit_screen">Προσαρμογή οθόνης επεξεργασίας</string>
-    <string name="customize_edit_screen_summary">Αναδιάταξη ή κατάργηση πεδίων</string>
+    <string name="customize_edit_screen_summary">Αναδιάταξη ή απόκρυψη πεδίων</string>
     <string name="geofence_radius">Ακτίνα γεωφράγματος</string>
     <string name="location_radius_meters">%s μ</string>
     <string name="tags">Ετικέτες</string>
@@ -382,4 +382,9 @@
     <string name="write_permission_label">Επεξεργαστείτε τις εργασίες</string>
     <string name="sort_options">Επιλογές ταξινόμησης</string>
     <string name="banner_subscription_required_body">Πληρώστε όσο θέλετε για να αποκτήσετε πρόσβαση στον συγχρονισμό του %s.</string>
+    <string name="edit_fields_visible">Ορατά πεδία</string>
+    <string name="edit_fields_hidden">Κρυφά πεδία</string>
+    <string name="edit_field_show">Εμφάνιση πεδίου</string>
+    <string name="edit_field_hide">Απόκρυψη πεδίου</string>
+    <string name="edit_field_reorder">Αναδιάταξη πεδίου</string>
 </resources>

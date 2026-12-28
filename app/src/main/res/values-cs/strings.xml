@@ -344,7 +344,7 @@
     <string name="SSD_sort_start">Podle data zahájení</string>
     <string name="ok">OK</string>
     <string name="now">Nyní</string>
-    <string name="customize_edit_screen_summary">Přeuspořádejte nebo odstraňte pole</string>
+    <string name="customize_edit_screen_summary">Přeuspořádejte nebo skryjte pole</string>
     <string name="custom_filter_has_reminder">Má upomínku</string>
     <string name="snackbar_task_completed">Úkol splněn</string>
     <string name="completed">Splněný</string>
@@ -401,4 +401,9 @@
     <string name="syncing_tasks">Synchronizovaní úkolů</string>
     <string name="shortcut_creation_failed">Nebylo možné přidat zkratku</string>
     <string name="permission_write_tasks">Přidejte, změňte a odstraňte vaše úkoly, seznamy, štítky a místa</string>
+    <string name="edit_fields_visible">Zobrazená pole</string>
+    <string name="edit_fields_hidden">Skrytá pole</string>
+    <string name="edit_field_show">Zobrazit pole</string>
+    <string name="edit_field_hide">Skrýt pole</string>
+    <string name="edit_field_reorder">Změnit pořadí pole</string>
 </resources>

@@ -318,7 +318,7 @@
     <string name="delete_comment">comentario</string>
     <string name="comment">Comentario</string>
     <string name="yesterday">Onte</string>
-    <string name="customize_edit_screen_summary">Reorganizar ou eliminar campos</string>
+    <string name="customize_edit_screen_summary">Reorganizar ou agochar campos</string>
     <string name="change_priority">Cambiar prioridade</string>
     <string name="show_edit_screen_without_unlock">Mostrar pantalla de edición sen desbloquear</string>
     <string name="show_edit_screen_without_unlock_summary">Activa o uso do mosaico Configuración rápida sen desbloquear o dispositivo</string>
@@ -377,4 +377,9 @@
         <item quantity="one">%d semana</item>
         <item quantity="other">%d semanas</item>
     </plurals>
+    <string name="edit_fields_visible">Campos visibles</string>
+    <string name="edit_fields_hidden">Campos agochados</string>
+    <string name="edit_field_show">Amosar campo</string>
+    <string name="edit_field_hide">Agochar campo</string>
+    <string name="edit_field_reorder">Reorganizar campo</string>
 </resources>

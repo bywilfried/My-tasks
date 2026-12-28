@@ -349,7 +349,7 @@
     <string name="snackbar_tasks_completed">%d tareas completadas</string>
     <string name="custom_filter_has_reminder">Tiene recordatorio</string>
     <string name="dismiss">Descartar</string>
-    <string name="customize_edit_screen_summary">Reorganizar o quitar campos</string>
+    <string name="customize_edit_screen_summary">Reorganizar u ocultar campos</string>
     <string name="hint_customize_edit_title">¿Demasiada información\?</string>
     <string name="hint_customize_edit_body">Puede personalizar esta pantalla reorganizando o eliminando campos</string>
     <string name="sort_completion_group">Completar %s</string>
@@ -399,4 +399,9 @@
     <string name="permission_write_tasks">Añade, cambia y elimina tus tareas, listas, etiquetas y lugares</string>
     <string name="exit">Salir</string>
     <string name="write_permission_label">Modificar tareas</string>
+    <string name="edit_fields_visible">Campos visibles</string>
+    <string name="edit_fields_hidden">Campos ocultos</string>
+    <string name="edit_field_show">Mostrar campo</string>
+    <string name="edit_field_hide">Ocultar campo</string>
+    <string name="edit_field_reorder">Reorganizar campo</string>
 </resources>

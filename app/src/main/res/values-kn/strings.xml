@@ -40,4 +40,10 @@
     <string name="astrid_sort_order_summary">ಆಸ್ಟ್ರಿಡ್‌ನ ಹಸ್ತಚಾಲಿತ ವಿಂಗಡಣೆ ಮೋಡ್ ಅನ್ನು \'ನನ್ನ ಕಾರ್ಯಗಳು\', \'ಇಂದು\' ಮತ್ತು ಟ್ಯಾಗ್‌ಗಳಿಗೆ ಸಕ್ರಿಯಗೊಳಿಸಿ. ಈ ವಿಂಗಡಣೆ ಮೋಡ್ ಭವಿಷ್ಯದ ನವೀಕರಣದಲ್ಲಿ \'ನನ್ನ ಕ್ರಮ\'ದಿಂದ ಬದಲಾಯಿಸಲಾಗುತ್ತದೆ</string>
     <string name="FLA_new_filter">ಹೊಸ ಫಿಲ್ಟರ್ ರಚಿಸಿ</string>
     <string name="sort_list">ಪಟ್ಟಿಯಿಂದ</string>
+    <string name="customize_edit_screen_summary">ಕ್ಷೇತ್ರಗಳ ಕ್ರಮವನ್ನು ಬದಲಿಸಿ ಅಥವಾ ಮರೆಮಾಡಿ</string>
+    <string name="edit_fields_visible">ಕಾಣುವ ಕ್ಷೇತ್ರಗಳು</string>
+    <string name="edit_fields_hidden">ಮರೆಮಾಡಿದ ಕ್ಷೇತ್ರಗಳು</string>
+    <string name="edit_field_show">ಕ್ಷೇತ್ರವನ್ನು ತೋರಿಸಿ</string>
+    <string name="edit_field_hide">ಕ್ಷೇತ್ರವನ್ನು ಮರೆಮಾಡಿ</string>
+    <string name="edit_field_reorder">ಕ್ಷೇತ್ರದ ಕ್ರಮವನ್ನು ಬದಲಿಸಿ</string>
 </resources>

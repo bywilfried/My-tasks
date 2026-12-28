@@ -341,7 +341,7 @@
     <string name="snackbar_tasks_completed">完成了 %d 个任务</string>
     <string name="custom_filter_has_reminder">有提醒</string>
     <string name="dismiss">关闭</string>
-    <string name="customize_edit_screen_summary">重新安排或删除字段</string>
+    <string name="customize_edit_screen_summary">重新排列或隐藏字段</string>
     <string name="hint_customize_edit_title">信息太多？</string>
     <string name="hint_customize_edit_body">你可以重新安排或删除字段来定制此屏幕</string>
     <string name="TEA_creation_date">创建日期</string>
@@ -393,4 +393,9 @@
     <string name="permission_write_tasks">添加、更改和删除任务、清单、标签和地点</string>
     <string name="shortcut_creation_failed">无法添加快捷方式</string>
     <string name="syncing_tasks">同步任务</string>
+    <string name="edit_fields_visible">可见字段</string>
+    <string name="edit_fields_hidden">隐藏字段</string>
+    <string name="edit_field_show">显示字段</string>
+    <string name="edit_field_hide">隐藏字段</string>
+    <string name="edit_field_reorder">重新排列字段</string>
 </resources>

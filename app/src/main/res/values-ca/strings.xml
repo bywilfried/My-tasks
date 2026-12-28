@@ -226,7 +226,7 @@
     <string name="pick_from_gallery">Agafa de la galeria</string>
     <string name="pick_from_storage">Agafa del magatzem</string>
     <string name="show_edit_screen_without_unlock">Mostra la pantalla d\'edició sense desbloquejar</string>
-    <string name="customize_edit_screen_summary">Reorganitza o elimina camps</string>
+    <string name="customize_edit_screen_summary">Reorganitza o oculta camps</string>
     <string name="name_cannot_be_empty">El nom no pot ser buit</string>
     <string name="back_button_saves_task">El botó enrere guarda la tasca</string>
     <string name="add_location">Afegeix un lloc</string>
@@ -383,4 +383,9 @@
     <string name="sync_warning_google_tasks">No tots els detalls de la tasca es sincronitzen amb Google Tasks</string>
     <string name="button_learn_more">Més informació</string>
     <string name="widget_view_more_tasks">Mostreu més tasques</string>
+    <string name="edit_fields_visible">Camps visibles</string>
+    <string name="edit_fields_hidden">Camps ocults</string>
+    <string name="edit_field_show">Mostra el camp</string>
+    <string name="edit_field_hide">Oculta el camp</string>
+    <string name="edit_field_reorder">Reorganitza el camp</string>
 </resources>

@@ -42,4 +42,10 @@
     <string name="widget_show_menu">मेनु देखाउनुहोस्</string>
     <string name="BFE_Active">मेरा कार्यहरू</string>
     <string name="CFC_importance_text">प्राथमिकता कम्तिमा ?</string>
+    <string name="customize_edit_screen_summary">फिल्डहरूको क्रम बदल्नुहोस् वा लुकाउनुहोस्</string>
+    <string name="edit_fields_visible">देखिने फिल्डहरू</string>
+    <string name="edit_fields_hidden">लुकाइएका फिल्डहरू</string>
+    <string name="edit_field_show">फिल्ड देखाउनुहोस्</string>
+    <string name="edit_field_hide">फिल्ड लुकाउनुहोस्</string>
+    <string name="edit_field_reorder">फिल्डको क्रम बदल्नुहोस्</string>
 </resources>

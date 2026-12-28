@@ -1,2 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="customize_edit_screen_summary">Przeciep abo skryj pola</string>
+    <string name="edit_fields_visible">Widoczne pola</string>
+    <string name="edit_fields_hidden">Skryte pola</string>
+    <string name="edit_field_show">Pokoż pole</string>
+    <string name="edit_field_hide">Skryj pole</string>
+    <string name="edit_field_reorder">Zmień porzōndek pola</string>
+</resources>

@@ -147,7 +147,7 @@
     <string name="font_size">Величина фонта</string>
     <string name="header_spacing">Размак</string>
     <string name="row_spacing">Размак између редова</string>
-    <string name="customize_edit_screen_summary">Премести или обриши поља</string>
+    <string name="customize_edit_screen_summary">Промени редослед или сакриј поља</string>
     <string name="add_location">Додај локацију</string>
     <string name="remove">Избриши</string>
     <string name="tags">Тагови</string>
@@ -399,4 +399,9 @@
     <string name="per_list_sort_title">Сортирање листе</string>
     <string name="write_permission_label">Модификуј задатке</string>
     <string name="permission_write_tasks">Додај, промени и избриши своје задатке, листе, тагове и места</string>
+    <string name="edit_fields_visible">Видљива поља</string>
+    <string name="edit_fields_hidden">Скривена поља</string>
+    <string name="edit_field_show">Прикажи поље</string>
+    <string name="edit_field_hide">Сакриј поље</string>
+    <string name="edit_field_reorder">Промени редослед поља</string>
 </resources>

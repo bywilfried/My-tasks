@@ -350,7 +350,7 @@
     <string name="custom_filter_has_reminder">Ha un promemoria</string>
     <string name="dismiss">Ignora</string>
     <string name="hint_customize_edit_title">Troppe informazioni\?</string>
-    <string name="customize_edit_screen_summary">Riordina o rimuovi i campi</string>
+    <string name="customize_edit_screen_summary">Riordina o nascondi i campi</string>
     <string name="hint_customize_edit_body">Puoi personalizzare questa schermata riorganizzando o rimuovendo i campi</string>
     <string name="TEA_creation_date">Data di creazione</string>
     <string name="sort_completion_group">Completamento %s</string>
@@ -401,4 +401,9 @@
     <string name="permission_write_tasks">Aggiungi, modifica ed elimina attività, elenchi, tag e luoghi</string>
     <string name="shortcut_creation_failed">Impossibile aggiungere la scorciatoia</string>
     <string name="syncing_tasks">Sincronizza attività</string>
+    <string name="edit_fields_visible">Campi visibili</string>
+    <string name="edit_fields_hidden">Campi nascosti</string>
+    <string name="edit_field_show">Mostra campo</string>
+    <string name="edit_field_hide">Nascondi campo</string>
+    <string name="edit_field_reorder">Riordina campo</string>
 </resources>

@@ -169,7 +169,7 @@
     <string name="header_spacing">Espaciáu</string>
     <string name="row_spacing">Espaciáu de fila</string>
     <string name="customize_edit_screen">Personalizar pantalla d\'edición</string>
-    <string name="customize_edit_screen_summary">Reorganizar o desaniciar campos</string>
+    <string name="customize_edit_screen_summary">Reorganizar o esconder campos</string>
     <string name="add_location">Amestar allugamientu</string>
     <string name="remove">Desaniciar</string>
     <string name="geofence_radius">Radiu de la xeollende</string>
@@ -275,4 +275,9 @@
     <string name="decsync_selection_description">Sincronización basada en ficheros</string>
     <string name="davx5_selection_description">Sincroniza les tos xeres cola aplicación DAVx⁵</string>
     <string name="show_advanced_settings">Amosar axustes avanzaos</string>
+    <string name="edit_fields_visible">Campos visibles</string>
+    <string name="edit_fields_hidden">Campos escondíos</string>
+    <string name="edit_field_show">Amosar campu</string>
+    <string name="edit_field_hide">Esconder campu</string>
+    <string name="edit_field_reorder">Reorganizar campu</string>
 </resources>

@@ -2,4 +2,10 @@
 <resources>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
+    <string name="customize_edit_screen_summary">Rearrange or hide fields</string>
+    <string name="edit_fields_visible">Visible fields</string>
+    <string name="edit_fields_hidden">Hidden fields</string>
+    <string name="edit_field_show">Show field</string>
+    <string name="edit_field_hide">Hide field</string>
+    <string name="edit_field_reorder">Reorder field</string>
 </resources>

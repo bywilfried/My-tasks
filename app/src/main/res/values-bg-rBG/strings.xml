@@ -332,7 +332,7 @@
     <string name="privacy">Поверителност</string>
     <string name="snackbar_task_completed">Задачата е завършена</string>
     <string name="completed">Завършена</string>
-    <string name="customize_edit_screen_summary">Подреждане или премахване на полета</string>
+    <string name="customize_edit_screen_summary">Пренареждане или скриване на полета</string>
     <string name="compact">Компакт</string>
     <string name="authentication_required">Необходимо е удостоверяване</string>
     <string name="snackbar_tasks_completed">%d задачи са завършени</string>
@@ -395,4 +395,9 @@
     <string name="permission_write_tasks">Добавяне, промяна и премахване на задачи, списъци, етикети и места</string>
     <string name="syncing_tasks">Синхронизиране на задачите</string>
     <string name="shortcut_creation_failed">Грешка при добавяне на бърз достъп</string>
+    <string name="edit_fields_visible">Видими полета</string>
+    <string name="edit_fields_hidden">Скрити полета</string>
+    <string name="edit_field_show">Показване на поле</string>
+    <string name="edit_field_hide">Скриване на поле</string>
+    <string name="edit_field_reorder">Пренареждане на поле</string>
 </resources>

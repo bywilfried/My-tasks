@@ -12,4 +12,10 @@
     <string name="TVA_add_comment">Ližätä selitüxen</string>
     <string name="import_progress_read">Lugemine tehtävä %d…</string>
     <string name="TLA_menu_search">Eččo</string>
+    <string name="customize_edit_screen_summary">Muuta kenttien järjestez da peitä net</string>
+    <string name="edit_fields_visible">Nägyvät kentät</string>
+    <string name="edit_fields_hidden">Peitetyt kentät</string>
+    <string name="edit_field_show">Näytä kenttä</string>
+    <string name="edit_field_hide">Peitä kenttä</string>
+    <string name="edit_field_reorder">Muuta kentän järjestez</string>
 </resources>

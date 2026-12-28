@@ -8,7 +8,10 @@ An open-source Android task manager focused on flexible organization, customizab
 ## Features
 
 - Tasks, subtasks, recurring tasks and reminders.
+- Direct editing of newly created subtasks from the task editor and existing tags from the tag picker.
+- Material 3 task editor customization: reorder fields and show or hide them with visibility controls.
 - Lists, tags, filters and places.
+- Select locations on the map with a GPS-coordinate fallback if an address cannot be retrieved.
 - Three tag grouping modes for tasks and subtasks.
 - Configurable empty tag groups, independently for each list and widget.
 - Quick task creation directly inside tag groups.

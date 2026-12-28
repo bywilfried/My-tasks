@@ -290,7 +290,7 @@
     <string name="EPr_manage_delete_all_gcal">Kustuta kõikide ülesannete kalendrikirjed</string>
     <string name="comment">Kommentaar</string>
     <string name="TEA_timer_comment_started">alustas selle ülesande täitmist:</string>
-    <string name="customize_edit_screen_summary">Eemalda väljad või muuda nende järjekorda</string>
+    <string name="customize_edit_screen_summary">Muuda väljade järjekorda või peida need</string>
     <string name="date_shortcut_must_come_before">%1$s peab olema enne %2$s</string>
     <string name="date_shortcut_must_come_after">%1$s peab olema peale %2$s</string>
     <string name="delete_tag_confirmation">Kas kustutame %s?</string>
@@ -395,4 +395,9 @@
     <string name="permission_write_tasks">Lisa, muuda ja kustuta oma ülesandeid, loendeid, silte ja kohti</string>
     <string name="shortcut_creation_failed">Viite lisamine ei õnnestunud</string>
     <string name="syncing_tasks">Sünkroonin ülesandeid</string>
+    <string name="edit_fields_visible">Nähtavad väljad</string>
+    <string name="edit_fields_hidden">Peidetud väljad</string>
+    <string name="edit_field_show">Kuva väli</string>
+    <string name="edit_field_hide">Peida väli</string>
+    <string name="edit_field_reorder">Muuda välja järjekorda</string>
 </resources>

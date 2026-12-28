@@ -302,7 +302,7 @@
     <string name="repeats_plural_number_of_times">每%1$s重複，總共%2$d %3$s</string>
     <string name="badges">徽章</string>
     <string name="badges_description">在Tasks啓動圖標上顯示任務數，不是所有啓動器都支持。</string>
-    <string name="customize_edit_screen_summary">重新排列或移除欄位</string>
+    <string name="customize_edit_screen_summary">重新排列或隱藏欄位</string>
     <string name="TEA_creation_date">建立日期</string>
     <string name="decsync_selection_description">基於檔案的同步</string>
     <string name="hint_customize_edit_body">您可以透過重新排列或移除欄位來自訂此畫面</string>
@@ -381,4 +381,9 @@
     <string name="button_learn_more">深入了解</string>
     <string name="widget_view_more_tasks">檢視更多任務</string>
     <string name="banner_app_updated_title">應用程式已更新</string>
+    <string name="edit_fields_visible">顯示的欄位</string>
+    <string name="edit_fields_hidden">隱藏的欄位</string>
+    <string name="edit_field_show">顯示欄位</string>
+    <string name="edit_field_hide">隱藏欄位</string>
+    <string name="edit_field_reorder">重新排列欄位</string>
 </resources>

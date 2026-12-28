@@ -76,4 +76,10 @@
     <string name="EPr_manage_delete_completed_gcal">Выдаліць падзеі ў календары для выкананых заданняў</string>
     <string name="EPr_reset_preferences_warning">Налады будуць змененыя да пачатковых</string>
     <string name="EPr_delete_task_data">Выдаліць дадзеныя пра заданне</string>
+    <string name="customize_edit_screen_summary">Змяніць парадак палёў або схаваць іх</string>
+    <string name="edit_fields_visible">Бачныя палі</string>
+    <string name="edit_fields_hidden">Схаваныя палі</string>
+    <string name="edit_field_show">Паказаць поле</string>
+    <string name="edit_field_hide">Схаваць поле</string>
+    <string name="edit_field_reorder">Змяніць парадак поля</string>
 </resources>

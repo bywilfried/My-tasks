@@ -341,7 +341,7 @@
     <string name="snackbar_task_completed">Opgave fuldført</string>
     <string name="snackbar_tasks_completed">%d opgaver fuldført</string>
     <string name="custom_filter_has_reminder">Har påmindelse</string>
-    <string name="customize_edit_screen_summary">Omarranger eller fjern felter</string>
+    <string name="customize_edit_screen_summary">Omarranger eller skjul felter</string>
     <string name="completed">Fuldført</string>
     <string name="dismiss">Afvis</string>
     <string name="hint_customize_edit_title">For meget information\?</string>
@@ -395,4 +395,9 @@
     <string name="permission_write_tasks">Tilføj, ændr og slet dine opgaver, lister, tags og steder</string>
     <string name="shortcut_creation_failed">Genvejen kunne ikke tilføjes</string>
     <string name="syncing_tasks">Synkroniserer opgaver</string>
+    <string name="edit_fields_visible">Synlige felter</string>
+    <string name="edit_fields_hidden">Skjulte felter</string>
+    <string name="edit_field_show">Vis felt</string>
+    <string name="edit_field_hide">Skjul felt</string>
+    <string name="edit_field_reorder">Omarranger felt</string>
 </resources>

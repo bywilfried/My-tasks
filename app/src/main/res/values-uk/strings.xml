@@ -349,7 +349,7 @@
     <string name="snackbar_task_completed">Завдання виконано</string>
     <string name="snackbar_tasks_completed">%d завдань виконано</string>
     <string name="custom_filter_has_reminder">З нагадуванням</string>
-    <string name="customize_edit_screen_summary">Перевпорядкувати або вилучити поля</string>
+    <string name="customize_edit_screen_summary">Змінити порядок полів або приховати їх</string>
     <string name="dismiss">Відхилити</string>
     <string name="hint_customize_edit_title">Забагато інформації\?</string>
     <string name="hint_customize_edit_body">Ви можете налаштувати цей екран, змінивши порядок або прибравши поля</string>
@@ -401,4 +401,9 @@
     <string name="permission_write_tasks">Додавайте, змінюйте та видаляйте свої завдання, списки, мітки та місця</string>
     <string name="email_to_task">Е-лист до завдання</string>
     <string name="shortcut_creation_failed">Не вдалося додати ярлик застосунку</string>
+    <string name="edit_fields_visible">Видимі поля</string>
+    <string name="edit_fields_hidden">Приховані поля</string>
+    <string name="edit_field_show">Показати поле</string>
+    <string name="edit_field_hide">Приховати поле</string>
+    <string name="edit_field_reorder">Змінити порядок поля</string>
 </resources>

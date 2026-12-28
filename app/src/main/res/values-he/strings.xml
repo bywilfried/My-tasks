@@ -356,7 +356,7 @@
     <string name="snackbar_task_completed">המשימה הושלמה</string>
     <string name="enable_alarms_description">כדי להבטיח קבלת הודעה בזמן הנכון, יש להעניק הרשאה להגדרת התראות ותזכורות בהגדרות</string>
     <string name="sync_warning_microsoft_title">בנוגע לסנכרון Microsoft To Do</string>
-    <string name="customize_edit_screen_summary">יש לסדר מחדש או להסיר שדות</string>
+    <string name="customize_edit_screen_summary">סידור מחדש או הסתרה של שדות</string>
     <string name="donate_nag">נא לשקול להראות את תמיכתך באמצעות תרומה!</string>
     <string name="completed">הושלמו</string>
     <string name="banner_app_updated_title">היישום עודכן</string>
@@ -400,4 +400,9 @@
     <string name="sort_options">אפשרויות מיון</string>
     <string name="write_permission_label">שינוי משימות</string>
     <string name="permission_write_tasks">הוסף, שנה ומחק את המשימות שלך, רשימות, תגים ומקומות</string>
+    <string name="edit_fields_visible">שדות גלויים</string>
+    <string name="edit_fields_hidden">שדות מוסתרים</string>
+    <string name="edit_field_show">הצגת שדה</string>
+    <string name="edit_field_hide">הסתרת שדה</string>
+    <string name="edit_field_reorder">שינוי סדר השדה</string>
 </resources>

@@ -58,4 +58,10 @@
     <string name="day_before_due">မပြီးဆုံးမီတစ်ရက်အလို</string>
     <string name="TEA_control_hidden_section">----အမြဲတမ်းဝှက်ထားမည်----</string>
     <string name="TEA_control_files">ဖိုင်များ</string>
+    <string name="customize_edit_screen_summary">အချက်အလက်ကွက်များကို ပြန်စီပါ သို့မဟုတ် ဝှက်ပါ</string>
+    <string name="edit_fields_visible">မြင်ရသော အချက်အလက်ကွက်များ</string>
+    <string name="edit_fields_hidden">ဝှက်ထားသော အချက်အလက်ကွက်များ</string>
+    <string name="edit_field_show">အချက်အလက်ကွက်ကို ပြပါ</string>
+    <string name="edit_field_hide">အချက်အလက်ကွက်ကို ဝှက်ပါ</string>
+    <string name="edit_field_reorder">အချက်အလက်ကွက်ကို ပြန်စီပါ</string>
 </resources>

@@ -173,7 +173,7 @@
     <string name="header_spacing">Растојание</string>
     <string name="row_spacing">Растојание меѓу редовите</string>
     <string name="customize_edit_screen">Прилагоди екран за уредување</string>
-    <string name="customize_edit_screen_summary">Прередете или отстранете полиња</string>
+    <string name="customize_edit_screen_summary">Прередете или скријте полиња</string>
     <string name="add_location">Додај место</string>
     <string name="remove">Отстрани</string>
     <string name="geofence_radius">Радиус на геоограда</string>
@@ -394,4 +394,9 @@
     <string name="widget_view_more_tasks">Види повеќе задачи</string>
     <string name="read_more">Прочитај повеќе</string>
     <string name="shortcut_creation_failed">Кратенката не може да се додаде</string>
+    <string name="edit_fields_visible">Видливи полиња</string>
+    <string name="edit_fields_hidden">Скриени полиња</string>
+    <string name="edit_field_show">Прикажи поле</string>
+    <string name="edit_field_hide">Скриј поле</string>
+    <string name="edit_field_reorder">Пререди поле</string>
 </resources>

@@ -344,7 +344,7 @@
     <string name="support">Støtte</string>
     <string name="now">Nå</string>
     <string name="snackbar_task_completed">Gjøremål fullført</string>
-    <string name="customize_edit_screen_summary">Endre rekkefølgen på eller fjern felter</string>
+    <string name="customize_edit_screen_summary">Endre rekkefølgen på eller skjul felter</string>
     <string name="completed">Fullført</string>
     <string name="TEA_creation_date">Opprettelsesdato</string>
     <string name="sort_completion_group">Fullføring %s</string>
@@ -362,4 +362,9 @@
     <string name="theme_dynamic">Dynamisk</string>
     <string name="sort_list">Etter liste</string>
     <string name="change_priority">Endre prioritet</string>
+    <string name="edit_fields_visible">Synlige felter</string>
+    <string name="edit_fields_hidden">Skjulte felter</string>
+    <string name="edit_field_show">Vis felt</string>
+    <string name="edit_field_hide">Skjul felt</string>
+    <string name="edit_field_reorder">Endre rekkefølgen på feltet</string>
 </resources>

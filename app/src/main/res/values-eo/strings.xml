@@ -282,7 +282,7 @@
     <string name="migrate_count">Movi %s al Tasks.org</string>
     <string name="copied_to_clipboard">%s kopiiĝis al tondujo</string>
     <string name="filter_criteria_unstarted">Nekomencita</string>
-    <string name="customize_edit_screen_summary">Rearanĝi aŭ forigi kampojn</string>
+    <string name="customize_edit_screen_summary">Rearanĝi aŭ kaŝi kampojn</string>
     <string name="widget_due_date_hidden">Kaŝita</string>
     <string name="widget_row_settings">Agordoj de vico</string>
     <string name="decsync_selection_description">Perdosiersistema sinkronigo</string>
@@ -395,4 +395,9 @@
     <string name="permission_write_tasks">Aldoni, ŝanĝi kaj forigi viajn taskojn, listojn, etikedojn, kaj lokojn</string>
     <string name="shortcut_creation_failed">Ne povis aldoni simbolan ligilon</string>
     <string name="syncing_tasks">Sinkronigas taskojn</string>
+    <string name="edit_fields_visible">Videblaj kampoj</string>
+    <string name="edit_fields_hidden">Kaŝitaj kampoj</string>
+    <string name="edit_field_show">Montri kampon</string>
+    <string name="edit_field_hide">Kaŝi kampon</string>
+    <string name="edit_field_reorder">Rearanĝi kampon</string>
 </resources>

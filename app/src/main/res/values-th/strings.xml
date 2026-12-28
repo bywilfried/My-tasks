@@ -341,4 +341,10 @@
     <string name="TEA_creation_date">วันที่สร้าง</string>
     <string name="ok">ตกลง</string>
     <string name="cancel">ยกเลิก</string>
+    <string name="customize_edit_screen_summary">จัดลำดับใหม่หรือซ่อนช่องข้อมูล</string>
+    <string name="edit_fields_visible">ช่องข้อมูลที่แสดง</string>
+    <string name="edit_fields_hidden">ช่องข้อมูลที่ซ่อน</string>
+    <string name="edit_field_show">แสดงช่องข้อมูล</string>
+    <string name="edit_field_hide">ซ่อนช่องข้อมูล</string>
+    <string name="edit_field_reorder">จัดลำดับช่องข้อมูลใหม่</string>
 </resources>

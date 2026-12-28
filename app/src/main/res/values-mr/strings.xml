@@ -3,4 +3,10 @@
     <string name="help_and_feedback">मदत आणि अभिप्राय</string>
     <string name="ok">ठीक आहे</string>
     <string name="cancel">रद्द करा</string>
+    <string name="customize_edit_screen_summary">फील्डचा क्रम बदला किंवा ती लपवा</string>
+    <string name="edit_fields_visible">दिसणारी फील्ड</string>
+    <string name="edit_fields_hidden">लपवलेली फील्ड</string>
+    <string name="edit_field_show">फील्ड दाखवा</string>
+    <string name="edit_field_hide">फील्ड लपवा</string>
+    <string name="edit_field_reorder">फील्डचा क्रम बदला</string>
 </resources>

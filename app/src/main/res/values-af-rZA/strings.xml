@@ -15,4 +15,10 @@
     <string name="gcal_TEA_error">Kon nie taak by kalender voeg nie!</string>
     <string name="cancel">Kanselleer</string>
     <string name="ok">OK</string>
+    <string name="customize_edit_screen_summary">Herrangskik of versteek velde</string>
+    <string name="edit_fields_visible">Sigbare velde</string>
+    <string name="edit_fields_hidden">Versteekte velde</string>
+    <string name="edit_field_show">Wys veld</string>
+    <string name="edit_field_hide">Versteek veld</string>
+    <string name="edit_field_reorder">Herrangskik veld</string>
 </resources>

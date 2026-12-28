@@ -365,7 +365,7 @@
     <string name="TEA_creation_date">تاريخ الإنشاء</string>
     <string name="completed">مكتمل</string>
     <string name="snackbar_task_completed">اكتملت المهمة</string>
-    <string name="customize_edit_screen_summary">أعد ترتيب أو أزل الحقول</string>
+    <string name="customize_edit_screen_summary">إعادة ترتيب الحقول أو إخفاؤها</string>
     <string name="sort_completion_group">إكمال %s</string>
     <string name="custom_filter_has_reminder">لديه تذكير</string>
     <string name="snackbar_tasks_completed">%d مهمة اكتملت</string>
@@ -401,4 +401,9 @@
     <string name="enable_alarms_description">للتأكد من إخطارك في الوقت المناسب، امنح الإذن لضبط التنبيهات والتذكيرات في الإعدادات</string>
     <string name="delete_tasks_warning">%s سيتم حذفها. لا يمكن التراجع عن ذلك!</string>
     <string name="widget_view_more_tasks">عرض المزيد من المهام</string>
+    <string name="edit_fields_visible">الحقول الظاهرة</string>
+    <string name="edit_fields_hidden">الحقول المخفية</string>
+    <string name="edit_field_show">إظهار الحقل</string>
+    <string name="edit_field_hide">إخفاء الحقل</string>
+    <string name="edit_field_reorder">إعادة ترتيب الحقل</string>
 </resources>

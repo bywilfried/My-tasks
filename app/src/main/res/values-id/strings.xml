@@ -351,7 +351,7 @@
     <string name="delete_comment">komentar</string>
     <string name="comment">Komentar</string>
     <string name="yesterday">Kemarin</string>
-    <string name="customize_edit_screen_summary">Atur ulang atau hapus kolom</string>
+    <string name="customize_edit_screen_summary">Atur ulang atau sembunyikan kolom</string>
     <string name="change_priority">Ubah prioritas</string>
     <string name="show_edit_screen_without_unlock">Tampilkan layar edit tanpa membuka kunci</string>
     <string name="show_edit_screen_without_unlock_summary">Memungkinkan penggunaan ubin Pengaturan Cepat tanpa membuka kunci perangkat</string>
@@ -389,4 +389,9 @@
     <string name="button_learn_more">Pelajari lebih lanjut</string>
     <string name="widget_view_more_tasks">Lihat lebih banyak tugas</string>
     <string name="read_more">Baca selengkapnya</string>
+    <string name="edit_fields_visible">Kolom yang ditampilkan</string>
+    <string name="edit_fields_hidden">Kolom tersembunyi</string>
+    <string name="edit_field_show">Tampilkan kolom</string>
+    <string name="edit_field_hide">Sembunyikan kolom</string>
+    <string name="edit_field_reorder">Atur ulang kolom</string>
 </resources>

@@ -60,4 +60,10 @@
     <string name="completed">Qediya</string>
     <string name="dismiss">Paşguh bike</string>
     <string name="delete_comment">şîrove</string>
+    <string name="customize_edit_screen_summary">Qadan ji nû ve rêz bike an veşêre</string>
+    <string name="edit_fields_visible">Qadên xuya</string>
+    <string name="edit_fields_hidden">Qadên veşartî</string>
+    <string name="edit_field_show">Qadê nîşan bide</string>
+    <string name="edit_field_hide">Qadê veşêre</string>
+    <string name="edit_field_reorder">Qadê ji nû ve rêz bike</string>
 </resources>

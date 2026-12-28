@@ -65,4 +65,10 @@
     <string name="EPr_fullTask_title">Sýna allan verkefnatitil</string>
     <string name="EPr_show_task_edit_comments">Sýna ummæli í breytingu verkefna</string>
     <string name="EPr_cal_end_or_start_at_due_time">Tímasetning í dagatali</string>
+    <string name="customize_edit_screen_summary">Endurraða eða fela reiti</string>
+    <string name="edit_fields_visible">Sýnilegir reitir</string>
+    <string name="edit_fields_hidden">Faldir reitir</string>
+    <string name="edit_field_show">Sýna reit</string>
+    <string name="edit_field_hide">Fela reit</string>
+    <string name="edit_field_reorder">Endurraða reit</string>
 </resources>

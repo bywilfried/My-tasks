@@ -350,7 +350,7 @@
     <string name="custom_filter_has_reminder">Ima podsjetnik</string>
     <string name="dismiss">Odbaci</string>
     <string name="hint_customize_edit_body">Ovaj ekran možeš prilagoditi mijenjanjem rasporeda polja ili uklanjanjem polja</string>
-    <string name="customize_edit_screen_summary">Prerasporedi ili ukloni polja</string>
+    <string name="customize_edit_screen_summary">Prerasporedi ili sakrij polja</string>
     <string name="hint_customize_edit_title">Previše informacija\?</string>
     <string name="sort_completion_group">Završeno %s</string>
     <string name="TEA_creation_date">Datum stvaranja</string>
@@ -396,4 +396,9 @@
     <string name="per_list_sort_title">Razvrstanje po popisu</string>
     <string name="p_per_list_sort">razvrstanje_po_popisu</string>
     <string name="per_list_sort_summary">Zapamti postavke razvrstavanja i grupiranja za svaki popis zasebno</string>
+    <string name="edit_fields_visible">Vidljiva polja</string>
+    <string name="edit_fields_hidden">Skrivena polja</string>
+    <string name="edit_field_show">Prikaži polje</string>
+    <string name="edit_field_hide">Sakrij polje</string>
+    <string name="edit_field_reorder">Promijeni redoslijed polja</string>
 </resources>

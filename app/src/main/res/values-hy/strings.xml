@@ -164,7 +164,7 @@
     <string name="header_spacing">Բացատ</string>
     <string name="row_spacing">Միջտողային հեռավորություն</string>
     <string name="customize_edit_screen">Կարգավորել փոփոխման էկրանը</string>
-    <string name="customize_edit_screen_summary">Վերադասավորել կամ ջնջել դաշտերը</string>
+    <string name="customize_edit_screen_summary">Վերադասավորել կամ թաքցնել դաշտերը</string>
     <string name="add_location">Ավելացնել տեղ</string>
     <string name="remove">Ջնջել</string>
     <string name="location_radius_meters">%sր</string>
@@ -393,4 +393,9 @@
     <string name="read_more">Կարդալ ավելին</string>
     <string name="export_toast">%1$s պահվեց %2$s-ում</string>
     <string name="import_summary_message">%1$s ֆայլը պարունակում էր %2$s։ \n\n%3$s-ը ներմուծվել է,\n%4$s-ն արդեն գոյություն ունի,\n%5$s-ի դեպքում սխալներ են եղել։</string>
+    <string name="edit_fields_visible">Տեսանելի դաշտեր</string>
+    <string name="edit_fields_hidden">Թաքցված դաշտեր</string>
+    <string name="edit_field_show">Ցուցադրել դաշտը</string>
+    <string name="edit_field_hide">Թաքցնել դաշտը</string>
+    <string name="edit_field_reorder">Վերադասավորել դաշտը</string>
 </resources>

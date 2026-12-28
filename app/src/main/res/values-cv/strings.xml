@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="TVA_add_comment">Шухӑш хуш…</string>
+    <string name="customize_edit_screen_summary">Полӗсене тепӗр йӗркеле е пытар</string>
+    <string name="edit_fields_visible">Курӑнакан полӗсем</string>
+    <string name="edit_fields_hidden">Пытарнӑ полӗсем</string>
+    <string name="edit_field_show">Полине кӑтарт</string>
+    <string name="edit_field_hide">Полине пытар</string>
+    <string name="edit_field_reorder">Полине тепӗр йӗркеле</string>
 </resources>

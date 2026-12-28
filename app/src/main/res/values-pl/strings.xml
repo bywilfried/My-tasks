@@ -349,7 +349,7 @@
     <string name="snackbar_task_completed">Zadanie zakończone</string>
     <string name="snackbar_tasks_completed">%d zadań zakończonych</string>
     <string name="dismiss">Odrzuć</string>
-    <string name="customize_edit_screen_summary">Zmień kolejność lub usuń pola</string>
+    <string name="customize_edit_screen_summary">Zmień kolejność lub ukryj pola</string>
     <string name="hint_customize_edit_title">Za dużo informacji\?</string>
     <string name="hint_customize_edit_body">Możesz dostosować ten ekran przez przesuwanie lub usuwanie pól</string>
     <string name="TEA_creation_date">Data utworzenia</string>
@@ -367,4 +367,9 @@
     <string name="customize_drawer">Dostosuj szufladę</string>
     <string name="show_edit_screen_without_unlock">Pokaż ekran edycji bez odblokowywania</string>
     <string name="delete_tasks_warning">%s zostanie usunięty. Nie można tego cofnąć!</string>
+    <string name="edit_fields_visible">Widoczne pola</string>
+    <string name="edit_fields_hidden">Ukryte pola</string>
+    <string name="edit_field_show">Pokaż pole</string>
+    <string name="edit_field_hide">Ukryj pole</string>
+    <string name="edit_field_reorder">Zmień kolejność pola</string>
 </resources>
