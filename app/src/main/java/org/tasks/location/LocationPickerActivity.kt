@@ -28,6 +28,7 @@ import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.AppBarLayout.Behavior.DragCallback
 import com.google.android.material.appbar.CollapsingToolbarLayout
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -96,6 +97,7 @@ class LocationPickerActivity : AppCompatActivity(), Toolbar.OnMenuItemClickListe
     private var offset = 0
     private lateinit var search: MenuItem
     private var searchJob: Job? = null
+    private var placeSelectionJob: Job? = null
     private val viewModel: PlaceSearchViewModel by viewModels()
     private var systemBarsBottom = 0
     private val onBackPressedCallback = object : OnBackPressedCallback(false) {
@@ -246,20 +248,9 @@ class LocationPickerActivity : AppCompatActivity(), Toolbar.OnMenuItemClickListe
 
     private fun selectLocation() {
         val mapPosition = map.mapPosition ?: return
-        loadingIndicator.visibility = View.VISIBLE
-        lifecycleScope.launch {
-            try {
-                returnPlace(
-                    geocoder.reverseGeocode(mapPosition)
-                        ?: Place(
-                            latitude = mapPosition.latitude,
-                            longitude = mapPosition.longitude,
-                        )
-                )
-            } catch (e: Exception) {
-                loadingIndicator.visibility = View.GONE
-                firebase.reportException(e)
-                toast(e.message)
+        completeSelection {
+            geocoder.resolveMapSelection(mapPosition) { error ->
+                Timber.w(error, "Reverse geocoding failed; using selected coordinates")
             }
         }
     }
@@ -288,26 +279,44 @@ class LocationPickerActivity : AppCompatActivity(), Toolbar.OnMenuItemClickListe
             Timber.e("Place is null")
             return
         }
-        hideKeyboard()
-        lifecycleScope.launch {
-            var place = place
-            if (place.id <= 0) {
-                place = locationDao
-                    .findPlace(
+        completeSelection { place }
+    }
+
+    private fun completeSelection(resolve: suspend () -> Place) {
+        if (placeSelectionJob?.isActive == true || isFinishing) return
+        loadingIndicator.visibility = View.VISIBLE
+        selectThisLocation.isEnabled = false
+        placeSelectionJob = lifecycleScope.launch {
+            try {
+                val place = resolve()
+                hideKeyboard()
+                val savedPlace = if (place.id > 0) {
+                    place
+                } else {
+                    locationDao.findPlace(
                         place.latitude.toLikeString(),
-                        place.longitude.toLikeString()
-                    )
-                    ?: place.copy(id = locationDao.insert(place)).also {
+                        place.longitude.toLikeString(),
+                    ) ?: place.copy(id = locationDao.insert(place)).also {
                         firebase.logEvent(R.string.event_create_place)
                     }
+                }
+                setResult(
+                    Activity.RESULT_OK,
+                    Intent(TaskListFragment.ACTION_RELOAD)
+                        .putExtra(EXTRA_PLACE, savedPlace as Parcelable?)
+                        .putExtra(MainActivity.OPEN_FILTER, PlaceFilter(savedPlace))
+                )
+                finish()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                firebase.reportException(e)
+                Timber.e(e, "Could not save selected place")
+                toast(e.message)
+            } finally {
+                loadingIndicator.visibility = View.GONE
+                selectThisLocation.isEnabled = true
             }
-            setResult(
-                Activity.RESULT_OK,
-                Intent(TaskListFragment.ACTION_RELOAD)
-                    .putExtra(EXTRA_PLACE, place as Parcelable?)
-                    .putExtra(MainActivity.OPEN_FILTER, PlaceFilter(place))
-            )
-            finish()
         }
     }
 
