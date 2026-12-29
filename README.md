@@ -14,7 +14,7 @@ An open-source Android task manager focused on flexible organization, customizab
 
 [Explore the source](https://github.com/bywilfried/My-tasks/tree/main) · [Releases](https://github.com/bywilfried/My-tasks/releases) · [Report an issue](https://github.com/bywilfried/My-tasks/issues) · [☕ Support development](https://buymeacoffee.com/bywilfried)
 
-[Other apps](https://apps.bywilfried.fr)
+[Verify APK](#apk-signature-verification) · [Privacy policy](PRIVACY.md) · [Other apps](https://apps.bywilfried.fr)
 
 </div>
 
@@ -42,6 +42,26 @@ An open-source Android task manager focused on flexible organization, customizab
 Both editions can be installed side by side.
 
 Use the [Build Dev workflow](https://github.com/bywilfried/My-tasks/actions/workflows/bundle.yml) to test a branch, or the [Build Release workflow](https://github.com/bywilfried/My-tasks/actions/workflows/release.yml) to build the stable APK from main.
+
+## APK signature verification
+
+**Official release package:** `com.bywilfried.tasks`
+
+**SHA-256 signing certificate fingerprint:**
+
+```text
+52:6F:69:3C:25:C3:99:B7:86:71:B6:D8:C1:CB:49:27:DF:EA:02:1B:9D:FA:7A:91:3B:A8:70:57:D9:D7:0F:F1
+```
+
+With the Android SDK Build Tools installed, check the signature of your downloaded APK (replace the example filename with its actual local filename):
+
+```bash
+apksigner verify --verbose --print-certs "app.apk"
+```
+
+Verify that the command succeeds and that the SHA-256 certificate digest matches the expected value above. The signing certificate fingerprint remains the same while the same signing key is used; the SHA-256 checksum of the APK file itself generally changes with each build. This fingerprint is for the official release package, not the F-Droid repository signing certificate. Debug builds may have different signing keys.
+
+Reference: [Release build v0.10.0](https://github.com/bywilfried/My-tasks/actions/runs/52410012250).
 
 ## Acknowledgements
 
