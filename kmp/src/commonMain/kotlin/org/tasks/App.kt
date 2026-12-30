@@ -2,6 +2,7 @@ package org.tasks
 
 import org.tasks.compose.showBoardButton
 import org.tasks.compose.edit.FloatingToolbarBottomMargin
+import org.tasks.compose.edit.rememberCompletionConfirmation
 import org.tasks.compose.FloatingToolbar
 import org.tasks.data.dao.tasksOrgAccount
 import org.tasks.themes.TasksIcons
@@ -2183,6 +2184,8 @@ private fun SearchEntry(
     val subtaskTrees = koinInject<SubtaskTreeRegistry>()
     val deletions by remember(subtaskTrees) { subtaskTrees.deletions }
         .collectAsState(initial = emptyMap())
+    val completionConfirmation = rememberCompletionConfirmation()
+    val completionScope = rememberCoroutineScope()
     val completionSnackbar = remember { SnackbarHostState() }
     koinInject<AppPlatform>().TaskCompletionUndo(completionSnackbar)
     Box(modifier = Modifier.fillMaxSize()) {
@@ -2206,9 +2209,11 @@ private fun SearchEntry(
             onBack = onBack,
             onTaskClick = { task -> onTaskClick(TaskEditDestination(task.id, task.uuid)) },
             onCompleteTask = { task, newState ->
-                viewModel.onCompleteTask(task, newState)
-                if (newState) {
-                    reporting.completeTask("search")
+                completionScope.launch {
+                    completionConfirmation(viewModel.completionPrompt(task.id, newState)) { mode ->
+                        viewModel.onCompleteTask(task, newState, mode)
+                        if (newState) reporting.completeTask("search")
+                    }
                 }
             },
             onToggleGroup = viewModel::toggleCollapsed,
@@ -2496,6 +2501,8 @@ private fun TaskListPane(
     val subtaskTrees = koinInject<SubtaskTreeRegistry>()
     val deletions by remember(subtaskTrees) { subtaskTrees.deletions }
         .collectAsState(initial = emptyMap())
+    val completionConfirmation = rememberCompletionConfirmation()
+    val completionScope = rememberCoroutineScope()
     val completionSnackbar = remember { SnackbarHostState() }
     koinInject<AppPlatform>().TaskCompletionUndo(completionSnackbar)
     val floatingToolbarScrollBehavior = FloatingToolbarDefaults.exitAlwaysScrollBehavior(
@@ -2565,9 +2572,11 @@ private fun TaskListPane(
                 topPadding = with(density) { topBar.height.toDp() },
                 onTaskClick = { task -> onTaskClick(TaskEditDestination(task.id, task.uuid)) },
                 onCompleteTask = { task, newState ->
-                    viewModel.onCompleteTask(task, newState)
-                    if (newState) {
-                        reporting.completeTask("task_list")
+                    completionScope.launch {
+                        completionConfirmation(viewModel.completionPrompt(task.id, newState)) { mode ->
+                            viewModel.onCompleteTask(task, newState, mode)
+                            if (newState) reporting.completeTask("task_list")
+                        }
                     }
                 },
                 onToggleGroup = { viewModel.toggleCollapsed(it) },

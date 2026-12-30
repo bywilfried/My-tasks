@@ -1,0 +1,9 @@
+<resources>
+    <string name="completion_confirm_title">Concluir tarefa e subtarefas?</string>
+    <string name="completion_confirm_message">Esta tarefa tem subtarefas pendentes. Ao concluí-la, todas as subtarefas pendentes de todos os níveis serão concluídas.</string>
+    <string name="completion_reopen_title">Reabrir tarefa</string>
+    <string name="completion_reopen_only">Reabrir apenas esta tarefa</string>
+    <string name="completion_reopen_restore">Restaurar estado anterior (subtarefas concluídas ao mesmo tempo)</string>
+    <string name="completion_reopen_all">Reabrir todas as subtarefas</string>
+    <string name="completion_confirm_action">Confirmar</string>
+</resources>

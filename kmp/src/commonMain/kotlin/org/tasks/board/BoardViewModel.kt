@@ -40,6 +40,7 @@ import org.tasks.filters.key
 import org.tasks.filters.showsSortGroups
 import org.tasks.preferences.QueryPreferences
 import org.tasks.service.TaskCompleter
+import org.tasks.service.ReopenMode
 import org.tasks.tasklist.SectionedDataSource
 import org.tasks.time.startOfDay
 import org.tasks.viewmodel.showingEveryCompletedTask
@@ -324,7 +325,10 @@ class BoardViewModel(
     private suspend fun fetchTasks(preferences: QueryPreferences = queryPreferences.showingEveryCompletedTask()) =
         taskDao.fetchTasks(TaskListQuery.getQuery(preferences, filter, showCollapsed = true))
 
-    fun onDrop(drop: BoardDrop) {
+    suspend fun completionPrompt(drop: BoardDrop) =
+        taskCompleter.completionPrompt(drop.card.id, drop.column == BoardColumn.DONE)
+
+    fun onDrop(drop: BoardDrop, reopenMode: ReopenMode = ReopenMode.ALL_SUBTASKS) {
         val current = _state.value
         val card = drop.card
         if (!current.canDrag(card)) {
@@ -349,7 +353,7 @@ class BoardViewModel(
                 try {
                     val refresh = mutex.withLock {
                         val moved = !sameColumn &&
-                            attempt("move ${card.id} to ${drop.column}") { moveToColumn(card.id, drop.column) } == true
+                            attempt("move ${card.id} to ${drop.column}") { moveToColumn(card.id, drop.column, reopenMode) } == true
                         val reordered = neighbors != null &&
                             attempt("reorder ${card.id}") { reorder(card.id, neighbors.first, neighbors.second) } == true
                         moved || reordered
@@ -421,8 +425,8 @@ class BoardViewModel(
             null
         }
 
-    private suspend fun moveToColumn(taskId: Long, column: BoardColumn): Boolean {
-        setColumn(taskId, column)
+    private suspend fun moveToColumn(taskId: Long, column: BoardColumn, reopenMode: ReopenMode): Boolean {
+        setColumn(taskId, column, reopenMode = reopenMode)
         if (column == BoardColumn.DONE) {
             return false
         }
@@ -434,7 +438,7 @@ class BoardViewModel(
         return saved
     }
 
-    private suspend fun setColumn(taskId: Long, column: BoardColumn, suppressRefresh: Boolean = false): Boolean {
+    private suspend fun setColumn(taskId: Long, column: BoardColumn, suppressRefresh: Boolean = false, reopenMode: ReopenMode = ReopenMode.ALL_SUBTASKS): Boolean {
         val task = taskDao.fetch(taskId) ?: return false
         if (task.readOnly || task.boardColumn() == column) {
             return false
@@ -451,7 +455,7 @@ class BoardViewModel(
         val updated = taskDao.fetch(taskId) ?: return saved
         val completed = column == BoardColumn.DONE
         if (updated.isCompleted != completed) {
-            taskCompleter.setComplete(updated, completed)
+            taskCompleter.setComplete(updated, completed, reopenMode = reopenMode)
             if (completed) {
                 reporting.completeTask(AnalyticsEvents.SOURCE_BOARD)
             }

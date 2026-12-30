@@ -17,6 +17,7 @@ import kotlinx.coroutines.launch
 import org.tasks.R
 import org.tasks.analytics.Firebase
 import org.tasks.dialogs.BaseDateTimePicker.OnDismissHandler
+import org.tasks.dialogs.confirmCompletion
 import org.tasks.dialogs.DateTimePicker.Companion.newDateTimePicker
 import org.tasks.filters.Filter
 import org.tasks.intents.TaskIntents
@@ -58,15 +59,21 @@ class WidgetClickActivity : AppCompatActivity(), OnDismissHandler {
                 val taskId = intent.getLongExtra(EXTRA_TASK_ID, 0L)
                 val completed = intent.getBooleanExtra(EXTRA_COMPLETED, false)
                 Timber.tag("$action taskId=$taskId completed=$completed")
-                if (taskId > 0) {
-                    appScope.launch {
-                        taskCompleter.setComplete(taskId, completed)
-                        refreshClickedWidget("complete_task", taskId)
-                        firebase.completeTask("widget")
-                    }
-                }
                 logWidgetClick("complete_task")
-                finish()
+                lifecycleScope.launch {
+                    if (taskId > 0) {
+                        val choice = confirmCompletion(taskCompleter.completionPrompt(taskId, completed))
+                        if (choice != null) {
+                            appScope.launch {
+                                if (taskCompleter.setInteractiveComplete(taskId, completed, choice)) {
+                                    refreshClickedWidget("complete_task", taskId)
+                                    firebase.completeTask("widget")
+                                }
+                            }
+                        }
+                    }
+                    finish()
+                }
             }
             EDIT_TASK -> {
                 val taskId = intent.getLongExtra(EXTRA_TASK_ID, 0L)

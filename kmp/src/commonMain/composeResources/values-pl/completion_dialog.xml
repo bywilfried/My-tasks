@@ -1,0 +1,9 @@
+<resources>
+    <string name="completion_confirm_title">Ukończyć zadanie i podzadania?</string>
+    <string name="completion_confirm_message">To zadanie zawiera nieukończone podzadania. Ukończenie go spowoduje ukończenie wszystkich nieukończonych podzadań na każdym poziomie.</string>
+    <string name="completion_reopen_title">Otwórz ponownie zadanie</string>
+    <string name="completion_reopen_only">Otwórz ponownie tylko to zadanie</string>
+    <string name="completion_reopen_restore">Przywróć poprzedni stan (podzadania ukończone jednocześnie)</string>
+    <string name="completion_reopen_all">Otwórz ponownie wszystkie podzadania</string>
+    <string name="completion_confirm_action">Potwierdź</string>
+</resources>

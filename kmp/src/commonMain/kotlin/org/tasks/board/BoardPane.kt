@@ -8,6 +8,9 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import org.tasks.compose.edit.rememberCompletionConfirmation
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -58,9 +61,17 @@ fun BoardPane(
     }
     val drawerListState = rememberLazyListState()
     val boardSettings = rememberBoardSettings(tasksPreferences)
+    val completionConfirmation = rememberCompletionConfirmation()
+    val scope = rememberCoroutineScope()
     BoardScreen(
         state = boardState,
-        onDrop = boardViewModel::onDrop,
+        onDrop = { drop ->
+            scope.launch {
+                completionConfirmation(boardViewModel.completionPrompt(drop)) { mode ->
+                    boardViewModel.onDrop(drop, mode)
+                }
+            }
+        },
         onBack = onBack,
         modifier = modifier,
         onCardClick = { card -> editors.openFromBoard(card.id, card.task.task.uuid) },

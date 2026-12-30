@@ -1,0 +1,9 @@
+<resources>
+    <string name="completion_confirm_title">Terminer la tâche et ses sous-tâches ?</string>
+    <string name="completion_confirm_message">Cette tâche contient des sous-tâches non terminées. La valider terminera également toutes ses sous-tâches non terminées, à tous les niveaux.</string>
+    <string name="completion_reopen_title">Réactiver la tâche</string>
+    <string name="completion_reopen_only">Réactiver uniquement cette tâche</string>
+    <string name="completion_reopen_restore">Restaurer l’état précédent (sous-tâches terminées en même temps)</string>
+    <string name="completion_reopen_all">Réactiver toutes les sous-tâches</string>
+    <string name="completion_confirm_action">Valider</string>
+</resources>

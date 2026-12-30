@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import org.tasks.data.entity.Task
 import org.tasks.filters.CaldavFilter
+import org.tasks.service.ReopenMode
 
 class SubtaskTrees {
     private val _nodes = MutableStateFlow<Map<String, SubtaskNode>>(emptyMap())
@@ -101,12 +102,13 @@ class SubtaskTrees {
             created.forEach { (key, task) ->
                 val node = nodes[key] ?: return@forEach
                 val wrote = applied[key]
-                val tick = node.stagedCompleted?.takeUnless { it == wrote?.stagedCompleted }
+                val tick = node.stagedCompleted?.takeUnless { it == wrote?.stagedCompleted && node.reopenMode == wrote?.reopenMode }
                 val landed = node.copy(
                     task = task.copy(),
                     stagedTitle = node.stagedTitle
                         ?.takeUnless { it == task.title || it == wrote?.stagedTitle },
                     stagedCompleted = tick,
+                    reopenMode = if (tick == false) node.reopenMode else ReopenMode.ALL_SUBTASKS,
                     moved = node.moved && wrote == null,
                 )
                 settled[key] = landed
@@ -120,10 +122,11 @@ class SubtaskTrees {
     data class Staging(
         val title: String?,
         val completed: Boolean?,
+        val reopenMode: ReopenMode = ReopenMode.ALL_SUBTASKS,
     )
 
     private val SubtaskNode.staging: Staging
-        get() = Staging(stagedTitle, stagedCompleted)
+        get() = Staging(stagedTitle, stagedCompleted, reopenMode)
 
     fun setTitle(key: String, title: String): Map<String, Staging> {
         var displaced = emptyMap<String, Staging>()
@@ -156,7 +159,7 @@ class SubtaskTrees {
         return displaced
     }
 
-    fun setCompleted(key: String, completed: Boolean): Map<String, Staging> {
+    fun setCompleted(key: String, completed: Boolean, reopenMode: ReopenMode = ReopenMode.ALL_SUBTASKS): Map<String, Staging> {
         val displaced = mutableMapOf<String, Staging>()
         _nodes.update { nodes ->
             displaced.clear()
@@ -168,9 +171,9 @@ class SubtaskTrees {
                     return@update nodes
                 }
                 displaced[key] = node.staging
-                nodes.plus(key to node.copy(stagedCompleted = staged))
+                nodes.plus(key to node.copy(stagedCompleted = staged, reopenMode = ReopenMode.ALL_SUBTASKS))
             } else {
-                nodes.unTicking(key, displaced)
+                nodes.unTicking(key, displaced, reopenMode)
             }
         }
         return displaced.toMap()
@@ -179,6 +182,7 @@ class SubtaskTrees {
     private fun Map<String, SubtaskNode>.unTicking(
         key: String,
         displaced: MutableMap<String, Staging>,
+        reopenMode: ReopenMode,
     ): Map<String, SubtaskNode> {
         var working = this
         var current = key
@@ -189,11 +193,11 @@ class SubtaskTrees {
             when {
                 node.stagedCompleted == true -> {
                     displaced[current] = node.staging
-                    working = working.plus(current to node.copy(stagedCompleted = null))
+                    working = working.plus(current to node.copy(stagedCompleted = null, reopenMode = ReopenMode.ALL_SUBTASKS))
                 }
                 !staledFiled && node.stagedCompleted == null && node.task.isCompleted -> {
                     displaced[current] = node.staging
-                    working = working.plus(current to node.copy(stagedCompleted = false))
+                    working = working.plus(current to node.copy(stagedCompleted = false, reopenMode = if (current == key) reopenMode else ReopenMode.ONLY_TASK))
                     staledFiled = true
                 }
             }
@@ -250,10 +254,10 @@ class SubtaskTrees {
         _nodes.update { nodes ->
             val reverted = staging.mapNotNull { (key, was) ->
                 val node = nodes[key] ?: return@mapNotNull null
-                if (node.stagedTitle == was.title && node.stagedCompleted == was.completed) {
+                if (node.stagedTitle == was.title && node.stagedCompleted == was.completed && node.reopenMode == was.reopenMode) {
                     return@mapNotNull null
                 }
-                key to node.copy(stagedTitle = was.title, stagedCompleted = was.completed)
+                key to node.copy(stagedTitle = was.title, stagedCompleted = was.completed, reopenMode = was.reopenMode)
             }
             if (reverted.isEmpty()) nodes else nodes.plus(reverted)
         }

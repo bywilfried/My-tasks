@@ -42,6 +42,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.tasks.R
+import org.tasks.dialogs.confirmCompletion
 import org.tasks.compose.home.SystemBarScrim
 import org.tasks.compose.chips.ChipDataProvider
 import org.tasks.compose.home.TaskDetailPane
@@ -129,9 +130,12 @@ fun SearchRoute(
                             onBack = onBack,
                             onTaskClick = { onTaskClick(it.task) },
                             onCompleteTask = { container, completed ->
-                                viewModel.onCompleteTask(container, completed)
-                                if (completed) {
-                                    onCompleteTask()
+                                scope.launch {
+                                    val choice = context.confirmCompletion(
+                                        viewModel.completionPrompt(container.task.id, completed)
+                                    ) ?: return@launch
+                                    viewModel.onCompleteTask(container, completed, choice)
+                                    if (completed) onCompleteTask()
                                 }
                             },
                             onToggleGroup = viewModel::toggleCollapsed,

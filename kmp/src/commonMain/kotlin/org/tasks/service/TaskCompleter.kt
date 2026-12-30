@@ -18,6 +18,26 @@ import org.tasks.time.DateTimeUtils2.currentTimeMillis
 
 private const val TAG = "TaskCompleter"
 
+enum class ReopenMode {
+    ONLY_TASK,
+    RESTORE_PREVIOUS,
+    ALL_SUBTASKS;
+
+    fun reopens(parent: Task, child: Task): Boolean = when (this) {
+        ONLY_TASK -> false
+        // Cascaded completions share the parent's timestamp. Older, independently
+        // completed subtasks retain their original timestamp.
+        RESTORE_PREVIOUS -> parent.completionDate > 0 && child.completionDate == parent.completionDate
+        ALL_SUBTASKS -> true
+    }
+}
+
+enum class CompletionPrompt {
+    COMPLETE_DESCENDANTS,
+    REOPEN_DESCENDANTS
+}
+
+
 class TaskCompleter @Inject constructor(
     private val taskDao: TaskDao,
     private val taskSaver: TaskSaver,
@@ -29,26 +49,51 @@ class TaskCompleter @Inject constructor(
     private val completionDao: CompletionDao,
     private val soundPlayer: SoundPlayer,
 ) {
+    suspend fun completionPrompt(taskId: Long, completed: Boolean): CompletionPrompt? {
+        val task = taskDao.fetch(taskId) ?: return null
+        if (task.readOnly || task.isDeleted || task.isCompleted == completed) return null
+        val descendants = taskDao.fetch(taskDao.getChildren(taskId)).filterNot { it.readOnly }
+        return when {
+            completed && descendants.any { !it.isCompleted } -> CompletionPrompt.COMPLETE_DESCENDANTS
+            !completed && descendants.any { it.isCompleted } -> CompletionPrompt.REOPEN_DESCENDANTS
+            else -> null
+        }
+    }
+
+    /** User-initiated changes only; background sync and repeats retain their existing semantics. */
+    suspend fun setInteractiveComplete(taskId: Long, completed: Boolean, reopenMode: ReopenMode): Boolean {
+        val task = taskDao.fetch(taskId) ?: return false
+        if (task.readOnly || task.isDeleted || task.isCompleted == completed) return false
+        setComplete(task, completed, reopenMode = reopenMode)
+        return true
+    }
+
     suspend fun setComplete(taskId: Long, completed: Boolean = true) =
         taskDao
             .fetch(taskId)
             ?.let { setComplete(it, completed) }
             ?: Logger.e(tag = TAG) { "Could not find task $taskId" }
 
-    suspend fun setComplete(item: Task, completed: Boolean, includeChildren: Boolean = true) =
-        setComplete(item, completed, includeChildren, currentTimeMillis())
+    suspend fun setComplete(
+        item: Task,
+        completed: Boolean,
+        includeChildren: Boolean = true,
+        reopenMode: ReopenMode = ReopenMode.ALL_SUBTASKS,
+    ) = setComplete(item, completed, includeChildren, currentTimeMillis(), reopenMode)
 
     suspend fun setComplete(
         item: Task,
         completed: Boolean,
         includeChildren: Boolean,
         completedAt: Long,
+        reopenMode: ReopenMode = ReopenMode.ALL_SUBTASKS,
     ) {
         val completionDate = if (completed) completedAt.takeIf { it > 0 } ?: currentTimeMillis() else 0L
         ArrayList<Task?>()
             .apply {
                 if (includeChildren) {
-                    addAll(taskDao.getChildren(item.id).let { taskDao.fetch(it) })
+                    val descendants = taskDao.fetch(taskDao.getChildren(item.id))
+                    addAll(if (completed) descendants else descendants.filter { reopenMode.reopens(item, it) })
                 }
                 if (!completed) {
                     addAll(taskDao.getParents(item.id).let { taskDao.fetch(it) })
@@ -58,6 +103,7 @@ class TaskCompleter @Inject constructor(
             .filterNotNull()
             .filter { it.isCompleted != completionDate > 0 }
             .filterNot { it.readOnly }
+            .distinctBy { it.id }
             .let { tasks ->
                 val oldStatuses = tasks.associate { it.id to it.status }
                 setComplete(tasks, completionDate)

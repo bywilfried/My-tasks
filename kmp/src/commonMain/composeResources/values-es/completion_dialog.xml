@@ -1,0 +1,9 @@
+<resources>
+    <string name="completion_confirm_title">¿Completar la tarea y sus subtareas?</string>
+    <string name="completion_confirm_message">Esta tarea tiene subtareas pendientes. Al completarla también se completarán todas las subtareas pendientes de todos los niveles.</string>
+    <string name="completion_reopen_title">Reabrir tarea</string>
+    <string name="completion_reopen_only">Reabrir solo esta tarea</string>
+    <string name="completion_reopen_restore">Restaurar el estado anterior (subtareas completadas al mismo tiempo)</string>
+    <string name="completion_reopen_all">Reabrir todas las subtareas</string>
+    <string name="completion_confirm_action">Confirmar</string>
+</resources>

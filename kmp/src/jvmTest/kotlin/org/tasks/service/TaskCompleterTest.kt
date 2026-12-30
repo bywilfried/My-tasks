@@ -137,6 +137,78 @@ class TaskCompleterTest : DatabaseTest() {
         assertEquals(untouched, completionOf(elsewhere))
     }
 
+    @Test
+    fun completionPromptsOnlyForDescendantsThatWouldBeChanged() = runBlocking {
+        val root = newTask("root")
+        val child = newTask("child", parent = root.id, completedAt = EARLIER)
+        val grandchild = newTask("grandchild", parent = child.id)
+        assertEquals(CompletionPrompt.COMPLETE_DESCENDANTS, completer.completionPrompt(root.id, true))
+        assertEquals(null, completer.completionPrompt(grandchild.id, true))
+        completer.setComplete(root, true)
+        assertEquals(CompletionPrompt.REOPEN_DESCENDANTS, completer.completionPrompt(root.id, false))
+        assertEquals(null, completer.completionPrompt(grandchild.id, false))
+    }
+
+    @Test
+    fun reopenOnlyTaskPreservesAllDescendants() = runBlocking {
+        val root = newTask("root")
+        val child = newTask("child", parent = root.id)
+        val grandchild = newTask("grandchild", parent = child.id)
+        completer.setComplete(root, true)
+        val stamp = completionOf(root)
+
+        completer.setInteractiveComplete(root.id, false, ReopenMode.ONLY_TASK)
+
+        assertEquals(0L, completionOf(root))
+        assertEquals(stamp, completionOf(child))
+        assertEquals(stamp, completionOf(grandchild))
+    }
+
+    @Test
+    fun restorePreviousReopensOnlyDescendantsCompletedWithParent() = runBlocking {
+        val root = newTask("root")
+        val earlier = newTask("earlier", parent = root.id, completedAt = EARLIER)
+        val earlierNested = newTask("earlierNested", parent = earlier.id, completedAt = EARLIER)
+        val child = newTask("child", parent = root.id)
+        val grandchild = newTask("grandchild", parent = child.id)
+        completer.setComplete(root, true, includeChildren = true, completedAt = EARLIER + 1000)
+
+        completer.setInteractiveComplete(root.id, false, ReopenMode.RESTORE_PREVIOUS)
+
+        assertEquals(0L, completionOf(root))
+        assertEquals(0L, completionOf(child))
+        assertEquals(0L, completionOf(grandchild))
+        assertEquals(EARLIER, completionOf(earlier))
+        assertEquals(EARLIER, completionOf(earlierNested))
+    }
+
+    @Test
+    fun explicitReopenAllResetsPreviouslyCompletedDescendants() = runBlocking {
+        val root = newTask("root")
+        val earlier = newTask("earlier", parent = root.id, completedAt = EARLIER)
+        completer.setComplete(root, true)
+
+        completer.setInteractiveComplete(root.id, false, ReopenMode.ALL_SUBTASKS)
+
+        assertEquals(0L, completionOf(root))
+        assertEquals(0L, completionOf(earlier))
+    }
+
+    @Test
+    fun reopeningChildDoesNotReopenItsSiblings() = runBlocking {
+        val root = newTask("root")
+        val child = newTask("child", parent = root.id)
+        val sibling = newTask("sibling", parent = root.id)
+        completer.setComplete(root, true)
+        val stamp = completionOf(root)
+
+        completer.setInteractiveComplete(child.id, false, ReopenMode.ONLY_TASK)
+
+        assertEquals(0L, completionOf(root))
+        assertEquals(0L, completionOf(child))
+        assertEquals(stamp, completionOf(sibling))
+    }
+
     companion object {
         private const val EARLIER = 1_700_000_000_000L
     }

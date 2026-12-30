@@ -1,0 +1,9 @@
+<resources>
+    <string name="completion_confirm_title">Aufgabe und Unteraufgaben abschließen?</string>
+    <string name="completion_confirm_message">Diese Aufgabe enthält unerledigte Unteraufgaben. Beim Abschließen werden auch alle unerledigten Unteraufgaben aller Ebenen abgeschlossen.</string>
+    <string name="completion_reopen_title">Aufgabe erneut öffnen</string>
+    <string name="completion_reopen_only">Nur diese Aufgabe erneut öffnen</string>
+    <string name="completion_reopen_restore">Vorherigen Zustand wiederherstellen (gleichzeitig erledigte Unteraufgaben)</string>
+    <string name="completion_reopen_all">Alle Unteraufgaben erneut öffnen</string>
+    <string name="completion_confirm_action">Bestätigen</string>
+</resources>
