@@ -44,7 +44,13 @@ fun Map<String, SubtaskNode>.deletions(): Map<String, Boolean> {
 }
 
 internal fun Map<String, SubtaskNode>.carriedTo(key: String): Boolean? =
-    ancestorsOf(key).firstNotNullOfOrNull { this[it]?.stagedCompleted }
+    ancestorsOf(key).firstNotNullOfOrNull { ancestor ->
+        val node = this[ancestor] ?: return@firstNotNullOfOrNull null
+        when (node.stagedCompleted) {
+            false -> false.takeIf { this[key]?.task?.let { node.reopenMode.reopens(node.task, it) } == true }
+            else -> node.stagedCompleted
+        }
+    }
 
 internal fun Map<String, SubtaskNode>.descendsFrom(key: String, ancestorKey: String): Boolean =
     ancestorsOf(key).any { it == ancestorKey }

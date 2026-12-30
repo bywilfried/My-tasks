@@ -1,0 +1,9 @@
+<resources>
+    <string name="completion_confirm_title">Completare attività e sottoattività?</string>
+    <string name="completion_confirm_message">Questa attività contiene sottoattività incomplete. Completandola verranno completate anche tutte le sottoattività incomplete a ogni livello.</string>
+    <string name="completion_reopen_title">Riapri attività</string>
+    <string name="completion_reopen_only">Riapri solo questa attività</string>
+    <string name="completion_reopen_restore">Ripristina lo stato precedente (sottoattività completate insieme)</string>
+    <string name="completion_reopen_all">Riapri tutte le sottoattività</string>
+    <string name="completion_confirm_action">Conferma</string>
+</resources>

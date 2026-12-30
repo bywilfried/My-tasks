@@ -40,6 +40,7 @@ import org.tasks.preferences.forFilter
 import org.tasks.preferences.QueryPreferences
 import org.tasks.preferences.TasksPreferences
 import org.tasks.service.TaskCompleter
+import org.tasks.service.ReopenMode
 import org.tasks.service.TaskDeleter
 import org.tasks.sync.SyncSource
 import org.tasks.tasklist.HeaderFormatter
@@ -126,13 +127,24 @@ open class TaskListViewModel(
     open fun queryPreferences(filter: Filter): QueryPreferences =
         queryPreferences.forFilter(tasksPreferences, filter.key(), isPerListSortEnabled)
 
-    fun onCompleteTask(taskContainer: TaskContainer, newState: Boolean) {
+    suspend fun completionPrompt(taskId: Long, completed: Boolean) =
+        taskCompleter.completionPrompt(taskId, completed)
+
+    fun onCompleteTask(
+        taskContainer: TaskContainer,
+        newState: Boolean,
+        reopenMode: ReopenMode? = null,
+    ) {
         if (taskContainer.isReadOnly) {
             return
         }
         viewModelScope.launch {
             withContext(NonCancellable) {
-                taskCompleter.setComplete(taskContainer.task, newState)
+                if (reopenMode == null) {
+                    taskCompleter.setComplete(taskContainer.task, newState)
+                } else {
+                    taskCompleter.setInteractiveComplete(taskContainer.task.id, newState, reopenMode)
+                }
             }
         }
     }

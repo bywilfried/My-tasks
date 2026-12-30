@@ -10,6 +10,9 @@ import androidx.lifecycle.lifecycleScope
 import com.todoroo.astrid.activity.MainActivityViewModel
 import org.tasks.data.TaskSaver
 import org.tasks.service.TaskCompleter
+import org.tasks.dialogs.confirmCompletion
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import com.todoroo.astrid.service.TaskCreator
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
@@ -101,9 +104,20 @@ class SubtaskControlSet : TaskEditControlFragment() {
         taskSaver.setCollapsed(taskId, collapsed)
     }
 
-    private fun complete(task: Task, completed: Boolean) = lifecycleScope.launch {
-        taskCompleter.setComplete(task, completed)
-        firebase.completeTask("edit_screen_subtask")
+    private var completionRequest: Job? = null
+
+    private fun complete(task: Task, completed: Boolean) {
+        if (completionRequest?.isActive == true) return
+        completionRequest = viewLifecycleOwner.lifecycleScope.launch {
+            val choice = requireContext().confirmCompletion(
+                taskCompleter.completionPrompt(task.id, completed)
+            ) ?: return@launch
+            if (withContext(NonCancellable) {
+                    taskCompleter.setInteractiveComplete(task.id, completed, choice)
+                }) {
+                firebase.completeTask("edit_screen_subtask")
+            }
+        }
     }
 
     companion object {

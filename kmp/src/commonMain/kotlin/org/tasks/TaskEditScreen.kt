@@ -29,6 +29,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -45,6 +46,7 @@ import kotlinx.coroutines.flow.collect
 import org.jetbrains.compose.resources.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.tasks.compose.edit.LocalTaskEditDependencies
+import org.tasks.compose.edit.rememberCompletionConfirmation
 import org.tasks.themes.isDarkTheme
 import org.tasks.compose.PlatformBackHandler
 import org.tasks.compose.edit.AlarmsSection
@@ -94,6 +96,7 @@ import tasks.kmp.generated.resources.subtasks_multilevel_microsoft
 import tasks.kmp.generated.resources.subtasks_will_be_flattened
 import tasks.kmp.generated.resources.task_title
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 val TaskEditIslandInset = 16.dp
 
@@ -117,6 +120,8 @@ fun TaskEditScreen(
     }
     val loadError by viewModel.loadError.collectAsState()
     val saving by viewModel.saving.collectAsState()
+    val completionConfirmation = rememberCompletionConfirmation()
+    val completionScope = rememberCoroutineScope()
 
     val saveAndClose = { viewModel.save() }
 
@@ -339,7 +344,13 @@ fun TaskEditScreen(
                             onOpenSubtask = { node ->
                                 onOpenSubtask(node.id, node.task.uuid, node.isNew)
                             },
-                            onCompleteSubtask = viewModel::toggleSubtaskComplete,
+                            onCompleteSubtask = { node ->
+                                completionScope.launch {
+                                    completionConfirmation(viewModel.completionPrompt(node)) { mode ->
+                                        viewModel.toggleSubtaskComplete(node, mode)
+                                    }
+                                }
+                            },
                             onToggleCollapsed = viewModel::toggleSubtaskCollapsed,
                             onMoveSubtask = viewModel::moveSubtask,
                             onIndentSubtask = viewModel::indentSubtask,
@@ -360,7 +371,11 @@ fun TaskEditScreen(
                         completed = state.task.isCompleted,
                         onToggleCompleted = {
                             keyboardController?.hide()
-                            viewModel.toggleCompleted()
+                            completionScope.launch {
+                                completionConfirmation(viewModel.completionPrompt()) { mode ->
+                                    viewModel.toggleCompleted(mode)
+                                }
+                            }
                         },
                         onDiscardChanges = {
                             keyboardController?.hide()

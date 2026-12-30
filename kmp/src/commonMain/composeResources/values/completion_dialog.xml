@@ -1,0 +1,9 @@
+<resources>
+    <string name="completion_confirm_title">Finish task and subtasks?</string>
+    <string name="completion_confirm_message">This task has unfinished subtasks. Marking it complete will also complete all unfinished subtasks at every level.</string>
+    <string name="completion_reopen_title">Reopen task</string>
+    <string name="completion_reopen_only">Reopen only this task</string>
+    <string name="completion_reopen_restore">Restore previous state (reopen subtasks completed at the same time)</string>
+    <string name="completion_reopen_all">Reopen all subtasks</string>
+    <string name="completion_confirm_action">Confirm</string>
+</resources>

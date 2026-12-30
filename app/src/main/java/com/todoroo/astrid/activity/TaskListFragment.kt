@@ -148,6 +148,7 @@ import org.tasks.preferences.Preferences
 import org.tasks.preferences.ResourceResolver.getData
 import org.tasks.resources.getString
 import org.tasks.scheduling.NotificationSchedulerWork
+import org.tasks.dialogs.confirmCompletion
 import org.tasks.service.TaskCompleter
 import org.tasks.sync.SyncAdapters
 import org.tasks.sync.SyncSource
@@ -1250,15 +1251,27 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         makeSnackbar(R.string.copy_multiple_tasks_confirmation, duplicates.size.toString())?.show()
     }
 
+    private val completionRequests = mutableSetOf<Long>()
+
     override fun onCompletedTask(task: TaskContainer, newState: Boolean) {
         if (task.isReadOnly) {
             return
         }
-        lifecycleScope.launch {
-            taskCompleter.setComplete(task.task, newState)
-            firebase.completeTask("task_list")
-            taskAdapter.onCompletedTask(task.uuid, newState)
-            loadTaskListContent()
+        if (!completionRequests.add(task.id)) return
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val prompt = taskCompleter.completionPrompt(task.id, newState)
+                val choice = requireContext().confirmCompletion(prompt) ?: return@launch
+                if (withContext(NonCancellable) {
+                        taskCompleter.setInteractiveComplete(task.id, newState, choice)
+                    }) {
+                    firebase.completeTask("task_list")
+                    taskAdapter.onCompletedTask(task.uuid, newState)
+                    loadTaskListContent()
+                }
+            } finally {
+                completionRequests.remove(task.id)
+            }
         }
     }
 

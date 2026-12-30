@@ -17,6 +17,8 @@ import com.todoroo.astrid.repeats.RepeatControlSet
 import org.tasks.injection.ApplicationScope
 import org.tasks.resources.getString
 import org.tasks.service.TaskCompleter
+import org.tasks.service.CompletionPrompt
+import org.tasks.service.ReopenMode
 import org.tasks.data.getDefaultAlarms
 import org.tasks.service.TaskDeleter
 import org.tasks.data.TaskMover
@@ -461,7 +463,7 @@ class TaskEditViewModel @Inject constructor(
         }
 
         if (task.isCompleted != _viewState.value.isCompleted) {
-            taskCompleter.setComplete(task, _viewState.value.isCompleted)
+            taskCompleter.setComplete(task, _viewState.value.isCompleted, reopenMode = reopenMode)
             if (_viewState.value.isCompleted) {
                 firebase?.completeTask("edit_screen_v2")
             }
@@ -623,7 +625,18 @@ class TaskEditViewModel @Inject constructor(
         _viewState.update { it.copy(newSubtasks = subtasks.toPersistentList()) }
     }
 
-    fun setComplete(completed: Boolean) {
+    private var reopenMode = ReopenMode.ALL_SUBTASKS
+
+    suspend fun completionPrompt(completed: Boolean): CompletionPrompt? {
+        val state = _viewState.value
+        if (completed && state.newSubtasks.any { !it.isCompleted }) {
+            return CompletionPrompt.COMPLETE_DESCENDANTS
+        }
+        return taskCompleter.completionPrompt(task.id, completed)
+    }
+
+    fun setComplete(completed: Boolean, mode: ReopenMode = ReopenMode.ALL_SUBTASKS) {
+        reopenMode = mode
         _viewState.update { state ->
             state.copy(
                 task = state.task.copy(

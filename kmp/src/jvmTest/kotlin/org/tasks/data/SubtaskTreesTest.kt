@@ -7,6 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.tasks.data.entity.Task
+import org.tasks.service.ReopenMode
 
 class SubtaskTreesTest {
     private val trees = SubtaskTrees()
@@ -39,6 +40,38 @@ class SubtaskTreesTest {
     private fun key(title: String) = "uuid-$title"
 
     private fun completions(): List<Boolean> = trees.rowsOf(root).map { it.completed }
+
+    @Test
+    fun onlyTaskDoesNotStageReopeningOfDescendants() {
+        merge(
+            row(1, "a", completed = true),
+            row(2, "b", parent = 1, indent = 1, completed = true),
+            row(3, "c", parent = 2, indent = 2, completed = true),
+        )
+
+        val displaced = trees.setCompleted(key("a"), false, ReopenMode.ONLY_TASK)
+
+        assertEquals(listOf(false, true, true), completions())
+        assertEquals(ReopenMode.ONLY_TASK, trees.get(key("a"))!!.reopenMode)
+        trees.revert(displaced)
+        assertEquals(listOf(true, true, true), completions())
+    }
+
+    @Test
+    fun restorePreviousKeepsEarlierCompletedSubtasksInEditor() {
+        val earlier = row(2, "b", parent = 1, indent = 1, completed = true)
+        earlier.task.completionDate = COMPLETED_AT - 1000
+        merge(
+            row(1, "a", completed = true),
+            earlier,
+            row(3, "c", parent = 1, indent = 1, completed = true),
+            row(4, "d", parent = 3, indent = 2, completed = true),
+        )
+
+        trees.setCompleted(key("a"), false, ReopenMode.RESTORE_PREVIOUS)
+
+        assertEquals(listOf(false, true, false, false), completions())
+    }
 
     @Test
     fun tickingASubtaskTicksWhatIsNestedInsideIt() {

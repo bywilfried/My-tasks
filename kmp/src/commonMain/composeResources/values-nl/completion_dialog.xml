@@ -1,0 +1,9 @@
+<resources>
+    <string name="completion_confirm_title">Taak en subtaken voltooien?</string>
+    <string name="completion_confirm_message">Deze taak heeft openstaande subtaken. Bij het voltooien worden ook alle openstaande subtaken op elk niveau voltooid.</string>
+    <string name="completion_reopen_title">Taak heropenen</string>
+    <string name="completion_reopen_only">Alleen deze taak heropenen</string>
+    <string name="completion_reopen_restore">Vorige status herstellen (tegelijk voltooide subtaken)</string>
+    <string name="completion_reopen_all">Alle subtaken heropenen</string>
+    <string name="completion_confirm_action">Bevestigen</string>
+</resources>

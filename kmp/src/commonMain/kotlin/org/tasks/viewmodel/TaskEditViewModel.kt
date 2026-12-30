@@ -91,6 +91,9 @@ import org.tasks.repeats.RecurrenceUtils.newRecur
 import org.tasks.repeats.anchoredToDueDate
 import org.tasks.resources.getString
 import org.tasks.service.TaskCompleter
+import org.tasks.service.CompletionPrompt
+import org.tasks.service.ReopenMode
+import org.tasks.data.doomed
 import org.tasks.service.TaskDeleter
 import org.tasks.time.DateTime
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
@@ -576,10 +579,31 @@ class TaskEditViewModel(
         _state.update { if (it.isLoading) it else it.withTree(key) }
     }
 
-    fun toggleSubtaskComplete(node: SubtaskNode) {
+    suspend fun completionPrompt(node: SubtaskNode? = null): CompletionPrompt? {
+        val state = _state.value
+        val key = node?.key ?: treeKey.value
+        val completed = node?.let { selected ->
+            subtaskTrees.rowsOf(treeKey.value).firstOrNull { it.key == selected.key }?.completed
+                ?: selected.completed
+        } ?: state.task.isCompleted
+        val rows = subtaskTrees.rowsOf(key)
+        if (rows.isEmpty()) {
+            val taskId = node?.id ?: state.task.id
+            if (taskId > 0) return taskCompleter.completionPrompt(taskId, !completed)
+        }
+        val deleted = rows.doomed()
+        val descendants = rows.filter { it.key !in deleted && !it.node.task.readOnly }
+        return when {
+            !completed && descendants.any { !it.completed } -> CompletionPrompt.COMPLETE_DESCENDANTS
+            completed && descendants.any { it.completed } -> CompletionPrompt.REOPEN_DESCENDANTS
+            else -> null
+        }
+    }
+
+    fun toggleSubtaskComplete(node: SubtaskNode, reopenMode: ReopenMode = ReopenMode.ALL_SUBTASKS) {
         val completed = _state.value.subtasks.firstOrNull { it.key == node.key }?.completed
             ?: node.completed
-        staged.edited(subtaskTrees.setCompleted(key = node.key, completed = !completed))
+        staged.edited(subtaskTrees.setCompleted(key = node.key, completed = !completed, reopenMode = reopenMode))
         refreshSubtasks()
     }
 
@@ -1072,7 +1096,7 @@ class TaskEditViewModel(
         }
     }
 
-    fun toggleCompleted() {
+    fun toggleCompleted(reopenMode: ReopenMode? = null) {
         if (!_saving.compareAndSet(expect = false, update = true)) return
         viewModelScope.launch {
             try {
@@ -1092,7 +1116,11 @@ class TaskEditViewModel(
                 if (snapshot.task.id > 0 && !snapshot.deleted) {
                     try {
                         pendingSaves.withLock(lockKey) {
-                            taskCompleter.setComplete(snapshot.task.id, !snapshot.task.isCompleted)
+                            if (reopenMode == null) {
+                                taskCompleter.setComplete(snapshot.task.id, !snapshot.task.isCompleted)
+                            } else {
+                                taskCompleter.setInteractiveComplete(snapshot.task.id, !snapshot.task.isCompleted, reopenMode)
+                            }
                         }
                     } catch (e: CancellationException) {
                         throw e

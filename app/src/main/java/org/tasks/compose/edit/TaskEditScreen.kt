@@ -55,6 +55,7 @@ import com.todoroo.astrid.timers.TimerControlSet
 import com.todoroo.astrid.ui.ReminderControlSet
 import com.todoroo.astrid.ui.StartDateControlSet
 import kotlinx.coroutines.launch
+import org.tasks.dialogs.confirmCompletion
 import org.tasks.R
 import org.tasks.compose.BeastModeBanner
 import org.tasks.compose.FilterSelectionActivity.Companion.EXTRA_FILTER
@@ -259,13 +260,12 @@ fun TaskEditScreen(
                                     isRecurring = viewState.task.isRecurring,
                                     priority = viewState.task.priority,
                                     onComplete = {
-                                        if (viewState.isCompleted) {
-                                            editViewModel.setComplete(false)
-                                        } else {
-                                            editViewModel.setComplete(true)
-                                            scope.launch {
-                                                save()
-                                            }
+                                        scope.launch {
+                                            val completed = !viewState.isCompleted
+                                            val choice = context.confirmCompletion(editViewModel.completionPrompt(completed))
+                                                ?: return@launch
+                                            editViewModel.setComplete(completed, choice)
+                                            if (completed) save()
                                         }
                                     },
                                     requestFocus = viewState.showKeyboard,

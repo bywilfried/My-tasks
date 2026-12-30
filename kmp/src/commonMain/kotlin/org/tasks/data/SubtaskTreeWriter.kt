@@ -459,7 +459,7 @@ class SubtaskTreeWriter @Inject constructor(
             }
             if (staged.completionEdited) {
                 if (row.isCompleted != staged.completed) {
-                    taskCompleter.setComplete(row, staged.completed)
+                    taskCompleter.setComplete(row, staged.completed, reopenMode = staged.reopenMode)
                     wrote = true
                 }
                 wroteTick = true

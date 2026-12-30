@@ -7,6 +7,7 @@ import org.tasks.compose.pickers.NO_TIME
 import org.tasks.data.entity.Alarm
 import org.tasks.data.entity.TagData
 import org.tasks.data.entity.Task
+import org.tasks.service.ReopenMode
 import org.tasks.filters.CaldavFilter
 
 fun subtaskKey(task: Task): String = subtaskKey(task.id, task.remoteId)
@@ -32,6 +33,7 @@ data class SubtaskNode(
     val deleted: Boolean = false,
     val moved: Boolean = false,
     val pending: PendingTask? = null,
+    val reopenMode: ReopenMode = ReopenMode.ALL_SUBTASKS,
 ) {
     val isNew: Boolean get() = pending != null && task.id <= 0
     val pendingUnwritten: Boolean get() = pending != null && task.id > 0
@@ -48,6 +50,7 @@ data class SubtaskNode(
                 sequence == other.sequence &&
                 stagedTitle == other.stagedTitle &&
                 stagedCompleted == other.stagedCompleted &&
+                reopenMode == other.reopenMode &&
                 deleted == other.deleted &&
                 moved == other.moved &&
                 pending == other.pending &&
