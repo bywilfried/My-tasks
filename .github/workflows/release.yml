@@ -34,6 +34,7 @@ jobs:
           ORG_GRADLE_PROJECT_tasksKeyPassword: ${{ secrets.GENERIC_KEY_PASSWORD }}
         run: ./gradlew :app:assembleGenericRelease --no-daemon
       - name: Verify APK signature and identity
+        id: apk
         env:
           APK_PATH: app/build/outputs/apk/generic/release/app-generic-release.apk
           VARIANT: Release
@@ -52,12 +53,19 @@ jobs:
           badging="$("$aapt" dump badging "$APK_PATH")"
           grep -F "package: name='$expected'" <<< "$badging"
           grep -F "application-label:'$label'" <<< "$badging"
-      - name: Name APK
-        run: cp "app/build/outputs/apk/generic/release/app-generic-release.apk" "Tasks.apk"
+          version="$(sed -n "s/^package:.* versionName='\([^']*\)'.*/\1/p" <<< "$badging")"
+          if [[ ! "$version" =~ ^[0-9A-Za-z][0-9A-Za-z._+-]*$ ]]; then
+            echo "::error::Missing or unsafe APK versionName: $version"
+            exit 1
+          fi
+          artifact="Tasks-$version"
+          filename="$artifact.apk"
+          cp -- "$APK_PATH" "$filename"
+          printf 'filename=%s\nartifact=%s\n' "$filename" "$artifact" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
         with:
-          name: Tasks
-          path: Tasks.apk
+          name: ${{ steps.apk.outputs.artifact }}
+          path: ${{ steps.apk.outputs.filename }}
           if-no-files-found: error
       - name: Remove temporary keystore
         if: always()
