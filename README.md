@@ -41,6 +41,8 @@ An open-source Android task manager focused on flexible organization, customizab
 
 Both editions can be installed side by side.
 
+The APK filename and GitHub Actions artifact name include the actual Android version name (for example, `Tasks-0.10.0.apk` for Release and `Tasks-0.10.0-dev.apk` for Dev).
+
 Use the [Build Dev workflow](https://github.com/bywilfried/My-tasks/actions/workflows/bundle.yml) to test a branch, or the [Build Release workflow](https://github.com/bywilfried/My-tasks/actions/workflows/release.yml) to build the stable APK from main.
 
 ## APK signature verification
