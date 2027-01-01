@@ -21,9 +21,8 @@ import org.tasks.filters.MyTasksFilter
 import org.tasks.filters.TagFilter
 import org.tasks.filters.TodayFilter
 import org.tasks.filters.key
-import org.tasks.preferences.FilterPreferences
+import org.tasks.preferences.forFilter
 import org.tasks.preferences.Preferences
-import org.tasks.preferences.QueryPreferences
 import org.tasks.preferences.TasksPreferences
 import javax.inject.Inject
 
@@ -40,11 +39,7 @@ class TaskAdapterProvider @Inject constructor(
     private val taskMover: TaskMover,
 ) {
     fun createTaskAdapter(filter: Filter): TaskAdapter {
-        val queryPreferences: QueryPreferences = if (preferences.isPerListSortEnabled) {
-            FilterPreferences(preferences, tasksPreferences, filter.key())
-        } else {
-            preferences
-        }
+        val queryPreferences = preferences.forFilter(tasksPreferences, filter.key())
         if (filter is AstridOrderingFilter && queryPreferences.isAstridSort) {
             when (filter) {
                 is TagFilter -> return createManualTagTaskAdapter(filter)

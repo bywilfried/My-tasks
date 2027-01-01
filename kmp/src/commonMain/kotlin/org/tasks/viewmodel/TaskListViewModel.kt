@@ -90,7 +90,7 @@ open class TaskListViewModel(
     private val tasksPreferences: TasksPreferences,
     private val headerFormatter: HeaderFormatter,
     private val queryPreferences: QueryPreferences = DefaultQueryPreferences(),
-    private val isPerListSortEnabled: Boolean = false,
+    private val isPerListSortEnabled: Boolean = queryPreferences.isPerListSortEnabled,
     refreshFlow: Flow<Unit> = emptyFlow(),
 ) : ViewModel() {
 

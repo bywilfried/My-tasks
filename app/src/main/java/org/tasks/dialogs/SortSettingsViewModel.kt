@@ -9,6 +9,8 @@ import org.tasks.analytics.Firebase
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.dialogs.SortSettingsActivity.Companion.EXTRA_FILTER_KEY
 import org.tasks.dialogs.SortSettingsActivity.Companion.WIDGET_NONE
+import org.tasks.filters.MyTasksFilter
+import org.tasks.filters.key
 import org.tasks.preferences.forFilter
 import org.tasks.preferences.Preferences
 import org.tasks.preferences.TasksPreferences
@@ -29,7 +31,10 @@ class SortSettingsViewModel @Inject constructor(
         .get<Int>(SortSettingsActivity.EXTRA_WIDGET_ID)
         ?.takeIf { it != WIDGET_NONE }
         ?.let { WidgetPreferences(context, appPreferences, it) }
-        ?: appPreferences.forFilter(tasksPreferences, savedStateHandle.get<String>(EXTRA_FILTER_KEY)),
+        ?: appPreferences.forFilter(
+            tasksPreferences,
+            savedStateHandle.get<String>(EXTRA_FILTER_KEY) ?: MyTasksFilter("").key(),
+        ),
     reporting = firebase,
     refreshBroadcaster = refreshBroadcaster,
     source = savedStateHandle.get<String>(SortSettingsActivity.EXTRA_SOURCE),

@@ -2,6 +2,7 @@ package org.tasks.widget
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.todoroo.astrid.core.SortHelper
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -69,6 +70,50 @@ class WidgetSettingsStateTest {
         assertTrue(secondWidget.fadingEdges)
         firstWidget.delete()
         assertTrue(firstWidget.fadingEdges)
+    }
+
+    @Test
+    fun widgetSortOptionsNeverWriteToTheGlobalOrAnotherWidget() {
+        val first = WidgetPreferences(context, preferences, 71)
+        val second = WidgetPreferences(context, preferences, 72)
+        val global = listOf(
+            preferences.completedMode,
+            preferences.subtaskMode,
+            preferences.completedAscending,
+            preferences.subtaskAscending,
+            preferences.completedTasksAtBottom,
+        )
+        assertEquals(SortHelper.GROUP_NONE, first.groupMode)
+        first.completedMode = SortHelper.SORT_ALPHA
+        first.subtaskMode = SortHelper.SORT_CREATED
+        first.completedAscending = !preferences.completedAscending
+        first.subtaskAscending = !preferences.subtaskAscending
+        first.completedTasksAtBottom = !preferences.completedTasksAtBottom
+        assertEquals(SortHelper.SORT_ALPHA, first.completedMode)
+        assertEquals(SortHelper.SORT_CREATED, first.subtaskMode)
+        assertEquals(global, listOf(
+            second.completedMode,
+            second.subtaskMode,
+            second.completedAscending,
+            second.subtaskAscending,
+            second.completedTasksAtBottom,
+        ))
+        assertEquals(global, listOf(
+            preferences.completedMode,
+            preferences.subtaskMode,
+            preferences.completedAscending,
+            preferences.subtaskAscending,
+            preferences.completedTasksAtBottom,
+        ))
+        val reopened = WidgetPreferences(context, preferences, 71)
+        assertEquals(first.completedMode, reopened.completedMode)
+        assertEquals(first.subtaskMode, reopened.subtaskMode)
+        assertEquals(first.completedAscending, reopened.completedAscending)
+        assertEquals(first.subtaskAscending, reopened.subtaskAscending)
+        assertEquals(first.completedTasksAtBottom, reopened.completedTasksAtBottom)
+        first.delete()
+        assertEquals(second.completedMode, reopened.completedMode)
+        assertEquals(second.subtaskMode, reopened.subtaskMode)
     }
 
 }

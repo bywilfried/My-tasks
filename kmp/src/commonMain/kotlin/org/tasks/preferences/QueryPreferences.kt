@@ -50,5 +50,7 @@ fun QueryPreferences.forFilter(
 ): QueryPreferences {
     if (filterKey == null) return this
     val sortPreferences = if (perListSort) FilterPreferences(this, tasksPreferences, filterKey) else this
-    return ListTagGroupPreferences(sortPreferences, this, tasksPreferences, filterKey)
+    // Individual sorting must not inherit the old global empty-group selection either.
+    val tagDefaults = if (perListSort) DefaultQueryPreferences() else this
+    return ListTagGroupPreferences(sortPreferences, tagDefaults, tasksPreferences, filterKey)
 }

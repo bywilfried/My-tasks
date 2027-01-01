@@ -601,7 +601,7 @@ class Preferences @JvmOverloads constructor(
         set(value) { setString(R.string.p_empty_tag_group_selection, EmptyTagGroupSelection.encode(value)) }
 
     override var groupMode: Int
-        get() = getInt(R.string.p_group_mode, SortHelper.SORT_DUE)
+        get() = getInt(R.string.p_group_mode, SortHelper.GROUP_NONE)
         set(value) { setInt(R.string.p_group_mode, value) }
 
     override var completedMode: Int
@@ -733,7 +733,7 @@ class Preferences @JvmOverloads constructor(
         prefs.all.filter { (_, value) -> c.isInstance(value) } as Map<String, T>
 
     override val isPerListSortEnabled: Boolean
-        get() = getBoolean(R.string.p_per_list_sort, false)
+        get() = true // My-tasks always remembers sort options independently for each view.
 
     override var isManualSort: Boolean
         get() = getBoolean(R.string.p_manual_sort, false)

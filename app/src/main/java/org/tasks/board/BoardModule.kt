@@ -31,7 +31,7 @@ import org.tasks.filters.Filter
 import org.tasks.filters.key
 import org.tasks.injection.ApplicationScope
 import org.tasks.preferences.AppPreferences
-import org.tasks.preferences.FilterPreferences
+import org.tasks.preferences.forFilter
 import org.tasks.preferences.Preferences
 import org.tasks.preferences.TasksPreferences
 import org.tasks.repeats.RepeatRuleToString
@@ -77,11 +77,7 @@ object BoardModule {
             taskCompleter = taskCompleter,
             caldavDao = caldavDao,
             googleTaskDao = googleTaskDao,
-            queryPreferences = if (preferences.isPerListSortEnabled) {
-                FilterPreferences(preferences, tasksPreferences, filter.key())
-            } else {
-                preferences
-            },
+            queryPreferences = preferences.forFilter(tasksPreferences, filter.key()),
             refreshBroadcaster = refreshBroadcaster,
             purchaseState = purchaseState,
             reporting = reporting,

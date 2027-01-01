@@ -2,8 +2,14 @@ package org.tasks.preferences
 
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import com.todoroo.astrid.core.SortHelper
 import kotlinx.coroutines.runBlocking
 
+/**
+ * A view has a stable preference namespace and neutral sorting defaults.
+ * Legacy global sorting is deliberately not inherited. Only non-query
+ * presentation settings (such as full dates) are delegated.
+ */
 class FilterPreferences(
     private val globalPreferences: QueryPreferences,
     private val tasksPreferences: TasksPreferences,
@@ -29,51 +35,59 @@ class FilterPreferences(
     private fun getKey(suffix: String) = "${KEY_PREFIX}_${filterKey}_$suffix"
 
     override var sortMode: Int
-        get() = getInt(KEY_SORT_MODE, globalPreferences.sortMode)
+        get() = getInt(KEY_SORT_MODE, SortHelper.SORT_DUE)
         set(value) = setInt(KEY_SORT_MODE, value)
 
     override var groupMode: Int
-        get() = getInt(KEY_GROUP_MODE, globalPreferences.groupMode)
+        get() = getInt(KEY_GROUP_MODE, SortHelper.GROUP_NONE)
         set(value) = setInt(KEY_GROUP_MODE, value)
 
     override var completedMode: Int
-        get() = getInt(KEY_COMPLETED_MODE, globalPreferences.completedMode)
+        get() = getInt(KEY_COMPLETED_MODE, SortHelper.SORT_COMPLETED)
         set(value) = setInt(KEY_COMPLETED_MODE, value)
 
     override var subtaskMode: Int
-        get() = getInt(KEY_SUBTASK_MODE, globalPreferences.subtaskMode)
+        get() = getInt(KEY_SUBTASK_MODE, SortHelper.SORT_MANUAL)
         set(value) = setInt(KEY_SUBTASK_MODE, value)
 
     override var isManualSort: Boolean
-        get() = getBoolean(KEY_MANUAL_SORT, globalPreferences.isManualSort)
+        get() = getBoolean(KEY_MANUAL_SORT, false)
         set(value) = setBoolean(KEY_MANUAL_SORT, value)
 
     override var isAstridSort: Boolean
-        get() = getBoolean(KEY_ASTRID_SORT, globalPreferences.isAstridSort)
+        get() = getBoolean(KEY_ASTRID_SORT, false)
         set(value) = setBoolean(KEY_ASTRID_SORT, value)
 
     override var sortAscending: Boolean
-        get() = getBoolean(KEY_SORT_ASCENDING, globalPreferences.sortAscending)
+        get() = getBoolean(KEY_SORT_ASCENDING, true)
         set(value) = setBoolean(KEY_SORT_ASCENDING, value)
 
     override var groupAscending: Boolean
-        get() = getBoolean(KEY_GROUP_ASCENDING, globalPreferences.groupAscending)
+        get() = getBoolean(KEY_GROUP_ASCENDING, true)
         set(value) = setBoolean(KEY_GROUP_ASCENDING, value)
 
     override var completedAscending: Boolean
-        get() = getBoolean(KEY_COMPLETED_ASCENDING, globalPreferences.completedAscending)
+        get() = getBoolean(KEY_COMPLETED_ASCENDING, false)
         set(value) = setBoolean(KEY_COMPLETED_ASCENDING, value)
 
     override var subtaskAscending: Boolean
-        get() = getBoolean(KEY_SUBTASK_ASCENDING, globalPreferences.subtaskAscending)
+        get() = getBoolean(KEY_SUBTASK_ASCENDING, false)
         set(value) = setBoolean(KEY_SUBTASK_ASCENDING, value)
 
     override var completedTasksAtBottom: Boolean
-        get() = getBoolean(KEY_COMPLETED_AT_BOTTOM, globalPreferences.completedTasksAtBottom)
+        get() = getBoolean(KEY_COMPLETED_AT_BOTTOM, true)
         set(value) = setBoolean(KEY_COMPLETED_AT_BOTTOM, value)
 
+    override var showHidden: Boolean
+        get() = getBoolean(KEY_SHOW_HIDDEN, true)
+        set(value) = setBoolean(KEY_SHOW_HIDDEN, value)
+
+    override var showCompleted: Boolean
+        get() = getBoolean(KEY_SHOW_COMPLETED, true)
+        set(value) = setBoolean(KEY_SHOW_COMPLETED, value)
+
     override var showCompletedSubtasks: Boolean
-        get() = getBoolean(KEY_SHOW_COMPLETED_SUBTASKS, globalPreferences.showCompletedSubtasks)
+        get() = getBoolean(KEY_SHOW_COMPLETED_SUBTASKS, true)
         set(value) = setBoolean(KEY_SHOW_COMPLETED_SUBTASKS, value)
 
     companion object {
@@ -88,6 +102,8 @@ class FilterPreferences(
         private const val KEY_COMPLETED_ASCENDING = "completed_ascending"
         private const val KEY_SUBTASK_ASCENDING = "subtask_ascending"
         private const val KEY_COMPLETED_AT_BOTTOM = "completed_at_bottom"
+        private const val KEY_SHOW_HIDDEN = "show_hidden"
+        private const val KEY_SHOW_COMPLETED = "show_completed"
         private const val KEY_SHOW_COMPLETED_SUBTASKS = "show_completed_subtasks"
         private const val KEY_PREFIX = "filter_sort"
 

@@ -178,18 +178,24 @@ class TaskListViewModelTest : InjectingTestCase() {
 
     @Test
     fun clearHiddenSubtask() = runBlocking {
-        preferences.showCompleted = false
-        val parent = taskDao.createNew(Task())
-        val child = taskDao.createNew(
-            Task(
-                parent = parent,
-                completionDate = currentTimeMillis(),
+        val selected = viewModel.queryPreferences(MyTasksFilter.create())
+        val previous = selected.showCompleted
+        selected.showCompleted = false
+        try {
+            val parent = taskDao.createNew(Task())
+            val child = taskDao.createNew(
+                Task(
+                    parent = parent,
+                    completionDate = currentTimeMillis(),
+                )
             )
-        )
 
-        clearCompleted()
+            clearCompleted()
 
-        assertTrue(taskDao.fetch(child)!!.isDeleted)
+            assertTrue(taskDao.fetch(child)!!.isDeleted)
+        } finally {
+            selected.showCompleted = previous
+        }
     }
 
     private suspend fun clearCompleted() = viewModel.markDeleted(viewModel.getTasksToClear())

@@ -20,6 +20,7 @@ import org.tasks.filters.AstridOrderingFilter
 import org.tasks.filters.Filter
 import org.tasks.filters.FilterListItem
 import org.tasks.filters.FilterProvider
+import org.tasks.filters.key
 import org.tasks.filters.NavigationDrawerSubheader
 import org.tasks.filters.getIcon
 import org.tasks.kmp.formatTime
@@ -27,6 +28,8 @@ import org.tasks.kmp.org.tasks.time.DateFormatter
 import org.tasks.kmp.org.tasks.time.DateStyle
 import org.tasks.preferences.DefaultFilterProvider
 import org.tasks.preferences.QueryPreferences
+import org.tasks.preferences.TasksPreferences
+import org.tasks.preferences.forFilter
 import org.tasks.service.TaskCompleter
 import org.tasks.tasklist.HeaderFormatter
 import org.tasks.tasklist.SectionedDataSource
@@ -39,6 +42,7 @@ class WatchServiceLogic(
     private val taskDao: TaskDao,
     private val taskSaver: TaskSaver,
     private val appPreferences: QueryPreferences,
+    private val tasksPreferences: TasksPreferences,
     private val taskCompleter: TaskCompleter,
     private val headerFormatter: HeaderFormatter,
     private val analytics: Analytics,
@@ -71,7 +75,7 @@ class WatchServiceLogic(
         val dateFormatter = DateFormatter.create(is24HourTime)
         val filter = resolveFilter(filterPreference)
         val preferences = WatchQueryPreferences(
-            delegate = appPreferences,
+            delegate = appPreferences.forFilter(tasksPreferences, filter.key()),
             overrideShowHidden = showHidden,
             overrideShowCompleted = showCompleted,
             overrideSortMode = sortMode,

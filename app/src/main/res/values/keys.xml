@@ -237,6 +237,11 @@
   <string name="p_widget_group">widget-group-</string>
   <string name="p_widget_sort_ascending">widget-sort-ascending-</string>
   <string name="p_widget_group_ascending">widget-group-ascending-</string>
+  <string name="p_widget_completed_at_bottom">widget-completed-at-bottom-</string>
+  <string name="p_widget_completed_mode">widget-completed-mode-</string>
+  <string name="p_widget_completed_ascending">widget-completed-ascending-</string>
+  <string name="p_widget_subtask_mode">widget-subtask-mode-</string>
+  <string name="p_widget_subtask_ascending">widget-subtask-ascending-</string>
   <string name="p_widget_sort_manual">widget-sort-manual-</string>
   <string name="p_widget_sort_astrid">widget-sort-astrid-</string>
   <string name="p_widget_show_hidden">widget-hidden-</string>

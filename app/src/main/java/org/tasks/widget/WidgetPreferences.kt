@@ -263,7 +263,7 @@ class WidgetPreferences(
         set(value) { preferences.setString(getKey(R.string.p_widget_empty_tag_group_selection), EmptyTagGroupSelection.encode(value)) }
 
     override var groupMode: Int
-        get() = getInt(R.string.p_widget_group, SortHelper.SORT_DUE)
+        get() = getInt(R.string.p_widget_group, SortHelper.GROUP_NONE)
         set(groupMode) {
             setInt(R.string.p_widget_group, groupMode)
         }
@@ -298,31 +298,23 @@ class WidgetPreferences(
         set(value) { setBoolean(R.string.p_widget_show_completed_subtasks, value) }
     override val alwaysDisplayFullDate: Boolean
         get() = preferences.alwaysDisplayFullDate
+    // Formerly global options are now widget-specific. Read the legacy value only
+    // as a fallback for existing widgets that have not set their own value.
     override var completedTasksAtBottom: Boolean
-        get() = preferences.completedTasksAtBottom
-        set(value) {
-            preferences.setBoolean(R.string.p_completed_tasks_at_bottom, value)
-        }
+        get() = getBoolean(R.string.p_widget_completed_at_bottom, preferences.completedTasksAtBottom)
+        set(value) { setBoolean(R.string.p_widget_completed_at_bottom, value) }
     override var completedMode: Int
-        get() = preferences.completedMode
-        set(mode) {
-            preferences.completedMode = mode
-        }
+        get() = getInt(R.string.p_widget_completed_mode, preferences.completedMode)
+        set(mode) { setInt(R.string.p_widget_completed_mode, mode) }
     override var completedAscending: Boolean
-        get() = preferences.completedAscending
-        set(ascending) {
-            preferences.completedAscending = ascending
-        }
+        get() = getBoolean(R.string.p_widget_completed_ascending, preferences.completedAscending)
+        set(ascending) { setBoolean(R.string.p_widget_completed_ascending, ascending) }
     override var subtaskMode: Int
-        get() = preferences.subtaskMode
-        set(mode) {
-            preferences.subtaskMode = mode
-        }
+        get() = getInt(R.string.p_widget_subtask_mode, preferences.subtaskMode)
+        set(mode) { setInt(R.string.p_widget_subtask_mode, mode) }
     override var subtaskAscending: Boolean
-        get() = preferences.subtaskAscending
-        set(ascending) {
-            preferences.subtaskAscending = ascending
-        }
+        get() = getBoolean(R.string.p_widget_subtask_ascending, preferences.subtaskAscending)
+        set(ascending) { setBoolean(R.string.p_widget_subtask_ascending, ascending) }
 
     companion object {
         private val KEYS = listOf(
@@ -332,6 +324,11 @@ class WidgetPreferences(
             R.string.p_widget_group,
             R.string.p_widget_sort_ascending,
             R.string.p_widget_group_ascending,
+            R.string.p_widget_completed_at_bottom,
+            R.string.p_widget_completed_mode,
+            R.string.p_widget_completed_ascending,
+            R.string.p_widget_subtask_mode,
+            R.string.p_widget_subtask_ascending,
             R.string.p_widget_sort_manual,
             R.string.p_widget_sort_astrid,
             R.string.p_widget_show_hidden,
