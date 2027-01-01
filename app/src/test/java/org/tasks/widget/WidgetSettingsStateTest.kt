@@ -55,4 +55,20 @@ class WidgetSettingsStateTest {
         assertTrue(second.flag(R.string.p_widget_show_tags))
         assertEquals("0", second.dueDatePosition)
     }
+
+    @Test
+    fun fadingEdgesDefaultToEnabledAndAreIndependentPerWidget() {
+        val firstWidget = WidgetPreferences(context, preferences, 61)
+        val secondWidget = WidgetPreferences(context, preferences, 62)
+        val first = WidgetSettingsState(preferences, firstWidget)
+        assertTrue(first.flag(R.string.p_widget_fading_edges))
+        assertTrue(firstWidget.fadingEdges)
+        first.setFlag(R.string.p_widget_fading_edges, false)
+        assertFalse(firstWidget.fadingEdges)
+        assertFalse(WidgetSettingsState(preferences, firstWidget).flag(R.string.p_widget_fading_edges))
+        assertTrue(secondWidget.fadingEdges)
+        firstWidget.delete()
+        assertTrue(firstWidget.fadingEdges)
+    }
+
 }

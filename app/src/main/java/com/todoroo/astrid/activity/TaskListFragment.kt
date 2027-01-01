@@ -385,6 +385,8 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
             swipeRefreshLayout = bodyStandard.swipeLayout
             emptyRefreshLayout = bodyEmpty.swipeLayoutEmpty
             recyclerView = bodyStandard.recyclerView
+            bodyStandard.recyclerView.bottomOverlays = listOf(bottomAppBar, systemBarScrim)
+            recyclerView.isVerticalFadingEdgeEnabled = preferences.getBoolean(R.string.p_list_fading_edges, true)
             fab.setOnClickListener { createNewTask() }
             fab.isVisible = filter.isWritable
         }
@@ -415,6 +417,8 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         recyclerView.updatePadding(bottom = baseFooterHeight + additionalFabSpace)
         lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                recyclerView.isVerticalFadingEdgeEnabled = preferences.getBoolean(R.string.p_list_fading_edges, true)
+                recyclerView.invalidate()
                 viewHolderFactory.dateFormatter = DateFormatter.create(requireContext().is24HourFormat)
                 listViewModel.updateBannerState()
                 launch {

@@ -46,6 +46,7 @@ class WidgetSettingsState(
             R.string.p_widget_show_checkboxes,
             R.string.p_widget_show_description,
             R.string.p_widget_show_dividers,
+            R.string.p_widget_fading_edges,
             R.string.p_widget_show_subtasks,
             R.string.p_widget_show_start_dates,
             R.string.p_widget_show_places,

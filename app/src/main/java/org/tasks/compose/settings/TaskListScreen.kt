@@ -29,6 +29,7 @@ fun TaskListScreen(
     tagGroupFontSize: Int,
     tagGroupPadding: Int,
     tagGroupColor: Boolean,
+    fadingEdges: Boolean,
     showFullTitle: Boolean,
     showDescription: Boolean,
     showFullDescription: Boolean,
@@ -45,6 +46,7 @@ fun TaskListScreen(
     onTagGroupFontSize: (Int) -> Unit,
     onTagGroupPadding: (Int) -> Unit,
     onTagGroupColor: (Boolean) -> Unit,
+    onFadingEdges: (Boolean) -> Unit,
     onShowFullTitle: (Boolean) -> Unit,
     onShowDescription: (Boolean) -> Unit,
     onShowFullDescription: (Boolean) -> Unit,
@@ -117,6 +119,13 @@ fun TaskListScreen(
                     checked = showFullDescription,
                     enabled = showDescription,
                     onCheckedChange = onShowFullDescription,
+                )
+            }
+            SettingsItemCard(position = CardPosition.Middle) {
+                SwitchPreferenceRow(
+                    title = stringResource(R.string.list_fading_edges),
+                    checked = fadingEdges,
+                    onCheckedChange = onFadingEdges,
                 )
             }
             SettingsItemCard(position = CardPosition.Last) {

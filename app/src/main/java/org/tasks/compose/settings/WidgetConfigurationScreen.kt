@@ -174,7 +174,7 @@ fun WidgetConfigurationScreen(
         }
 
         SectionHeader(R.string.widget_row_settings, Modifier.padding(horizontal = 4.dp))
-        WidgetCards(8) { index ->
+        WidgetCards(9) { index ->
             when (index) {
                 0 -> WidgetValue(state, R.string.p_widget_font_size, R.string.font_size, 10..22, "sp")
                 1 -> WidgetValue(state, R.string.p_widget_spacing_dp, R.string.row_spacing, 0..24, "dp")
@@ -191,6 +191,7 @@ fun WidgetConfigurationScreen(
                 5 -> WidgetSwitch(state, R.string.p_widget_show_checkboxes, R.string.widget_show_checkboxes)
                 6 -> WidgetSwitch(state, R.string.p_widget_show_full_task_title, R.string.EPr_fullTask_title)
                 7 -> WidgetSwitch(state, R.string.p_widget_show_dividers, R.string.widget_show_dividers)
+                8 -> WidgetSwitch(state, R.string.p_widget_fading_edges, R.string.list_fading_edges, onChanged = reconfigure)
                 else -> Unit
             }
         }

@@ -81,6 +81,7 @@
 
   <string name="p_fontSize">font_size_v2</string>
   <string name="p_rowPadding">row_padding</string>
+  <string name="p_list_fading_edges">list_fading_edges</string>
 
   <string name="p_voiceRemindersEnabled">voiceRemindersEnabled</string>
 
@@ -249,6 +250,7 @@
   <string name="p_widget_show_due_date">widget-show-due-date-</string>
   <string name="p_widget_show_full_task_title">widget-show-full-task-title-</string>
   <string name="p_widget_show_dividers">widget-show-dividers-</string>
+  <string name="p_widget_fading_edges">widget-fading-edges-</string>
   <string name="p_widget_show_subtasks">widget-show-subtasks-</string>
   <string name="p_widget_show_start_dates">widget-show-start-dates-</string>
   <string name="p_widget_show_places">widget-show-places-</string>

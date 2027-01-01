@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/widget"
+  android:layout_width="fill_parent"
+  android:layout_height="fill_parent">
+
+  <include layout="@layout/scrollable_widget_header" />
+
+  <ListView
+    android:id="@+id/list_view"
+    android:layout_below="@id/widget_header"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layout_alignParentBottom="true"
+    android:requiresFadingEdge="vertical"
+    android:fadingEdgeLength="@dimen/task_list_fading_edge_length"
+    android:cacheColorHint="@android:color/transparent"
+    android:listSelector="@android:color/transparent"
+    android:divider="@null"
+    android:dividerHeight="0dp"/>
+
+  <TextView
+    android:id="@+id/empty_view"
+    android:layout_below="@id/list_view"
+    android:layout_width="match_parent"
+    android:layout_height="fill_parent"
+    android:gravity="center"/>
+
+</RelativeLayout>

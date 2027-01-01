@@ -95,6 +95,8 @@ class WidgetPreferences(
         isDark = isDark,
     )
 
+    val fadingEdges: Boolean get() = getBoolean(R.string.p_widget_fading_edges, true)
+
     val dueDatePosition: Int get() = getIntegerFromString(R.string.p_widget_due_date_position)
 
     private val isDark: Boolean
@@ -348,6 +350,7 @@ class WidgetPreferences(
             R.string.p_widget_show_due_date,
             R.string.p_widget_show_full_task_title,
             R.string.p_widget_show_dividers,
+            R.string.p_widget_fading_edges,
             R.string.p_widget_show_subtasks,
             R.string.p_widget_show_start_dates,
             R.string.p_widget_show_places,

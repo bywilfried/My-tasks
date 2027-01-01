@@ -182,6 +182,7 @@ class WidgetRenderer @Inject constructor(
         val writable: Boolean,
         val rowOpacity: Int,
         val footerOpacity: Int,
+        val fadingEdges: Boolean,
         val densityDpi: Int,
         val fontScale: Float,
         val layoutDirection: Int,
@@ -208,7 +209,9 @@ class WidgetRenderer @Inject constructor(
         val filter = defaultFilterProvider.getFilterFromPreference(filterId)
         Timber.d("createWidget id=$id filter=$filter")
 
-        val remoteViews = RemoteViews(context.packageName, R.layout.scrollable_widget).apply {
+        val fadingEdges = widgetPreferences.fadingEdges
+        val layout = if (fadingEdges) R.layout.scrollable_widget_fading else R.layout.scrollable_widget
+        val remoteViews = RemoteViews(context.packageName, layout).apply {
             if (settings.showHeader) {
                 setViewVisibility(R.id.widget_header, View.VISIBLE)
                 setupHeader(settings, filter, id)
@@ -252,6 +255,7 @@ class WidgetRenderer @Inject constructor(
                 writable = filter.isWritable,
                 rowOpacity = widgetPreferences.rowOpacity,
                 footerOpacity = widgetPreferences.footerOpacity,
+                fadingEdges = fadingEdges,
                 densityDpi = configuration.densityDpi,
                 fontScale = configuration.fontScale,
                 layoutDirection = configuration.layoutDirection,

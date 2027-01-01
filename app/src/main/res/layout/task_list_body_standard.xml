@@ -6,13 +6,15 @@
   android:layout_height="fill_parent"
   tools:ignore="UnusedAttribute">
 
-  <androidx.recyclerview.widget.RecyclerView
+  <org.tasks.ui.FadingTaskRecyclerView
     android:id="@+id/recycler_view"
     android:scrollbarStyle="outsideOverlay"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:paddingBottom="@dimen/task_list_footer_height"
     android:clipToPadding="false"
+    android:requiresFadingEdge="vertical"
+    android:fadingEdgeLength="@dimen/task_list_fading_edge_length"
     android:scrollbars="vertical"/>
 
 </org.tasks.ui.DraggableSwipeRefreshLayout>

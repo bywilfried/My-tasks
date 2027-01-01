@@ -28,6 +28,8 @@ class TaskListPreferencesViewModel @Inject constructor(
         private set
     var tagGroupColor by mutableStateOf(false)
         private set
+    var fadingEdges by mutableStateOf(true)
+        private set
     var showFullTitle by mutableStateOf(false)
         private set
     var showDescription by mutableStateOf(true)
@@ -66,6 +68,7 @@ class TaskListPreferencesViewModel @Inject constructor(
         tagGroupFontSize = preferences.getInt(R.string.p_tag_group_font_size, 14).coerceIn(10, 32)
         tagGroupPadding = preferences.getInt(R.string.p_tag_group_padding, 4).coerceIn(0, 16)
         tagGroupColor = preferences.getBoolean(R.string.p_tag_group_color, false)
+        fadingEdges = preferences.getBoolean(R.string.p_list_fading_edges, true)
         showFullTitle = preferences.getBoolean(R.string.p_fullTaskTitle, false)
         showDescription = preferences.getBoolean(R.string.p_show_description, true)
         showFullDescription = preferences.getBoolean(R.string.p_show_full_description, false)
@@ -102,6 +105,11 @@ class TaskListPreferencesViewModel @Inject constructor(
     fun updateTagGroupColor(enabled: Boolean) {
         preferences.setBoolean(R.string.p_tag_group_color, enabled)
         tagGroupColor = enabled
+    }
+
+    fun updateFadingEdges(enabled: Boolean) {
+        preferences.setBoolean(R.string.p_list_fading_edges, enabled)
+        fadingEdges = enabled
     }
 
     fun updateShowFullTitle(enabled: Boolean) {
