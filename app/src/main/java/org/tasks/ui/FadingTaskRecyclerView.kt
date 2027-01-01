@@ -1,6 +1,7 @@
 package org.tasks.ui
 
 import android.content.Context
+import android.graphics.Canvas
 import android.graphics.Rect
 import android.util.AttributeSet
 import android.view.View
@@ -18,6 +19,16 @@ class FadingTaskRecyclerView @JvmOverloads constructor(
 ) : RecyclerView(context, attrs, defStyleAttr) {
 
     var bottomOverlays: List<View> = emptyList()
+    private var topInsetAnchor: View? = null
+    private var topInsetPx = 0
+
+    /** The fragment stretches edge-to-edge as its toolbar collapses. */
+    fun setTopViewportInset(anchor: View, insetPx: Int) {
+        if (topInsetAnchor === anchor && topInsetPx == insetPx) return
+        topInsetAnchor = anchor
+        topInsetPx = insetPx.coerceAtLeast(0)
+        invalidate()
+    }
     private val visibleBounds = Rect()
     private val rowBounds = Rect()
     private val listLocation = IntArray(2)
@@ -59,6 +70,15 @@ class FadingTaskRecyclerView @JvmOverloads constructor(
         fadeBottom = visibleBounds.bottom
         if (isAttachedToWindow) {
             getLocationInWindow(listLocation)
+            topInsetAnchor?.let { anchor ->
+                anchor.getLocationInWindow(overlayLocation)
+                fadeTop = calculateFadeTop(
+                    visibleTop = fadeTop,
+                    listTopInWindow = listLocation[1],
+                    anchorTopInWindow = overlayLocation[1],
+                    insetPx = topInsetPx,
+                )
+            }
             for (overlay in bottomOverlays) {
                 if (overlay.isShown && overlay.height > 0) {
                     overlay.getLocationInWindow(overlayLocation)
@@ -66,8 +86,26 @@ class FadingTaskRecyclerView @JvmOverloads constructor(
                 }
             }
         }
-        fadeBottom = fadeBottom.coerceAtLeast(fadeTop)
+        fadeTop = fadeTop.coerceIn(0, height)
+        fadeBottom = fadeBottom.coerceIn(fadeTop, height)
         return oldTop != fadeTop || oldBottom != fadeBottom
+    }
+
+    // When the list extends below the translucent status bar, don't leave
+    // unfaded row fragments above the new fade boundary. The toolbar and
+    // system-bar background remain outside the list's content drawing.
+    override fun dispatchDraw(canvas: Canvas) {
+        if (!isVerticalFadingEdgeEnabled || fadeTop <= 0) {
+            super.dispatchDraw(canvas)
+            return
+        }
+        val save = canvas.save()
+        try {
+            canvas.clipRect(0, fadeTop, width, height)
+            super.dispatchDraw(canvas)
+        } finally {
+            canvas.restoreToCount(save)
+        }
     }
 
     override fun getTopPaddingOffset() = fadeTop - paddingTop
@@ -92,4 +130,13 @@ class FadingTaskRecyclerView @JvmOverloads constructor(
 
     private fun strength(hiddenPixels: Int): Float =
         (hiddenPixels.toFloat() / verticalFadingEdgeLength.coerceAtLeast(1)).coerceIn(0f, 1f)
+
+    companion object {
+        internal fun calculateFadeTop(
+            visibleTop: Int,
+            listTopInWindow: Int,
+            anchorTopInWindow: Int,
+            insetPx: Int,
+        ): Int = maxOf(visibleTop, anchorTopInWindow + insetPx - listTopInWindow)
+    }
 }

@@ -366,6 +366,7 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
             left = startInset,
             right = endInset,
         )
+        binding.bodyStandard.recyclerView.setTopViewportInset(binding.taskListCoordinator, topInset)
         binding.bottomAppBar.updatePadding(bottom = bottomInset)
         val scrimLayoutParams = binding.systemBarScrim.layoutParams
         scrimLayoutParams.height = bottomInset

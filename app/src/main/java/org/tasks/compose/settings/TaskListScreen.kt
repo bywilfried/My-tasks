@@ -65,12 +65,19 @@ fun TaskListScreen(
     ) {
         Spacer(modifier = Modifier.height(SettingsContentPadding))
 
-        // Font size & row spacing island
+        // List display, font size & row spacing island
         Column(
             modifier = Modifier.padding(horizontal = SettingsContentPadding),
             verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
         ) {
             SettingsItemCard(position = CardPosition.First) {
+                SwitchPreferenceRow(
+                    title = stringResource(R.string.list_fading_edges),
+                    checked = fadingEdges,
+                    onCheckedChange = onFadingEdges,
+                )
+            }
+            SettingsItemCard(position = CardPosition.Middle) {
                 SliderPreferenceRow(
                     title = stringResource(R.string.font_size),
                     value = fontSize,
@@ -117,13 +124,6 @@ fun TaskListScreen(
                     checked = showFullDescription,
                     enabled = showDescription,
                     onCheckedChange = onShowFullDescription,
-                )
-            }
-            SettingsItemCard(position = CardPosition.Middle) {
-                SwitchPreferenceRow(
-                    title = stringResource(R.string.list_fading_edges),
-                    checked = fadingEdges,
-                    onCheckedChange = onFadingEdges,
                 )
             }
             SettingsItemCard(position = CardPosition.Last) {

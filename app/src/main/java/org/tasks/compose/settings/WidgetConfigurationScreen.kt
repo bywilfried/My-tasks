@@ -64,7 +64,7 @@ fun WidgetConfigurationScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = SettingsContentPadding, vertical = 8.dp),
     ) {
-        WidgetCards(3) { index ->
+        WidgetCards(4) { index ->
             when (index) {
                 0 -> PreferenceRow(
                     title = stringResource(R.string.filter),
@@ -80,12 +80,13 @@ fun WidgetConfigurationScreen(
                     showChevron = true,
                     onClick = onTheme,
                 )
-                else -> PreferenceRow(
+                2 -> PreferenceRow(
                     title = stringResource(R.string.sort_options),
                     iconRes = R.drawable.outline_swap_vert_24,
                     showChevron = true,
                     onClick = onSort,
                 )
+                else -> WidgetSwitch(state, R.string.p_widget_fading_edges, R.string.list_fading_edges, onChanged = reconfigure)
             }
         }
 
@@ -174,7 +175,7 @@ fun WidgetConfigurationScreen(
         }
 
         SectionHeader(R.string.widget_row_settings, Modifier.padding(horizontal = 4.dp))
-        WidgetCards(9) { index ->
+        WidgetCards(8) { index ->
             when (index) {
                 0 -> WidgetValue(state, R.string.p_widget_font_size, R.string.font_size, 10..22, "sp")
                 1 -> WidgetValue(state, R.string.p_widget_spacing_dp, R.string.row_spacing, 0..24, "dp")
@@ -191,7 +192,6 @@ fun WidgetConfigurationScreen(
                 5 -> WidgetSwitch(state, R.string.p_widget_show_checkboxes, R.string.widget_show_checkboxes)
                 6 -> WidgetSwitch(state, R.string.p_widget_show_full_task_title, R.string.EPr_fullTask_title)
                 7 -> WidgetSwitch(state, R.string.p_widget_show_dividers, R.string.widget_show_dividers)
-                8 -> WidgetSwitch(state, R.string.p_widget_fading_edges, R.string.list_fading_edges, onChanged = reconfigure)
                 else -> Unit
             }
         }
