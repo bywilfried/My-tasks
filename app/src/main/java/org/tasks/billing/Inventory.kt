@@ -59,9 +59,6 @@ class Inventory @Inject constructor(
                 subscriptionProvider.current != null ||
                 hasTasksAccount
 
-    val begForMoney: Boolean
-        get() = if (IS_GENERIC) !hasSubscription else !hasPro
-
     override fun purchasedThemes() = hasPro || playPurchases.purchasedThemes
 
     @Suppress("KotlinConstantConditions")

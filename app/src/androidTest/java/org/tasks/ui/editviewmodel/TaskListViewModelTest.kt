@@ -6,10 +6,12 @@ import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.tasks.analytics.Firebase
+import org.tasks.R
 import org.tasks.billing.Inventory
 import org.tasks.broadcast.ComposeRefreshBroadcaster
 import org.tasks.data.TaskSaver
@@ -65,6 +67,22 @@ class TaskListViewModelTest : InjectingTestCase() {
             appScope = appScope,
         )
         viewModel.setFilter(runBlocking { MyTasksFilter.create() })
+    }
+
+    @Test
+    fun oldInstallationDoesNotShowDonationReminder() = runBlocking {
+        preferences.installDate = 0L
+        preferences.lastSubscribeRequest = 0L
+        preferences.warnNotificationsDisabled = false
+        preferences.warnAlarmsDisabled = false
+        preferences.warnMicrosoft = false
+        preferences.warnGoogleTasks = false
+        preferences.setBoolean(R.string.p_just_updated, false)
+        tasksPreferences.set(TasksPreferences.blogPendingPost, "")
+
+        viewModel.updateBannerState().join()
+
+        assertNull(viewModel.banner.value)
     }
 
     @Test

@@ -1,0 +1,4 @@
+<resources>
+    <string name="fork_cloud_billing_notice">My-tasks is gratis. De abonnementen op dit scherm zijn voor Tasks.org, het oorspronkelijke project en zijn optionele diensten. Voor de lokale functies van My-tasks is geen abonnement nodig.</string>
+    <string name="fork_cloud_subscription_description">Maak verbinding met de optionele synchronisatiedienst Tasks.org Cloud.</string>
+</resources>

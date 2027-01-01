@@ -1,0 +1,4 @@
+<resources>
+    <string name="fork_cloud_billing_notice">My-tasks is free. The subscriptions on this screen are for Tasks.org, the original project and its optional services. No subscription is necessary for the local features of My-tasks.</string>
+    <string name="fork_cloud_subscription_description">Connect to the optional Tasks.org Cloud synchronization service.</string>
+</resources>

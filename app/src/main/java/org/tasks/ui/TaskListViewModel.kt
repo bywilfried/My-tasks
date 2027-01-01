@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -15,7 +16,6 @@ import org.tasks.broadcast.ComposeRefreshBroadcaster
 import org.tasks.data.TaskSaver
 import org.tasks.injection.ApplicationScope
 import org.tasks.service.TaskCompleter
-import org.tasks.TasksApplication.Companion.IS_GENERIC
 import org.tasks.TasksApplication.Companion.IS_GOOGLE_PLAY
 import org.jetbrains.compose.resources.StringResource
 import org.tasks.analytics.Firebase
@@ -32,7 +32,6 @@ import org.tasks.preferences.Preferences
 import org.tasks.preferences.TasksPreferences
 import org.tasks.service.TaskDeleter
 import org.tasks.tasklist.HeaderFormatter
-import org.tasks.time.DateTimeUtils2.currentTimeMillis
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 
@@ -44,11 +43,6 @@ sealed class Banner(
     data object NotificationsDisabled : Banner("notifications", "TLA_menu_settings", "dismiss")
     data object AlarmsDisabled : Banner("alarms", "TLA_menu_settings", "dismiss")
     data class SubscriptionRequired(val nameRes: StringResource, val isTasksOrg: Boolean) : Banner("subscribe", "upgrade", "dismiss")
-    data object BegForMoney : Banner(
-        "subscribe",
-        if (IS_GENERIC) "donate_today" else "upgrade",
-        "donate_maybe_later",
-    )
     data object WarnMicrosoft : Banner("microsoft", "button_learn_more", "dismiss")
     data object WarnGoogleTasks : Banner("google_tasks", "button_learn_more", "dismiss")
     data object AppUpdated : Banner("app_updated", "whats_new", "dismiss")
@@ -87,8 +81,8 @@ class TaskListViewModel @Inject constructor(
     private val _banner = MutableStateFlow<Banner?>(null)
     val banner = _banner.asStateFlow()
 
-    fun updateBannerState() {
-        viewModelScope.launch(Dispatchers.IO) {
+    fun updateBannerState(): Job {
+        return viewModelScope.launch(Dispatchers.IO) {
             val accounts = caldavDao.getAccounts()
             val dismissedSubscriptionAccounts = tasksPreferences.get(
                 TasksPreferences.subscriptionDismissedAccounts, emptySet()
@@ -127,8 +121,6 @@ class TaskListViewModel @Inject constructor(
                     Banner.NotificationsDisabled
                 preferences.warnAlarmsDisabled && !applicationContext.canScheduleExactAlarms() ->
                     Banner.AlarmsDisabled
-                inventory.begForMoney && !firebase.subscribeCooldown ->
-                    Banner.BegForMoney
                 accounts.any { it.isMicrosoft } && preferences.warnMicrosoft ->
                     Banner.WarnMicrosoft
                 accounts.any { it.isGoogleTasks } && preferences.warnGoogleTasks ->
@@ -167,7 +159,6 @@ class TaskListViewModel @Inject constructor(
                         )
                     }
                 }
-                Banner.BegForMoney -> preferences.lastSubscribeRequest = currentTimeMillis()
                 Banner.WarnGoogleTasks -> preferences.warnGoogleTasks = false
                 Banner.WarnMicrosoft -> preferences.warnMicrosoft = false
                 Banner.AppUpdated -> preferences.setBoolean(R.string.p_just_updated, false)

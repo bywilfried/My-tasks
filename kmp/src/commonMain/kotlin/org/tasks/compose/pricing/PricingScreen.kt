@@ -285,7 +285,7 @@ private fun LegalFooter(onRestorePurchases: (() -> Unit)?) {
 }
 
 @Composable
-private fun DeveloperNote() {
+private fun DeveloperNote(forkBilling: Boolean = false) {
     Card(
         modifier = Modifier
             .widthIn(max = 600.dp)
@@ -305,23 +305,28 @@ private fun DeveloperNote() {
             )
             Column(modifier = Modifier.padding(start = 16.dp, end = 20.dp, top = 12.dp, bottom = 16.dp)) {
                 SymbolIcon(
-                    name = TasksIcons.FORMAT_QUOTE,
+                    name = if (forkBilling) TasksIcons.INFO else TasksIcons.FORMAT_QUOTE,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     filled = true,
                     modifier = Modifier.size(28.dp),
                 )
                 Text(
-                    text = stringResource(Res.string.upgrade_blurb_1),
+                    text = stringResource(
+                        if (forkBilling) Res.string.fork_cloud_billing_notice
+                        else Res.string.upgrade_blurb_1
+                    ),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = stringResource(Res.string.upgrade_blurb_2),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (!forkBilling) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(Res.string.upgrade_blurb_2),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }
@@ -375,6 +380,7 @@ fun PricingScreen(
     subscribedSku: String? = null,
     store: StoreBilling,
     analytics: PaywallAnalytics? = null,
+    forkBilling: Boolean = false,
 ) {
     @Suppress("NAME_SHADOWING")
     val store = store.copy(knownSku = subscribedSku)
@@ -455,7 +461,7 @@ fun PricingScreen(
                     .padding(horizontal = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                DeveloperNote()
+                DeveloperNote(forkBilling)
 
                 if (store.unavailable(cloud = true, supporter = !cloudOnly)) {
                     PricingNotice(stringResource(Res.string.error_billing_unavailable))
@@ -476,6 +482,7 @@ fun PricingScreen(
                         onBillingToggle = { analytics?.billingToggled(it) },
                         store = store,
                         annual = cloudAnnual,
+                        forkBilling = forkBilling,
                     )
                 }
                 val nameYourPriceCard: @Composable (Modifier) -> Unit = { cardModifier ->
@@ -496,6 +503,7 @@ fun PricingScreen(
                         features = supporterFeatures,
                         store = store,
                         selection = nypSelection,
+                        forkBilling = forkBilling,
                     )
                 }
 
@@ -547,6 +555,7 @@ private fun CloudTierCard(
     onBillingToggle: (Boolean) -> Unit = {},
     store: StoreBilling,
     annual: MutableState<Boolean> = remember { mutableStateOf(true) },
+    forkBilling: Boolean = false,
 ) {
     var isAnnual by annual
     val price = if (isAnnual) store.catalog.cloudAnnual else store.catalog.cloudMonthly
@@ -573,7 +582,10 @@ private fun CloudTierCard(
         } else {
             stringResource(Res.string.pricing_cloud_monthly_note)
         },
-        description = stringResource(Res.string.pricing_cloud_description),
+        description = stringResource(
+            if (forkBilling) Res.string.fork_cloud_subscription_description
+            else Res.string.pricing_cloud_description
+        ),
         features = listOf(
             stringResource(Res.string.pricing_cloud_feature_1_v2),
             stringResource(Res.string.pricing_cloud_feature_2),
@@ -622,6 +634,7 @@ private fun NameYourPriceTierCard(
     features: SupporterFeatures = SupporterFeatures.APP_STORE,
     store: StoreBilling,
     selection: NameYourPriceSelection = remember { NameYourPriceSelection() },
+    forkBilling: Boolean = false,
 ) {
     val rungs = store.catalog.supporterRungs
     val cheapestRung = rungs.firstOrNull()
@@ -660,9 +673,9 @@ private fun NameYourPriceTierCard(
                 stringResource(Res.string.pricing_nyp_feature_2),
                 stringResource(Res.string.pricing_nyp_feature_3),
             )
-            SupporterFeatures.ANDROID_CARD -> listOf(
+            SupporterFeatures.ANDROID_CARD -> listOfNotNull(
                 stringResource(Res.string.pricing_nyp_feature_desktop_and_ios),
-                stringResource(Res.string.pricing_nyp_feature_no_donation_reminders),
+                stringResource(Res.string.pricing_nyp_feature_no_donation_reminders).takeUnless { forkBilling },
                 stringResource(Res.string.pricing_nyp_feature_3),
             )
             SupporterFeatures.DESKTOP -> listOf(

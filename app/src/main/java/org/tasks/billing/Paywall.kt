@@ -144,5 +144,6 @@ fun Paywall(
             BillingProvider.GOOGLE_PLAY, BillingProvider.APP_STORE -> checkNotNull(storeBillingProvider).storeBilling(suggestedPrice, finish)
         },
         analytics = paywallAnalytics,
+        forkBilling = configuration.isLibre,
     )
 }

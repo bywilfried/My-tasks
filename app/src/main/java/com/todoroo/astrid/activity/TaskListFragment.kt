@@ -102,7 +102,6 @@ import org.tasks.compose.BlogBanner
 import org.tasks.compose.FilterSelectionActivity.Companion.launch
 import org.tasks.compose.FilterSelectionActivity.Companion.registerForListPickerResult
 import org.tasks.compose.NotificationsDisabledBanner
-import org.tasks.compose.SubscriptionNagBanner
 import org.tasks.compose.SubscriptionRequiredBanner
 import org.tasks.compose.SyncWarningGoogleTasks
 import org.tasks.compose.SyncWarningMicrosoft
@@ -589,23 +588,6 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
                                                     "banner"
                                                 )
                                             }
-                                        )
-                                    },
-                                    dismiss = { listViewModel.dismissBanner() },
-                                )
-
-                            Banner.BegForMoney ->
-                                SubscriptionNagBanner(
-                                    subscribe = {
-                                        listViewModel.dismissBanner(tookAction = true)
-                                        context.startActivity(
-                                            Intent(
-                                                context,
-                                                PurchaseActivity::class.java
-                                            ).putExtra(
-                                                PurchaseActivity.EXTRA_SOURCE,
-                                                "nag"
-                                            )
                                         )
                                     },
                                     dismiss = { listViewModel.dismissBanner() },

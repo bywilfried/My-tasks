@@ -41,6 +41,22 @@ class CloudTierCardTest {
     )
 
     @Test
+    fun forkBillingExplainsOptionalCloudWithoutAdvertisingLocalUnlocks() = runComposeUiTest {
+        showPaywall(
+            StoreBilling(catalog = catalog(annual, monthly, supporter), onSelect = {}),
+            mode = PricingMode.SUPPORTER_FIRST,
+            supporterFeatures = SupporterFeatures.ANDROID_CARD,
+            forkBilling = true,
+        )
+
+        assertShowing("My-tasks is free. The subscriptions on this screen are for Tasks.org, the original project and its optional services. No subscription is necessary for the local features of My-tasks.")
+        assertShowing("Connect to the optional Tasks.org Cloud synchronization service.")
+        assertNotShowing("Hi! My name is Alex.")
+        assertNotShowing("No more donation reminders")
+        assertNotShowing("Unlock all in-app features")
+    }
+
+    @Test
     fun thePriceAlreadyBilledCannotBeBoughtAgain() = runComposeUiTest {
         showPaywall(
             StoreBilling(

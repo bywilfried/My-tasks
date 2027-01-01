@@ -21,6 +21,7 @@ internal fun ComposeUiTest.showPaywall(
     showSignIn: Boolean = true,
     subscribedSku: String? = null,
     width: Dp = 480.dp,
+    forkBilling: Boolean = false,
 ) = setContent {
     Box(modifier = Modifier.size(width, 2000.dp)) {
         PricingScreen(
@@ -32,6 +33,7 @@ internal fun ComposeUiTest.showPaywall(
             showSignIn = showSignIn,
             subscribedSku = subscribedSku,
             store = store,
+            forkBilling = forkBilling,
         )
     }
 }
