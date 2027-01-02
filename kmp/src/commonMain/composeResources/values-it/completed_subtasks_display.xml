@@ -5,4 +5,5 @@
     <string name="completed_subtasks_hidden">Nascoste</string>
     <string name="completed_subtasks_section_hint">La sezione sposta anche le attività completate in fondo.</string>
     <string name="completed_subtasks_cancel">Annulla</string>
+    <string name="completed_subtasks_confirm">Applica</string>
 </resources>

@@ -5,4 +5,5 @@
     <string name="completed_subtasks_hidden">Hidden</string>
     <string name="completed_subtasks_section_hint">The completed section option also moves completed tasks to the bottom.</string>
     <string name="completed_subtasks_cancel">Cancel</string>
+    <string name="completed_subtasks_confirm">Apply</string>
 </resources>

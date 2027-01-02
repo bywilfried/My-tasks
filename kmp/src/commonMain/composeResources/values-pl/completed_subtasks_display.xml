@@ -5,4 +5,5 @@
     <string name="completed_subtasks_hidden">Ukryte</string>
     <string name="completed_subtasks_section_hint">Sekcja przenosi również ukończone zadania na dół.</string>
     <string name="completed_subtasks_cancel">Anuluj</string>
+    <string name="completed_subtasks_confirm">Zastosuj</string>
 </resources>

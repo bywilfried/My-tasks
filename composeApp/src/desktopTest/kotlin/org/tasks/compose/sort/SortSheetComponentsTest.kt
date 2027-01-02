@@ -143,6 +143,48 @@ class SortSheetComponentsTest {
     }
 
     @Test
+    fun completedSubtaskChoiceIsOnlySavedWhenApplied() = runDesktopComposeUiTest(width = 600, height = 1200) {
+        val preferences = DefaultQueryPreferences().apply {
+            completedTasksAtBottom = false
+            showCompletedSection = false
+        }
+        val viewModel = SortSettingsViewModel(
+            preferences = preferences,
+            reporting = mock(),
+            refreshBroadcaster = mock(),
+        )
+        setContent {
+            MaterialTheme {
+                SortSheetHost(
+                    showSortSheet = true,
+                    onDismiss = {},
+                    sortState = viewModel.state.collectAsState().value,
+                    sortViewModel = viewModel,
+                    completedAndHiddenEnabled = true,
+                )
+            }
+        }
+        val radio = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
+        onNodeWithText("Completed subtasks").performClick()
+        onNodeWithText("In the completed section").performClick()
+        onNodeWithText("In the completed section").assertIsSelected()
+        assertTrue(preferences.showCompletedSubtasks)
+        assertEquals(false, preferences.completedTasksAtBottom)
+        assertEquals(false, preferences.completedSubtasksInSection)
+        onNodeWithText("Cancel").performClick()
+        onAllNodes(radio).assertCountEquals(0)
+        assertEquals(false, preferences.completedTasksAtBottom)
+
+        onNodeWithText("Completed subtasks").performClick()
+        onNodeWithText("In the completed section").assertIsNotSelected().performClick()
+        onNodeWithText("Apply").performClick()
+        onAllNodes(radio).assertCountEquals(0)
+        assertTrue(preferences.completedTasksAtBottom)
+        assertTrue(preferences.showCompletedSection)
+        assertTrue(preferences.completedSubtasksInSection)
+    }
+
+    @Test
     fun openPickerSurvivesStateRestoration() = runDesktopComposeUiTest(width = 600, height = 1200) {
         val viewModel = SortSettingsViewModel(
             preferences = DefaultQueryPreferences(),

@@ -5,4 +5,5 @@
     <string name="completed_subtasks_hidden">Ausgeblendet</string>
     <string name="completed_subtasks_section_hint">Der Abschnitt aktiviert auch das Verschieben abgeschlossener Aufgaben nach unten.</string>
     <string name="completed_subtasks_cancel">Abbrechen</string>
+    <string name="completed_subtasks_confirm">Übernehmen</string>
 </resources>

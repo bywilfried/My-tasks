@@ -22,6 +22,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import org.tasks.viewmodel.SortSettingsViewModel.CompletedSubtasks
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -64,6 +65,7 @@ import tasks.kmp.generated.resources.completed_subtasks_section
 import tasks.kmp.generated.resources.completed_subtasks_hidden
 import tasks.kmp.generated.resources.completed_subtasks_section_hint
 import tasks.kmp.generated.resources.completed_subtasks_cancel
+import tasks.kmp.generated.resources.completed_subtasks_confirm
 import tasks.kmp.generated.resources.sort_sorting
 import tasks.kmp.generated.resources.show_completed
 import tasks.kmp.generated.resources.show_unstarted
@@ -356,36 +358,44 @@ private fun CompletedSubtasksRow(
     selected: CompletedSubtasks,
     onSelected: (CompletedSubtasks) -> Unit,
 ) {
-    var open by remember { mutableStateOf(false) }
+    var pendingName by rememberSaveable { mutableStateOf<String?>(null) }
     val labels = mapOf(
         CompletedSubtasks.UNDER_PARENT to Res.string.completed_subtasks_parent,
         CompletedSubtasks.IN_COMPLETED to Res.string.completed_subtasks_section,
         CompletedSubtasks.HIDDEN to Res.string.completed_subtasks_hidden,
     )
     Column(
-        Modifier.fillMaxWidth().clickable { open = true }.padding(horizontal = 16.dp, vertical = 12.dp),
+        Modifier.fillMaxWidth().clickable { pendingName = selected.name }.padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Text(stringResource(Res.string.completed_subtasks_display), style = MaterialTheme.typography.bodyLarge)
         Text(stringResource(labels.getValue(selected)), style = MaterialTheme.typography.bodyMedium)
     }
-    if (open) {
+    if (pendingName != null) {
         AlertDialog(
-            onDismissRequest = { open = false },
+            onDismissRequest = { pendingName = null },
             title = { Text(stringResource(Res.string.completed_subtasks_display)) },
             text = {
                 Column {
                     labels.forEach { (mode, label) ->
-                        SortOption(label, mode == selected) {
-                            onSelected(mode)
-                            open = false
+                        SortOption(label, mode.name == pendingName) {
+                            pendingName = mode.name
                         }
                     }
                     Text(stringResource(Res.string.completed_subtasks_section_hint), style = MaterialTheme.typography.bodySmall)
                 }
             },
-            confirmButton = {
-                TextButton(onClick = { open = false }) {
+            dismissButton = {
+                TextButton(onClick = { pendingName = null }) {
                     Text(stringResource(Res.string.completed_subtasks_cancel))
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val choice = pendingName?.let { CompletedSubtasks.valueOf(it) }
+                    pendingName = null
+                    if (choice != null && choice != selected) onSelected(choice)
+                }) {
+                    Text(stringResource(Res.string.completed_subtasks_confirm))
                 }
             },
         )

@@ -5,4 +5,5 @@
     <string name="completed_subtasks_hidden">Verborgen</string>
     <string name="completed_subtasks_section_hint">De sectie verplaatst voltooide taken ook naar beneden.</string>
     <string name="completed_subtasks_cancel">Annuleren</string>
+    <string name="completed_subtasks_confirm">Toepassen</string>
 </resources>
