@@ -160,4 +160,24 @@ class TagGroupingTest {
         assertTrue(groups.none { it.id == SectionedDataSource.HEADER_COMPLETED })
         assertTrue(groups.all { group -> group.rows.any { it.task.id == 2L } })
     }
+    @Test
+    fun flatCompletedTailKeepsReferencesInAllTagModes() {
+        val completedChild = child.copy(task = child.task.copy(completionDate = 100L))
+        for (mode in listOf(SortHelper.GROUP_TAG_PARENT, SortHelper.GROUP_TAG_INDEPENDENT, SortHelper.GROUP_TAG_HYBRID)) {
+            val data = SectionedDataSource(
+                tasks = listOf(root, completedChild, other), groupMode = mode, tags = tags,
+                showCompletedSection = false,
+                collapsed = setOf(10, SectionedDataSource.HEADER_COMPLETED),
+            )
+            assertTrue(SectionedDataSource.HEADER_COMPLETED !in data.getSectionValues())
+            val completed = (0 until data.size).filter { !data.isHeader(it) && data.getItem(it).id == 2L }
+            assertEquals(1, completed.size)
+            val index = completed.single()
+            assertEquals(SectionedDataSource.HEADER_COMPLETED, data.getNearestHeader(index))
+            assertEquals("Buy vegetables · ↳ Dinner", data.displayTitle(index))
+            assertEquals(null, data.groupTagUuid(index))
+            assertEquals(data.size, (0 until data.size).map(data::rowKey).toSet().size)
+        }
+    }
+
 }

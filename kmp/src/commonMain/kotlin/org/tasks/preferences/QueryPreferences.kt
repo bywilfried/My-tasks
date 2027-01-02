@@ -31,6 +31,8 @@ interface QueryPreferences {
 
     var completedTasksAtBottom: Boolean
 
+    var showCompletedSection: Boolean
+
     var showEmptyTagGroups: Boolean
         get() = false
         set(_) {}

@@ -30,6 +30,7 @@ import org.tasks.data.entity.Task
 import org.tasks.data.entity.Task.Companion.HIDE_UNTIL_SPECIFIC_DAY
 import org.tasks.data.setDueDateAdjustingHideUntil
 import org.tasks.date.DateTimeUtils.toDateTime
+import org.tasks.tasklist.SectionedDataSource
 import org.tasks.time.millisOfDay
 import kotlin.math.min
 
@@ -197,16 +198,20 @@ open class TaskAdapter(
         findParentIndex(indent, to) { getTask(it).indent }?.let { getTask(it) }
 
     private suspend fun changeSortGroup(task: TaskContainer, pos: Int) {
-        when(dataSource.sortMode) {
+        val sortMode = dataSource.sortMode
+        if (sortMode !in listOf(SORT_IMPORTANCE, SORT_LIST, SORT_DUE, SORT_START)) return
+        val group = dataSource.nearestHeader(if (pos == 0) 1 else pos)
+        if (group == SectionedDataSource.HEADER_COMPLETED) return
+        when (sortMode) {
             SORT_IMPORTANCE -> {
-                val newPriority = dataSource.nearestHeader(if (pos == 0) 1 else pos).toInt()
+                val newPriority = group.toInt()
                 if (newPriority != task.priority) {
                     taskSaver.save(task.task.copy(priority = newPriority), task.task)
                 }
             }
-            SORT_LIST -> taskMover.move(task.id, dataSource.nearestHeader(if (pos == 0) 1 else pos))
-            SORT_DUE -> applyDueDate(task.task, dataSource.nearestHeader(if (pos == 0) 1 else pos))
-            SORT_START -> applyStartDate(task.task, dataSource.nearestHeader(if (pos == 0) 1 else pos))
+            SORT_LIST -> taskMover.move(task.id, group)
+            SORT_DUE -> applyDueDate(task.task, group)
+            SORT_START -> applyStartDate(task.task, group)
         }
     }
 

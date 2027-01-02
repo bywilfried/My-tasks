@@ -60,4 +60,28 @@ class SortSettingsViewModelTest {
             events,
         )
     }
+    @Test
+    fun completedSectionAndMoveToBottomAreIndependentButConsistent() {
+        val preferences = DefaultQueryPreferences()
+        val vm = SortSettingsViewModel(preferences, reporting, mock())
+
+        vm.setShowCompletedSection(false)
+        assertEquals(false, preferences.showCompletedSection)
+        assertEquals(true, preferences.completedTasksAtBottom)
+
+        vm.setCompletedAtBottom(false)
+        assertEquals(false, vm.state.value.showCompletedSection)
+        vm.setShowCompletedSection(true)
+        assertEquals(true, vm.state.value.completedAtBottom)
+        assertEquals(true, preferences.completedTasksAtBottom)
+        assertEquals(true, preferences.showCompletedSection)
+
+        vm.setGroupMode(SortHelper.GROUP_NONE)
+        vm.setSortMode(SortHelper.SORT_ALPHA)
+        assertEquals(true, vm.state.value.showCompletedSection)
+        vm.setCompletedAtBottom(false)
+        assertEquals(false, preferences.showCompletedSection)
+        assertEquals(false, vm.state.value.showCompletedSection)
+    }
+
 }

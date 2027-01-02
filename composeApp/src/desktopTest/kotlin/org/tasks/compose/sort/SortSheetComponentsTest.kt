@@ -110,6 +110,8 @@ class SortSheetComponentsTest {
                         manualSort = false,
                         astridSort = false,
                         completedAtBottom = true,
+                        showCompletedSection = true,
+                        setShowCompletedSection = {},
                         showCompleted = true,
                         showCompletedSubtasks = true,
                         showHidden = true,

@@ -632,6 +632,10 @@ class Preferences @JvmOverloads constructor(
         get() = getBoolean(R.string.p_completed_tasks_at_bottom, true)
         set(value) { setBoolean(R.string.p_completed_tasks_at_bottom, value) }
 
+    override var showCompletedSection: Boolean
+        get() = getBoolean(R.string.p_show_completed_section, true)
+        set(value) { setBoolean(R.string.p_show_completed_section, value) }
+
     val backupDirectory: Uri?
         get() = getDirectory(R.string.p_backup_dir, "backups")
 

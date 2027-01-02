@@ -238,6 +238,7 @@
   <string name="p_widget_sort_ascending">widget-sort-ascending-</string>
   <string name="p_widget_group_ascending">widget-group-ascending-</string>
   <string name="p_widget_completed_at_bottom">widget-completed-at-bottom-</string>
+  <string name="p_widget_show_completed_section">widget-show-completed-section-</string>
   <string name="p_widget_completed_mode">widget-completed-mode-</string>
   <string name="p_widget_completed_ascending">widget-completed-ascending-</string>
   <string name="p_widget_subtask_mode">widget-subtask-mode-</string>
@@ -377,6 +378,7 @@
   <string name="p_picker_mode_date">picker_mode_date</string>
   <string name="p_picker_mode_time">picker_mode_time</string>
   <string name="p_markdown">markdown</string>
+  <string name="p_show_completed_section">show_completed_section</string>
   <string name="p_completed_tasks_at_bottom">completed_tasks_at_bottom</string>
   <string name="p_shown_beast_mode_hint">shown_beast_mode_hint</string>
   <string name="p_beast_mode_order">beast_mode_order_v6</string>

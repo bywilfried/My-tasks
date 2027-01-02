@@ -64,6 +64,10 @@ internal fun QueryPreferences.withoutGroups(): QueryPreferences =
         override var groupMode: Int
             get() = SortHelper.GROUP_NONE
             set(_) {}
+
+        override var showCompletedSection: Boolean
+            get() = false
+            set(_) {}
     }
 
 internal suspend fun TaskDao.completedTasksToClear(
@@ -160,7 +164,7 @@ open class TaskListViewModel(
 
     fun clearCollapsed() {
         _state.update {
-            it.copy(collapsed = setOf(SectionedDataSource.HEADER_COMPLETED))
+            it.copy(collapsed = it.collapsed.intersect(setOf(SectionedDataSource.HEADER_COMPLETED)))
         }
     }
 
@@ -205,6 +209,7 @@ open class TaskListViewModel(
                     subtaskMode = prefs.subtaskMode,
                     collapsed = queriedState.collapsed,
                     completedAtBottom = prefs.completedTasksAtBottom,
+                    showCompletedSection = queriedState.filter.supportsSorting() && prefs.showCompletedSection,
                     tags = headerFormatter.tagGroups(prefs.groupMode),
                     groupAscending = prefs.groupAscending,
                     showEmptyTagGroups = prefs.showEmptyTagGroups,

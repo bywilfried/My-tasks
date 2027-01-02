@@ -16,12 +16,17 @@ class SectionedDataSource(
     private val groupAscending: Boolean = true,
     private val showEmptyTagGroups: Boolean = false,
     private val emptyTagGroupSelection: Set<String>? = null,
+    private val showCompletedSection: Boolean = !disableHeaders && groupMode != SortHelper.GROUP_NONE,
 ): List<UiItem> {
     private val tasks = tasks.toMutableList()
 
     private val tagParentTitles = mutableMapOf<Pair<Long, Long>, String>()
+    // A flat completed tail is deliberately not part of the preceding group.
+    // Keep its virtual group identity for tag references and drag/drop.
+    private var unsectionedCompletedStart: Int? = null
+    private var completedSectionStart: Int? = null
     private val sections = if (disableHeaders || groupMode == SortHelper.GROUP_NONE) {
-        mutableMapOf<Int, AdapterSection>()
+        getCompletedOnlySections()
     } else if (SortHelper.isTagGroup(groupMode)) {
         getTagSections()
     } else {
@@ -57,6 +62,9 @@ class SectionedDataSource(
         get() = sections.isNotEmpty()
 
     fun isHeader(position: Int) = sections[position] != null
+
+    fun isInCompletedSection(position: Int): Boolean =
+        completedSectionStart?.let { position >= it } ?: false
 
     private fun sectionedPositionToPosition(sectionedPosition: Int): Int {
         if (isHeader(sectionedPosition)) {
@@ -127,44 +135,73 @@ class SectionedDataSource(
         val groups = TagGrouping.group(tasks, tags, groupMode, groupAscending, completedAtBottom, showEmptyTagGroups, emptyTagGroupSelection)
         val tagColors = tags.associate { it.id to it.color }
         tasks.clear()
-        val headers = groups.map { group ->
-            val section = AdapterSection(tasks.size, group.id, 0, group.id in collapsed, group.title, tagColors[group.id]?.takeIf { it != 0 })
-            if (!section.collapsed) {
+        val headers = mutableListOf<AdapterSection>()
+        for (group in groups) {
+            if (group.id == HEADER_COMPLETED) completedSectionStart = tasks.size + headers.size
+            val flatCompleted = group.id == HEADER_COMPLETED && !showCompletedSection
+            val isCollapsed = !flatCompleted && group.id in collapsed
+            if (flatCompleted) {
+                unsectionedCompletedStart = tasks.size + headers.size
+            } else {
+                headers += AdapterSection(tasks.size, group.id, 0, isCollapsed, group.title, tagColors[group.id]?.takeIf { it != 0 })
+            }
+            if (!isCollapsed) {
                 group.rows.forEach { row ->
                     tasks.add(row.task)
                     row.parentTitle?.let { tagParentTitles[group.id to row.task.id] = it }
                 }
             }
-            section
         }
         return setSections(headers)
     }
 
+    /** Regular sorting keeps completed root hierarchies together. The
+     * independent completion section only changes presentation, not tasks. */
+    private fun takeCompletedTasks(): List<TaskContainer> {
+        if (!completedAtBottom) return emptyList()
+        val completed = tasks.filter { it.parentComplete }
+        if (completed.isNotEmpty()) tasks.removeAll { it.parentComplete }
+        return completed
+    }
+
+    private fun appendCompleted(
+        headers: MutableList<AdapterSection>,
+        completed: List<TaskContainer>,
+    ) {
+        if (completed.isEmpty()) return
+        completedSectionStart = tasks.size + headers.size
+        if (showCompletedSection) {
+            val isCollapsed = HEADER_COMPLETED in collapsed
+            headers.add(AdapterSection(tasks.size, HEADER_COMPLETED, 0, isCollapsed))
+            if (!isCollapsed) tasks.addAll(completed)
+        } else {
+            unsectionedCompletedStart = tasks.size + headers.size
+            tasks.addAll(completed)
+        }
+    }
+
+    private fun getCompletedOnlySections(): MutableMap<Int, AdapterSection> {
+        if (!completedAtBottom || !showCompletedSection) return mutableMapOf()
+        val headers = mutableListOf<AdapterSection>()
+        appendCompleted(headers, takeCompletedTasks())
+        return setSections(headers)
+    }
+
     private fun getSections(): MutableMap<Int, AdapterSection> {
+        // Remove the completed tail before collapsing ordinary groups, otherwise
+        // a collapsed final group could swallow unsectioned completed tasks.
+        val completed = takeCompletedTasks()
         val sections = ArrayList<AdapterSection>()
         val startOfToday = currentTimeMillis().startOfDay()
         for (i in tasks.indices) {
-            val task = tasks[i]
-            val sortGroup = task.sortGroup
-            val header = if (completedAtBottom && task.parentComplete) {
-                HEADER_COMPLETED
-            } else if (sortGroup == null) {
-                continue
-            } else {
-                sectionHeader(sortGroup, groupMode, startOfToday)
-            }
+            val sortGroup = tasks[i].sortGroup ?: continue
+            val header = sectionHeader(sortGroup, groupMode, startOfToday)
             val isCollapsed = collapsed.contains(header)
             if (i == 0) {
                 sections.add(AdapterSection(i, header, 0, isCollapsed))
             } else {
-                val previousTask = tasks[i - 1]
-                val previous = previousTask.sortGroup ?: 0L
+                val previous = tasks[i - 1].sortGroup ?: 0L
                 when {
-                    completedAtBottom && task.parentComplete -> {
-                        if (!previousTask.parentComplete) {
-                            sections.add(AdapterSection(i, header, 0, isCollapsed))
-                        }
-                    }
                     groupMode == SortHelper.SORT_LIST ||
                     groupMode == SortHelper.SORT_IMPORTANCE ->
                         if (header != previous) {
@@ -206,6 +243,7 @@ class SectionedDataSource(
             }
         }
 
+        appendCompleted(sections, completed)
         return setSections(sections)
     }
 
@@ -230,6 +268,8 @@ class SectionedDataSource(
     tailrec fun getNearestHeader(sectionedPosition: Int): Long =
         if (sectionedPosition < 0) {
             -1
+        } else if (unsectionedCompletedStart?.let { sectionedPosition >= it } == true) {
+            HEADER_COMPLETED
         } else if (isHeader(sectionedPosition)) {
             getHeaderValue(sectionedPosition)
         } else {

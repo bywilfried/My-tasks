@@ -345,6 +345,7 @@ internal class TasksWidgetBuilder(
             widgetPreferences.subtaskMode,
             collapsed,
             widgetPreferences.completedTasksAtBottom,
+            showCompletedSection = filter.supportsSorting() && widgetPreferences.showCompletedSection,
             tags = headerFormatter.tagGroups(settings.groupMode),
             groupAscending = widgetPreferences.groupAscending,
             showEmptyTagGroups = widgetPreferences.showEmptyTagGroups,
@@ -363,7 +364,7 @@ internal class TasksWidgetBuilder(
             }
         }
         collapsed.toMutableSet().let {
-            if (it.retainAll(tasks.getSectionValues().toSet())) {
+            if (it.retainAll(tasks.getSectionValues().toSet() + SectionedDataSource.HEADER_COMPLETED)) {
                 widgetPreferences.collapsed = it
             }
         }

@@ -141,6 +141,8 @@ class SortSettingsActivity : ComponentActivity() {
                                         manualSort = state.manualSort && manualEnabled,
                                         astridSort = state.astridSort && astridEnabled,
                                         completedAtBottom = state.completedAtBottom,
+                                        showCompletedSection = state.showCompletedSection,
+                                        setShowCompletedSection = viewModel::setShowCompletedSection,
                                         showCompleted = state.showCompleted,
                                         showCompletedSubtasks = state.showCompletedSubtasks,
                                         showHidden = state.showHidden,

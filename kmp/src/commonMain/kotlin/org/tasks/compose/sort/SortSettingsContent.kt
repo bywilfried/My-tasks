@@ -40,6 +40,7 @@ import tasks.kmp.generated.resources.SSD_sort_start
 import tasks.kmp.generated.resources.astrid_sort_order
 import tasks.kmp.generated.resources.completed
 import tasks.kmp.generated.resources.completed_tasks_at_bottom
+import tasks.kmp.generated.resources.show_completed_section
 import tasks.kmp.generated.resources.none
 import tasks.kmp.generated.resources.sort_ascending
 import tasks.kmp.generated.resources.sort_completed
@@ -238,6 +239,8 @@ fun BottomSheetContent(
     clickSortMode: () -> Unit,
     clickCompletedMode: () -> Unit,
     clickSubtaskMode: () -> Unit,
+    showCompletedSection: Boolean,
+    setShowCompletedSection: (Boolean) -> Unit,
     tagGroupOptions: @Composable () -> Unit = {},
 ) {
     SortRow(
@@ -277,9 +280,9 @@ fun BottomSheetContent(
                 showAscending = subtaskMode != SortHelper.SORT_MANUAL
             )
         }
-        val showCompletedSection =
+        val showCompletedOptions =
             !showCompletedAndHiddenOptions || !completedAndHiddenEnabled || showCompleted
-        if (showCompletedSection && completedAtBottom) {
+        if (showCompletedOptions && completedAtBottom) {
             SortRow(
                 title = Res.string.completed,
                 ascending = completedAscending,
@@ -288,7 +291,7 @@ fun BottomSheetContent(
                 setAscending = setCompletedAscending,
             )
         }
-        if (showCompletedAndHiddenOptions || showCompletedSection) {
+        if (showCompletedAndHiddenOptions || showCompletedOptions) {
             HorizontalDivider()
         }
         if (showCompletedAndHiddenOptions) {
@@ -305,7 +308,7 @@ fun BottomSheetContent(
                 onCheckedChange = setShowCompleted,
             )
         }
-        if (showCompletedSection) {
+        if (showCompletedOptions) {
             SwitchRow(
                 title = Res.string.show_completed_subtasks,
                 checked = showCompletedSubtasks,
@@ -317,7 +320,20 @@ fun BottomSheetContent(
                 onCheckedChange = setCompletedAtBottom,
             )
         }
+    } else {
+        HorizontalDivider()
+        SwitchRow(
+            title = Res.string.completed_tasks_at_bottom,
+            checked = completedAtBottom,
+            onCheckedChange = setCompletedAtBottom,
+        )
     }
+    SwitchRow(
+        title = Res.string.show_completed_section,
+        checked = showCompletedSection && completedAtBottom,
+        enabled = astridSort || !showCompletedAndHiddenOptions || !completedAndHiddenEnabled || showCompleted,
+        onCheckedChange = setShowCompletedSection,
+    )
 }
 
 @Composable

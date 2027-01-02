@@ -303,6 +303,9 @@ class WidgetPreferences(
     override var completedTasksAtBottom: Boolean
         get() = getBoolean(R.string.p_widget_completed_at_bottom, preferences.completedTasksAtBottom)
         set(value) { setBoolean(R.string.p_widget_completed_at_bottom, value) }
+    override var showCompletedSection: Boolean
+        get() = getBoolean(R.string.p_widget_show_completed_section, true)
+        set(value) { setBoolean(R.string.p_widget_show_completed_section, value) }
     override var completedMode: Int
         get() = getInt(R.string.p_widget_completed_mode, preferences.completedMode)
         set(mode) { setInt(R.string.p_widget_completed_mode, mode) }
@@ -325,6 +328,7 @@ class WidgetPreferences(
             R.string.p_widget_sort_ascending,
             R.string.p_widget_group_ascending,
             R.string.p_widget_completed_at_bottom,
+            R.string.p_widget_show_completed_section,
             R.string.p_widget_completed_mode,
             R.string.p_widget_completed_ascending,
             R.string.p_widget_subtask_mode,

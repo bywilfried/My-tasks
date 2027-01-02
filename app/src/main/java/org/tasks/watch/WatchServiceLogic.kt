@@ -89,6 +89,7 @@ class WatchServiceLogic(
             groupMode = preferences.groupMode.takeUnless { com.todoroo.astrid.core.SortHelper.isTagGroup(it) } ?: com.todoroo.astrid.core.SortHelper.GROUP_NONE,
             subtaskMode = preferences.subtaskMode,
             completedAtBottom = preferences.completedTasksAtBottom,
+            showCompletedSection = filter.supportsSorting() && preferences.showCompletedSection,
             collapsed = collapsed,
         )
         return WatchTaskList(

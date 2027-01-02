@@ -104,6 +104,8 @@ fun SortSheetHost(
                     manualSort = sortState.manualSort && manualSortEnabled,
                     astridSort = false,
                     completedAtBottom = sortState.completedAtBottom,
+                    showCompletedSection = sortState.showCompletedSection,
+                    setShowCompletedSection = sortViewModel::setShowCompletedSection,
                     showCompleted = sortState.showCompleted,
                     showCompletedSubtasks = sortState.showCompletedSubtasks,
                     showHidden = sortState.showHidden,

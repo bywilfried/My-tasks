@@ -147,6 +147,10 @@ class DragAndDropRecyclerAdapter(
             val toPosition = target.bindingAdapterPosition
             val source = src as TaskViewHolder
             val isHeader = isHeader(toPosition)
+            // A completed section is a display boundary, not a sortable date,
+            // priority, or parent group. Never drag a row across that boundary.
+            if (isHeader && items.getHeaderValue(toPosition) == SectionedDataSource.HEADER_COMPLETED) return false
+            if (items.isInCompletedSection(fromPosition) != items.isInCompletedSection(toPosition)) return false
             if (!isHeader && !adapter.canMove(source.task, fromPosition, (target as TaskViewHolder).task, toPosition)) {
                 return false
             }

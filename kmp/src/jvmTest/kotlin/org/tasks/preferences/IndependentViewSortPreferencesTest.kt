@@ -137,6 +137,13 @@ class IndependentViewSortPreferencesTest {
         views.forEach { assertDefaults(view(it.key())) }
     }
 
+    @Test
+    fun collapsibleCompletedSectionIsRememberedPerView() {
+        view("groceries").showCompletedSection = false
+        assertFalse(view("groceries").showCompletedSection)
+        assertTrue(view("work").showCompletedSection)
+    }
+
     private fun assertDefaults(prefs: QueryPreferences) {
         assertEquals(SortHelper.GROUP_NONE, prefs.groupMode)
         assertEquals(SortHelper.SORT_DUE, prefs.sortMode)

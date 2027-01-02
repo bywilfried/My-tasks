@@ -116,4 +116,16 @@ class WidgetSettingsStateTest {
         assertEquals(second.subtaskMode, reopened.subtaskMode)
     }
 
+    @Test
+    fun completedSectionPreferenceIsSpecificToEachWidget() {
+        val first = WidgetPreferences(context, preferences, 81)
+        val second = WidgetPreferences(context, preferences, 82)
+        assertTrue(first.showCompletedSection)
+        first.showCompletedSection = false
+        assertFalse(WidgetPreferences(context, preferences, 81).showCompletedSection)
+        assertTrue(second.showCompletedSection)
+        first.delete()
+        assertTrue(first.showCompletedSection)
+    }
+
 }

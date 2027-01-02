@@ -78,6 +78,10 @@ class FilterPreferences(
         get() = getBoolean(KEY_COMPLETED_AT_BOTTOM, true)
         set(value) = setBoolean(KEY_COMPLETED_AT_BOTTOM, value)
 
+    override var showCompletedSection: Boolean
+        get() = getBoolean(KEY_SHOW_COMPLETED_SECTION, true)
+        set(value) = setBoolean(KEY_SHOW_COMPLETED_SECTION, value)
+
     override var showHidden: Boolean
         get() = getBoolean(KEY_SHOW_HIDDEN, true)
         set(value) = setBoolean(KEY_SHOW_HIDDEN, value)
@@ -102,6 +106,7 @@ class FilterPreferences(
         private const val KEY_COMPLETED_ASCENDING = "completed_ascending"
         private const val KEY_SUBTASK_ASCENDING = "subtask_ascending"
         private const val KEY_COMPLETED_AT_BOTTOM = "completed_at_bottom"
+        private const val KEY_SHOW_COMPLETED_SECTION = "show_completed_section"
         private const val KEY_SHOW_HIDDEN = "show_hidden"
         private const val KEY_SHOW_COMPLETED = "show_completed"
         private const val KEY_SHOW_COMPLETED_SUBTASKS = "show_completed_subtasks"

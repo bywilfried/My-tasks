@@ -33,6 +33,7 @@ open class SortSettingsViewModel(
         val showHidden: Boolean,
         val showEmptyTagGroups: Boolean = false,
         val emptyTagGroupSelection: Set<String>? = null,
+        val showCompletedSection: Boolean = true,
     )
 
     private val initialState = ViewState(
@@ -43,6 +44,7 @@ open class SortSettingsViewModel(
         completedMode = preferences.completedMode,
         completedAscending = preferences.completedAscending,
         completedAtBottom = preferences.completedTasksAtBottom,
+        showCompletedSection = preferences.completedTasksAtBottom && preferences.showCompletedSection,
         sortMode = preferences.sortMode,
         sortAscending = preferences.sortAscending,
         subtaskMode = preferences.subtaskMode,
@@ -85,7 +87,24 @@ open class SortSettingsViewModel(
 
     fun setCompletedAtBottom(completedAtBottom: Boolean) {
         preferences.completedTasksAtBottom = completedAtBottom
-        updateAndRefresh { it.copy(completedAtBottom = completedAtBottom) }
+        if (!completedAtBottom) preferences.showCompletedSection = false
+        updateAndRefresh {
+            it.copy(
+                completedAtBottom = completedAtBottom,
+                showCompletedSection = completedAtBottom && preferences.showCompletedSection,
+            )
+        }
+    }
+
+    fun setShowCompletedSection(enabled: Boolean) {
+        if (enabled) preferences.completedTasksAtBottom = true
+        preferences.showCompletedSection = enabled
+        updateAndRefresh {
+            it.copy(
+                completedAtBottom = preferences.completedTasksAtBottom,
+                showCompletedSection = enabled,
+            )
+        }
     }
 
     fun setShowCompleted(showCompleted: Boolean) {

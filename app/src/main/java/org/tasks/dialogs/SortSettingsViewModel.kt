@@ -2,7 +2,6 @@ package org.tasks.dialogs
 
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
-import com.todoroo.astrid.core.SortHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import org.tasks.analytics.Firebase
@@ -45,8 +44,8 @@ class SortSettingsViewModel @Inject constructor(
         ?.let { WidgetPreferences(context, appPreferences, it) }
 
     override fun setGroupMode(groupMode: Int) {
-        if (groupMode != SortHelper.GROUP_NONE) {
-            widgetPreferences?.let { it.collapsed = setOf(HEADER_COMPLETED) }
+        if (state.value.groupMode != groupMode) {
+            widgetPreferences?.let { it.collapsed = it.collapsed.intersect(setOf(HEADER_COMPLETED)) }
         }
         super.setGroupMode(groupMode)
     }
