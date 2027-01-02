@@ -94,7 +94,6 @@ fun AdvancedScreen(
             SettingsItemCard(position = CardPosition.Middle) {
                 PreferenceRow(
                     title = stringResource(R.string.EPr_manage_delete_completed_gcal),
-                    titleMaxLines = 2,
                     onClick = onDeleteCompletedEvents,
                 )
             }

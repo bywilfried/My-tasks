@@ -159,7 +159,6 @@ fun BackupsScreen(
                 PreferenceRow(
                     title = stringResource(R.string.device_settings),
                     summary = stringResource(R.string.android_auto_backup_device_summary),
-                    summaryMaxLines = 4,
                     icon = TasksIcons.OPEN_IN_NEW,
                     onClick = onDeviceSettings,
                 )

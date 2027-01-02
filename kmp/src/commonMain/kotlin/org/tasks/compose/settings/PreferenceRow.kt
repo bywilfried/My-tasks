@@ -39,8 +39,8 @@ fun PreferenceRow(
     iconTint: Color? = null,
     leading: (@Composable () -> Unit)? = null,
     summary: String? = null,
-    titleMaxLines: Int = 1,
-    summaryMaxLines: Int = 2,
+    titleMaxLines: Int = Int.MAX_VALUE,
+    summaryMaxLines: Int = Int.MAX_VALUE,
     showWarning: Boolean = false,
     showError: Boolean = false,
     showChevron: Boolean = false,
@@ -216,8 +216,6 @@ fun DangerCard(
                 fontWeight = FontWeight.Medium,
                 color = tint,
                 modifier = Modifier.weight(1f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
             if (trailingIcon != null) {
                 SymbolIcon(

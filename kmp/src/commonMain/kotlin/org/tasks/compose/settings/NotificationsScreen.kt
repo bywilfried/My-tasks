@@ -288,7 +288,6 @@ fun NotificationsScreen(
                                         title = stringResource(Res.string.persistent_notifications_setup),
                                         summary = stringResource(Res.string.persistent_notifications_setup_summary),
                                         icon = TasksIcons.OPEN_IN_NEW,
-                                        titleMaxLines = 2,
                                         onClick = onPersistentSetup,
                                     )
                             }

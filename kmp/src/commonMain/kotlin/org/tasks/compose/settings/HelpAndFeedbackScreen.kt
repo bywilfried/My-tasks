@@ -130,7 +130,6 @@ fun HelpAndFeedbackScreen(
                 SettingsItemCard(position = CardPosition.Last) {
                     PreferenceRow(
                         title = stringResource(Res.string.works_with_tasks),
-                        titleMaxLines = 2,
                         summary = stringResource(Res.string.works_with_tasks_description),
                         icon = TasksIcons.EXTENSION,
                         onClick = onWorksWithClick,
@@ -232,7 +231,6 @@ fun HelpAndFeedbackScreen(
                     title = stringResource(Res.string.fork_about_credits),
                     icon = TasksIcons.INFO,
                     summary = stringResource(Res.string.fork_about_credits_summary),
-                    summaryMaxLines = 4,
                     onClick = onCredits,
                 )
             }
