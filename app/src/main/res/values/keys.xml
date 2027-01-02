@@ -192,6 +192,8 @@
   <string name="TEA_ctrl_creation_date">TEA_ctrl_creation_date</string>
   <string name="p_show_hidden_tasks">show_hidden_tasks</string>
   <string name="p_show_completed_tasks">show_completed_tasks</string>
+  <string name="p_completed_subtasks_in_section">completed_subtasks_in_section</string>
+  <string name="p_widget_completed_subtasks_in_section">widget-completed-subtasks-in-section-</string>
   <string name="p_show_completed_subtasks">show_completed_subtasks</string>
   <string name="p_sort_ascending">sort_ascending</string>
   <string name="p_group_ascending">group_ascending</string>

@@ -1,0 +1,8 @@
+<resources>
+    <string name="completed_subtasks_display">Abgeschlossene Teilaufgaben</string>
+    <string name="completed_subtasks_parent">Unter ihrer übergeordneten Aufgabe</string>
+    <string name="completed_subtasks_section">Im Abschnitt „Abgeschlossen“</string>
+    <string name="completed_subtasks_hidden">Ausgeblendet</string>
+    <string name="completed_subtasks_section_hint">Der Abschnitt aktiviert auch das Verschieben abgeschlossener Aufgaben nach unten.</string>
+    <string name="completed_subtasks_cancel">Abbrechen</string>
+</resources>

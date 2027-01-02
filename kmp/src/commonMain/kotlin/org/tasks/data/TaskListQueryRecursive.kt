@@ -11,6 +11,7 @@ import org.tasks.data.sql.QueryTemplate
 import org.tasks.filters.CaldavFilter
 import org.tasks.filters.Filter
 import org.tasks.preferences.QueryPreferences
+import org.tasks.preferences.separateCompletedSubtasks
 
 internal object TaskListQueryRecursive {
     fun getRecursiveQuery(
@@ -181,7 +182,8 @@ internal object TaskListQueryRecursive {
                 uncompleted_children,
                 primary_sort,
                 secondary_sort,
-                parent_complete
+                parent_complete,
+                ${if (preferences.separateCompletedSubtasks && showCollapsed) "DENSE_RANK() OVER (ORDER BY completion_sort ${if (preferences.completedAscending) "ASC" else "DESC"})" else "0"} AS completion_rank
             FROM tasks
                 INNER JOIN max_indent
                     ON tasks._id = max_indent.task

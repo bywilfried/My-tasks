@@ -23,6 +23,20 @@ class TagGroupingTest {
     private fun group(mode: Int) = TagGrouping.group(tasks, tags, mode).associateBy { it.id }
 
     @Test
+    fun completedSubtaskPlacementIsExplicitInTagModes() {
+        val done = child.copy(task = child.task.copy(completionDate = 100L))
+        for (mode in listOf(SortHelper.GROUP_TAG_PARENT, SortHelper.GROUP_TAG_INDEPENDENT, SortHelper.GROUP_TAG_HYBRID)) {
+            val underParent = TagGrouping.group(listOf(root, done), tags, mode, completedSubtasksInSection = false)
+            assertTrue(underParent.none { it.id == SectionedDataSource.HEADER_COMPLETED })
+            assertTrue(underParent.any { group -> group.rows.any { it.task.id == done.id } })
+            val separated = TagGrouping.group(listOf(root, done), tags, mode, completedSubtasksInSection = true)
+            val group = separated.single { it.id == SectionedDataSource.HEADER_COMPLETED }
+            assertEquals(listOf(done.id), group.rows.map { it.task.id })
+            assertEquals(root.title, group.rows.single().parentTitle)
+        }
+    }
+
+    @Test
     fun selectedEmptyGroupsDoNotHidePopulatedGroups() {
         for (mode in listOf(SortHelper.GROUP_TAG_PARENT, SortHelper.GROUP_TAG_INDEPENDENT, SortHelper.GROUP_TAG_HYBRID)) {
             val groups = TagGrouping.group(

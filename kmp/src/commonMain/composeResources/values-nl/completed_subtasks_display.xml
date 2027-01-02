@@ -1,0 +1,8 @@
+<resources>
+    <string name="completed_subtasks_display">Voltooide subtaken</string>
+    <string name="completed_subtasks_parent">Onder hun bovenliggende taak</string>
+    <string name="completed_subtasks_section">In het voltooide gedeelte</string>
+    <string name="completed_subtasks_hidden">Verborgen</string>
+    <string name="completed_subtasks_section_hint">De sectie verplaatst voltooide taken ook naar beneden.</string>
+    <string name="completed_subtasks_cancel">Annuleren</string>
+</resources>

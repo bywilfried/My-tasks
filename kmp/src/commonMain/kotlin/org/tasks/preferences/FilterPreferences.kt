@@ -94,6 +94,10 @@ class FilterPreferences(
         get() = getBoolean(KEY_SHOW_COMPLETED_SUBTASKS, true)
         set(value) = setBoolean(KEY_SHOW_COMPLETED_SUBTASKS, value)
 
+    override var completedSubtasksInSection: Boolean
+        get() = getBoolean("completed_subtasks_in_section", false)
+        set(value) = setBoolean("completed_subtasks_in_section", value)
+
     companion object {
         private const val KEY_SORT_MODE = "sort_mode"
         private const val KEY_GROUP_MODE = "group_mode"

@@ -26,7 +26,8 @@ internal object TaskListQueryNonRecursive {
     private val FIELDS =
         TaskListQuery.FIELDS.plus(listOf(
             TAGS,
-            field("tasks.completed > 0").`as`("parent_complete")
+            field("tasks.completed > 0").`as`("parent_complete"),
+            field("0").`as`("completion_rank")
         )).toTypedArray()
 
     fun getNonRecursiveQuery(filter: Filter, preferences: QueryPreferences, limit: Int? = null): String {

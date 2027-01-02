@@ -1,0 +1,8 @@
+<resources>
+    <string name="completed_subtasks_display">Sous-tâches terminées</string>
+    <string name="completed_subtasks_parent">Sous leur tâche parente</string>
+    <string name="completed_subtasks_section">Dans la section « Terminé »</string>
+    <string name="completed_subtasks_hidden">Masquées</string>
+    <string name="completed_subtasks_section_hint">Le choix de la section « Terminé » active aussi le déplacement des tâches terminées vers le bas.</string>
+    <string name="completed_subtasks_cancel">Annuler</string>
+</resources>

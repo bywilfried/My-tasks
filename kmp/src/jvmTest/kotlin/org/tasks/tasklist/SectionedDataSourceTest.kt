@@ -41,6 +41,39 @@ class SectionedDataSourceTest {
     }
 
     @Test
+    fun completedSubtaskMovesWithItsDescendantsAndKeepsParentReference() {
+        val root = TaskContainer(Task(id = 1, title = "Parent", isCollapsed = true), sortGroup = today)
+        val child = TaskContainer(Task(id = 2, parent = 1, title = "Child", completionDate = 100L), indent = 1, sortGroup = today, completionRank = 2)
+        val grandchild = TaskContainer(Task(id = 3, parent = 2, title = "Grandchild", completionDate = 100L), indent = 2, sortGroup = today)
+        val other = TaskContainer(Task(id = 4, title = "Other", completionDate = 200L), parentComplete = true, completionRank = 1)
+        val hidden = TaskContainer(Task(id = 5, parent = 1, title = "Hidden"), indent = 1, sortGroup = today)
+        for (group in listOf(SortHelper.GROUP_NONE, SortHelper.SORT_DUE)) {
+            val source = SectionedDataSource(
+                tasks = listOf(root, child, grandchild, hidden, other),
+                groupMode = group,
+                showCompletedSection = true,
+                completedSubtasksInSection = true,
+            )
+            val fields = (0 until source.size).filterNot { source.isHeader(it) }
+            assertEquals(listOf(1L, 4L, 2L, 3L), fields.map { source.getItem(it).id })
+            assertEquals(listOf(0, 0, 0, 1), fields.map { source.getItem(it).indent })
+            assertEquals("Child · ↳ Parent", source.displayTitle(fields[2]))
+            assertEquals(1L, source.getItem(fields[2]).parent)
+            assertEquals(true, source.hasDetachedSubtasks)
+        }
+    }
+
+    @Test
+    fun selectedParentModePreservesCompletedSubtaskIndent() {
+        val root = TaskContainer(Task(id = 1, title = "Parent"))
+        val child = TaskContainer(Task(id = 2, parent = 1, title = "Child", completionDate = 100L), indent = 1)
+        val source = SectionedDataSource(listOf(root, child), showCompletedSection = true, completedSubtasksInSection = false)
+        assertEquals(2, source.size)
+        assertEquals(1, source.getItem(1).indent)
+        assertEquals("Child", source.displayTitle(1))
+    }
+
+    @Test
     fun collapsingCompletedTakesAwayTheWholeBlock() {
         val source = dataSource(
             task(ACTIVE),

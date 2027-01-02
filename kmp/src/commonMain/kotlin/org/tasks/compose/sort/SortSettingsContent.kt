@@ -17,6 +17,12 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import org.tasks.viewmodel.SortSettingsViewModel.CompletedSubtasks
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -52,7 +58,12 @@ import tasks.kmp.generated.resources.group_tags_parent
 import tasks.kmp.generated.resources.group_tags_independent
 import tasks.kmp.generated.resources.group_tags_hybrid
 import tasks.kmp.generated.resources.sort_not_available
-import tasks.kmp.generated.resources.show_completed_subtasks
+import tasks.kmp.generated.resources.completed_subtasks_display
+import tasks.kmp.generated.resources.completed_subtasks_parent
+import tasks.kmp.generated.resources.completed_subtasks_section
+import tasks.kmp.generated.resources.completed_subtasks_hidden
+import tasks.kmp.generated.resources.completed_subtasks_section_hint
+import tasks.kmp.generated.resources.completed_subtasks_cancel
 import tasks.kmp.generated.resources.sort_sorting
 import tasks.kmp.generated.resources.show_completed
 import tasks.kmp.generated.resources.show_unstarted
@@ -224,6 +235,7 @@ fun BottomSheetContent(
     completedAtBottom: Boolean,
     showCompleted: Boolean,
     showCompletedSubtasks: Boolean,
+    completedSubtasksInSection: Boolean,
     showHidden: Boolean,
     showCompletedAndHiddenOptions: Boolean,
     completedAndHiddenEnabled: Boolean,
@@ -233,7 +245,7 @@ fun BottomSheetContent(
     setSubtaskAscending: (Boolean) -> Unit,
     setCompletedAtBottom: (Boolean) -> Unit,
     setShowCompleted: (Boolean) -> Unit,
-    setShowCompletedSubtasks: (Boolean) -> Unit,
+    setCompletedSubtasks: (CompletedSubtasks) -> Unit,
     setShowHidden: (Boolean) -> Unit,
     clickGroupMode: () -> Unit,
     clickSortMode: () -> Unit,
@@ -309,10 +321,13 @@ fun BottomSheetContent(
             )
         }
         if (showCompletedOptions) {
-            SwitchRow(
-                title = Res.string.show_completed_subtasks,
-                checked = showCompletedSubtasks,
-                onCheckedChange = setShowCompletedSubtasks,
+            CompletedSubtasksRow(
+                selected = when {
+                    !showCompletedSubtasks -> CompletedSubtasks.HIDDEN
+                    completedSubtasksInSection -> CompletedSubtasks.IN_COMPLETED
+                    else -> CompletedSubtasks.UNDER_PARENT
+                },
+                onSelected = setCompletedSubtasks,
             )
             SwitchRow(
                 title = Res.string.completed_tasks_at_bottom,
@@ -334,6 +349,47 @@ fun BottomSheetContent(
         enabled = astridSort || !showCompletedAndHiddenOptions || !completedAndHiddenEnabled || showCompleted,
         onCheckedChange = setShowCompletedSection,
     )
+}
+
+@Composable
+private fun CompletedSubtasksRow(
+    selected: CompletedSubtasks,
+    onSelected: (CompletedSubtasks) -> Unit,
+) {
+    var open by remember { mutableStateOf(false) }
+    val labels = mapOf(
+        CompletedSubtasks.UNDER_PARENT to Res.string.completed_subtasks_parent,
+        CompletedSubtasks.IN_COMPLETED to Res.string.completed_subtasks_section,
+        CompletedSubtasks.HIDDEN to Res.string.completed_subtasks_hidden,
+    )
+    Column(
+        Modifier.fillMaxWidth().clickable { open = true }.padding(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        Text(stringResource(Res.string.completed_subtasks_display), style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(labels.getValue(selected)), style = MaterialTheme.typography.bodyMedium)
+    }
+    if (open) {
+        AlertDialog(
+            onDismissRequest = { open = false },
+            title = { Text(stringResource(Res.string.completed_subtasks_display)) },
+            text = {
+                Column {
+                    labels.forEach { (mode, label) ->
+                        SortOption(label, mode == selected) {
+                            onSelected(mode)
+                            open = false
+                        }
+                    }
+                    Text(stringResource(Res.string.completed_subtasks_section_hint), style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { open = false }) {
+                    Text(stringResource(Res.string.completed_subtasks_cancel))
+                }
+            },
+        )
+    }
 }
 
 @Composable

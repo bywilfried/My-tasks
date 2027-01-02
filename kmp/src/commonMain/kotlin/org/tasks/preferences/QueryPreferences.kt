@@ -27,6 +27,8 @@ interface QueryPreferences {
 
     var showCompletedSubtasks: Boolean
 
+    var completedSubtasksInSection: Boolean
+
     val alwaysDisplayFullDate: Boolean
 
     var completedTasksAtBottom: Boolean
@@ -44,6 +46,9 @@ interface QueryPreferences {
     val isPerListSortEnabled: Boolean
         get() = false
 }
+
+val QueryPreferences.separateCompletedSubtasks: Boolean
+    get() = showCompletedSubtasks && completedSubtasksInSection && completedTasksAtBottom && showCompletedSection
 
 fun QueryPreferences.forFilter(
     tasksPreferences: TasksPreferences,

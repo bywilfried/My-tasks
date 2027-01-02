@@ -1,0 +1,8 @@
+<resources>
+    <string name="completed_subtasks_display">Sottoattività completate</string>
+    <string name="completed_subtasks_parent">Sotto la loro attività principale</string>
+    <string name="completed_subtasks_section">Nella sezione completate</string>
+    <string name="completed_subtasks_hidden">Nascoste</string>
+    <string name="completed_subtasks_section_hint">La sezione sposta anche le attività completate in fondo.</string>
+    <string name="completed_subtasks_cancel">Annulla</string>
+</resources>

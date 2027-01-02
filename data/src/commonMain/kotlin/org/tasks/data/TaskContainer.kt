@@ -21,6 +21,7 @@ data class TaskContainer(
     @ColumnInfo(name = "primary_sort") val primarySort: Long = 0,
     @ColumnInfo(name = "secondary_sort") val secondarySort: Long = 0,
     var indent: Int = 0,
+    @ColumnInfo(name = "completion_rank") val completionRank: Long = 0,
 ){
     /**
      * Where a drag would drop this row. Written on every bind and while dragging, never

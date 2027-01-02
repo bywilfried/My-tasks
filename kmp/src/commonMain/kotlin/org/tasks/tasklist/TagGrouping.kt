@@ -27,6 +27,7 @@ internal object TagGrouping {
         completedAtBottom: Boolean = true,
         showEmptyGroups: Boolean = false,
         emptyTagGroupSelection: Set<String>? = null,
+        completedSubtasksInSection: Boolean = true,
     ): List<Group> {
         require(SortHelper.isTagGroup(mode))
         val byUid = tags.mapNotNull { tag ->
@@ -60,7 +61,8 @@ internal object TagGrouping {
             // parentComplete describes the root of the SQL hierarchy, not the
             // completion status of an individual subtask.
             val completedGroup = completedAtBottom &&
-                (task.isCompleted || (mode != SortHelper.GROUP_TAG_INDEPENDENT && task.parentComplete))
+                ((task.isCompleted && (completedSubtasksInSection || task.indent == 0)) ||
+                    (task.parentComplete && (mode != SortHelper.GROUP_TAG_INDEPENDENT || !completedSubtasksInSection)))
             when (mode) {
                 SortHelper.GROUP_TAG_INDEPENDENT -> {
                     val groups = if (completedGroup) {
@@ -89,7 +91,7 @@ internal object TagGrouping {
                     } else if (!hiddenByCollapse) {
                         // A completed ancestor can have moved to another group;
                         // never leave an active child with a phantom indentation.
-                        val indent = if (completedAtBottom) {
+                        val indent = if (completedAtBottom && completedSubtasksInSection) {
                             ancestors.count { !it.isCompleted && !it.parentComplete }
                         } else {
                             (task.indent - top.indent).coerceAtLeast(0)
@@ -123,6 +125,17 @@ internal object TagGrouping {
             compareBy<Long> { byId[it]?.name.orEmpty().lowercase() }.thenBy { it },
         ).let { if (ascending) it else it.reversed() } +
             listOf(UNTAGGED, SectionedDataSource.HEADER_COMPLETED).filter { it in sections }
-        return ordered.map { id -> Group(id, byId[id]?.name, sections.getValue(id).values.toList()) }
+        return ordered.map { id ->
+            val rows = sections.getValue(id).values.toList()
+            val sortedRows = if (id == SectionedDataSource.HEADER_COMPLETED && completedSubtasksInSection) {
+                val branches = mutableListOf<MutableList<Row>>()
+                rows.forEach { row ->
+                    if (row.task.indent == 0 || branches.isEmpty()) branches.add(mutableListOf())
+                    branches.last().add(row)
+                }
+                branches.sortedBy { it.first().task.completionRank }.flatten()
+            } else rows
+            Group(id, byId[id]?.name, sortedRows)
+        }
     }
 }

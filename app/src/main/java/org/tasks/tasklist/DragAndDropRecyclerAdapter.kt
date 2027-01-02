@@ -88,7 +88,7 @@ class DragAndDropRecyclerAdapter(
 
     override fun groupTagUuid(position: Int): String? = items.groupTagUuid(position)
 
-    override fun dragAndDropEnabled() = !SortHelper.isTagGroup(items.groupMode) && taskList.getFilter().supportsSubtasks()
+    override fun dragAndDropEnabled() = !items.hasDetachedSubtasks && !SortHelper.isTagGroup(items.groupMode) && taskList.getFilter().supportsSubtasks()
 
     override fun isHeader(position: Int): Boolean = items.isHeader(position)
 

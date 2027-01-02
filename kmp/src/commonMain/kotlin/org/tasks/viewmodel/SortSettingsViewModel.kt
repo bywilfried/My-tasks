@@ -9,6 +9,7 @@ import org.tasks.analytics.AnalyticsEvents
 import org.tasks.analytics.Reporting
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.preferences.QueryPreferences
+import org.tasks.preferences.separateCompletedSubtasks
 
 open class SortSettingsViewModel(
     private val preferences: QueryPreferences,
@@ -16,6 +17,8 @@ open class SortSettingsViewModel(
     private val refreshBroadcaster: RefreshBroadcaster,
     private val source: String? = null,
 ) : ViewModel() {
+    enum class CompletedSubtasks { UNDER_PARENT, IN_COMPLETED, HIDDEN }
+
     data class ViewState(
         val manualSort: Boolean,
         val astridSort: Boolean,
@@ -34,6 +37,7 @@ open class SortSettingsViewModel(
         val showEmptyTagGroups: Boolean = false,
         val emptyTagGroupSelection: Set<String>? = null,
         val showCompletedSection: Boolean = true,
+        val completedSubtasksInSection: Boolean = false,
     )
 
     private val initialState = ViewState(
@@ -51,6 +55,7 @@ open class SortSettingsViewModel(
         subtaskAscending = preferences.subtaskAscending,
         showCompleted = preferences.showCompleted,
         showCompletedSubtasks = preferences.showCompletedSubtasks,
+        completedSubtasksInSection = preferences.separateCompletedSubtasks,
         showHidden = preferences.showHidden,
         showEmptyTagGroups = preferences.showEmptyTagGroups,
         emptyTagGroupSelection = preferences.emptyTagGroupSelection,
@@ -87,11 +92,15 @@ open class SortSettingsViewModel(
 
     fun setCompletedAtBottom(completedAtBottom: Boolean) {
         preferences.completedTasksAtBottom = completedAtBottom
-        if (!completedAtBottom) preferences.showCompletedSection = false
+        if (!completedAtBottom) {
+            preferences.showCompletedSection = false
+            preferences.completedSubtasksInSection = false
+        }
         updateAndRefresh {
             it.copy(
                 completedAtBottom = completedAtBottom,
                 showCompletedSection = completedAtBottom && preferences.showCompletedSection,
+                completedSubtasksInSection = preferences.separateCompletedSubtasks,
             )
         }
     }
@@ -99,10 +108,12 @@ open class SortSettingsViewModel(
     fun setShowCompletedSection(enabled: Boolean) {
         if (enabled) preferences.completedTasksAtBottom = true
         preferences.showCompletedSection = enabled
+        if (!enabled) preferences.completedSubtasksInSection = false
         updateAndRefresh {
             it.copy(
                 completedAtBottom = preferences.completedTasksAtBottom,
                 showCompletedSection = enabled,
+                completedSubtasksInSection = preferences.separateCompletedSubtasks,
             )
         }
     }
@@ -112,9 +123,21 @@ open class SortSettingsViewModel(
         updateAndRefresh { it.copy(showCompleted = showCompleted) }
     }
 
-    fun setShowCompletedSubtasks(showCompletedSubtasks: Boolean) {
-        preferences.showCompletedSubtasks = showCompletedSubtasks
-        updateAndRefresh { it.copy(showCompletedSubtasks = showCompletedSubtasks) }
+    fun setCompletedSubtasks(mode: CompletedSubtasks) {
+        preferences.showCompletedSubtasks = mode != CompletedSubtasks.HIDDEN
+        preferences.completedSubtasksInSection = mode == CompletedSubtasks.IN_COMPLETED
+        if (mode == CompletedSubtasks.IN_COMPLETED) {
+            preferences.completedTasksAtBottom = true
+            preferences.showCompletedSection = true
+        }
+        updateAndRefresh {
+            it.copy(
+                showCompletedSubtasks = preferences.showCompletedSubtasks,
+                completedSubtasksInSection = preferences.separateCompletedSubtasks,
+                completedAtBottom = preferences.completedTasksAtBottom,
+                showCompletedSection = preferences.completedTasksAtBottom && preferences.showCompletedSection,
+            )
+        }
     }
 
     fun setShowEmptyTagGroups(enabled: Boolean) {

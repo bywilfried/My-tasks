@@ -1,0 +1,8 @@
+<resources>
+    <string name="completed_subtasks_display">Subtarefas concluídas</string>
+    <string name="completed_subtasks_parent">Sob a tarefa principal</string>
+    <string name="completed_subtasks_section">Na seção de concluídas</string>
+    <string name="completed_subtasks_hidden">Ocultas</string>
+    <string name="completed_subtasks_section_hint">A seção também move as tarefas concluídas para o final.</string>
+    <string name="completed_subtasks_cancel">Cancelar</string>
+</resources>

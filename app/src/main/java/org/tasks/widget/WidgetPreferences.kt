@@ -296,6 +296,9 @@ class WidgetPreferences(
     override var showCompletedSubtasks: Boolean
         get() = getBoolean(R.string.p_widget_show_completed_subtasks, true)
         set(value) { setBoolean(R.string.p_widget_show_completed_subtasks, value) }
+    override var completedSubtasksInSection: Boolean
+        get() = getBoolean(R.string.p_widget_completed_subtasks_in_section, false)
+        set(value) { setBoolean(R.string.p_widget_completed_subtasks_in_section, value) }
     override val alwaysDisplayFullDate: Boolean
         get() = preferences.alwaysDisplayFullDate
     // Formerly global options are now widget-specific. Read the legacy value only
@@ -338,6 +341,7 @@ class WidgetPreferences(
             R.string.p_widget_show_hidden,
             R.string.p_widget_show_completed,
             R.string.p_widget_show_completed_subtasks,
+            R.string.p_widget_completed_subtasks_in_section,
             R.string.p_widget_compact,
             R.string.p_widget_color,
             R.string.p_widget_color_v2,

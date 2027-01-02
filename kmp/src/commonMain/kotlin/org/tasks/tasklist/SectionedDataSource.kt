@@ -17,8 +17,18 @@ class SectionedDataSource(
     private val showEmptyTagGroups: Boolean = false,
     private val emptyTagGroupSelection: Set<String>? = null,
     private val showCompletedSection: Boolean = !disableHeaders && groupMode != SortHelper.GROUP_NONE,
+    private val completedSubtasksInSection: Boolean = SortHelper.isTagGroup(groupMode),
 ): List<UiItem> {
-    private val tasks = tasks.toMutableList()
+    private val detachedParentTitles = mutableMapOf<Long, String>()
+    var hasDetachedSubtasks: Boolean = false
+        private set
+    private val tasks = if (completedAtBottom && showCompletedSection && completedSubtasksInSection &&
+        (disableHeaders || !SortHelper.isTagGroup(groupMode))
+    ) {
+        projectCompletedSubtasks(tasks).toMutableList()
+    } else {
+        tasks.toMutableList()
+    }
 
     private val tagParentTitles = mutableMapOf<Pair<Long, Long>, String>()
     // A flat completed tail is deliberately not part of the preceding group.
@@ -51,8 +61,9 @@ class SectionedDataSource(
 
     fun displayTitle(position: Int): String? {
         val task = getItem(position)
-        if (!SortHelper.isTagGroup(groupMode)) return task.title
-        val parent = tagParentTitles[getNearestHeader(position) to task.id]
+        val parent = detachedParentTitles[task.id] ?: if (SortHelper.isTagGroup(groupMode)) {
+            tagParentTitles[getNearestHeader(position) to task.id]
+        } else null
         return if (parent == null) task.title else "${task.title.orEmpty()} · ↳ $parent"
     }
 
@@ -132,7 +143,7 @@ class SectionedDataSource(
     fun removeAt(position: Int): TaskContainer = tasks.removeAt(sectionedPositionToPosition(position))
 
     private fun getTagSections(): MutableMap<Int, AdapterSection> {
-        val groups = TagGrouping.group(tasks, tags, groupMode, groupAscending, completedAtBottom, showEmptyTagGroups, emptyTagGroupSelection)
+        val groups = TagGrouping.group(tasks, tags, groupMode, groupAscending, completedAtBottom, showEmptyTagGroups, emptyTagGroupSelection, completedSubtasksInSection)
         val tagColors = tags.associate { it.id to it.color }
         tasks.clear()
         val headers = mutableListOf<AdapterSection>()
@@ -153,6 +164,46 @@ class SectionedDataSource(
             }
         }
         return setSections(headers)
+    }
+
+    /**
+     * The extraction is presentation-only. Keep completed branches together,
+     * retain real parent IDs and suppress rows under collapsed ancestors.
+     * The caller requests the full hierarchy, including collapsed parents.
+     */
+    private fun projectCompletedSubtasks(input: List<TaskContainer>): List<TaskContainer> {
+        val active = mutableListOf<TaskContainer>()
+        val completed = mutableListOf<MutableList<TaskContainer>>()
+        val ancestors = mutableListOf<TaskContainer>()
+        val byId = input.associateBy { it.id }
+        var completedBranch: MutableList<TaskContainer>? = null
+        for (task in input) {
+            while (ancestors.isNotEmpty() && ancestors.last().indent >= task.indent) {
+                ancestors.removeAt(ancestors.lastIndex)
+            }
+            val inCompleted = task.isCompleted || task.parentComplete
+            if (inCompleted) {
+                val completedAncestors = ancestors.takeLastWhile { it.isCompleted || it.parentComplete }
+                if (completedAncestors.isEmpty()) {
+                    completedBranch = mutableListOf<TaskContainer>().also { completed.add(it) }
+                    if (task.indent > 0) {
+                        hasDetachedSubtasks = true
+                        byId[task.parent]?.title?.let { detachedParentTitles[task.id] = it }
+                    }
+                }
+                if (completedAncestors.none { it.isCollapsed }) {
+                    val rootIndent = completedAncestors.firstOrNull()?.indent ?: task.indent
+                    completedBranch?.add(task.copy(parentComplete = true, indent = task.indent - rootIndent))
+                }
+            } else if (ancestors.none { it.isCollapsed }) {
+                active.add(task.copy(
+                    indent = ancestors.count { !it.isCompleted && !it.parentComplete },
+                    children = task.uncompletedChildren,
+                ))
+            }
+            ancestors.add(task)
+        }
+        return active + completed.sortedBy { it.firstOrNull()?.completionRank ?: Long.MAX_VALUE }.flatten()
     }
 
     /** Regular sorting keeps completed root hierarchies together. The

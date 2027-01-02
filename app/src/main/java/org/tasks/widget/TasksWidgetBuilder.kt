@@ -18,6 +18,7 @@ import com.todoroo.andlib.utility.AndroidUtilities.atLeastAndroid16
 import com.todoroo.astrid.core.SortHelper
 import com.todoroo.astrid.service.TaskCreator
 import com.todoroo.astrid.subtasks.SubtasksHelper
+import org.tasks.preferences.separateCompletedSubtasks
 import org.tasks.BuildConfig
 import org.tasks.R
 import org.tasks.data.TaskContainer
@@ -284,7 +285,7 @@ internal class TasksWidgetBuilder(
 
     private suspend fun getQuery(filter: Filter): String {
         subtasksHelper.applySubtasksToWidgetFilter(filter, widgetPreferences)
-        return getQuery(widgetPreferences, filter, MAX_ITEMS, showCollapsed = !disableGroups && (settings.groupMode == SortHelper.GROUP_TAG_INDEPENDENT || settings.groupMode == SortHelper.GROUP_TAG_HYBRID))
+        return getQuery(widgetPreferences, filter, MAX_ITEMS, showCollapsed = (filter.supportsSorting() && widgetPreferences.separateCompletedSubtasks) || (!disableGroups && (settings.groupMode == SortHelper.GROUP_TAG_INDEPENDENT || settings.groupMode == SortHelper.GROUP_TAG_HYBRID)))
     }
 
     private fun formatDueDate(
@@ -346,6 +347,7 @@ internal class TasksWidgetBuilder(
             collapsed,
             widgetPreferences.completedTasksAtBottom,
             showCompletedSection = filter.supportsSorting() && widgetPreferences.showCompletedSection,
+            completedSubtasksInSection = filter.supportsSorting() && widgetPreferences.separateCompletedSubtasks,
             tags = headerFormatter.tagGroups(settings.groupMode),
             groupAscending = widgetPreferences.groupAscending,
             showEmptyTagGroups = widgetPreferences.showEmptyTagGroups,

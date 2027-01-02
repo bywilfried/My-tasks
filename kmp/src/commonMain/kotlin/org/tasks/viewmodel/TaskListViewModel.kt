@@ -35,6 +35,7 @@ import org.tasks.filters.FilterImpl
 import org.tasks.filters.showsSortGroups
 import org.tasks.filters.key
 import org.tasks.kmp.org.tasks.time.DateFormatter
+import org.tasks.preferences.separateCompletedSubtasks
 import org.tasks.preferences.DefaultQueryPreferences
 import org.tasks.preferences.forFilter
 import org.tasks.preferences.QueryPreferences
@@ -66,6 +67,9 @@ internal fun QueryPreferences.withoutGroups(): QueryPreferences =
             set(_) {}
 
         override var showCompletedSection: Boolean
+            get() = false
+            set(_) {}
+        override var completedSubtasksInSection: Boolean
             get() = false
             set(_) {}
     }
@@ -199,7 +203,7 @@ open class TaskListViewModel(
             .map { queriedState ->
                 val filter = queriedState.filter
                 val prefs = queryPreferences(filter)
-                Triple(taskDao.fetchTasks(getQuery(prefs, filter, showCollapsed = filter.showsSortGroups(prefs) && (prefs.groupMode == SortHelper.GROUP_TAG_INDEPENDENT || prefs.groupMode == SortHelper.GROUP_TAG_HYBRID))), prefs, queriedState)
+                Triple(taskDao.fetchTasks(getQuery(prefs, filter, showCollapsed = (filter.supportsSorting() && prefs.separateCompletedSubtasks) || (filter.showsSortGroups(prefs) && (prefs.groupMode == SortHelper.GROUP_TAG_INDEPENDENT || prefs.groupMode == SortHelper.GROUP_TAG_HYBRID)))), prefs, queriedState)
             }
             .onEach { (tasks, prefs, queriedState) ->
                 val dataSource = SectionedDataSource(
@@ -210,6 +214,7 @@ open class TaskListViewModel(
                     collapsed = queriedState.collapsed,
                     completedAtBottom = prefs.completedTasksAtBottom,
                     showCompletedSection = queriedState.filter.supportsSorting() && prefs.showCompletedSection,
+                    completedSubtasksInSection = queriedState.filter.supportsSorting() && prefs.separateCompletedSubtasks,
                     tags = headerFormatter.tagGroups(prefs.groupMode),
                     groupAscending = prefs.groupAscending,
                     showEmptyTagGroups = prefs.showEmptyTagGroups,

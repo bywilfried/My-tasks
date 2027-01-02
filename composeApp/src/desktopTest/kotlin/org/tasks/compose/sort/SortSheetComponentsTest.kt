@@ -114,6 +114,7 @@ class SortSheetComponentsTest {
                         setShowCompletedSection = {},
                         showCompleted = true,
                         showCompletedSubtasks = true,
+                        completedSubtasksInSection = false,
                         showHidden = true,
                         showCompletedAndHiddenOptions = true,
                         completedAndHiddenEnabled = true,
@@ -123,7 +124,7 @@ class SortSheetComponentsTest {
                         setSubtaskAscending = {},
                         setCompletedAtBottom = {},
                         setShowCompleted = {},
-                        setShowCompletedSubtasks = {},
+                        setCompletedSubtasks = {},
                         setShowHidden = {},
                         clickGroupMode = {},
                         clickSortMode = {},
@@ -137,11 +138,8 @@ class SortSheetComponentsTest {
         fun bottom(text: String) = onNodeWithText(text).getBoundsInRoot().bottom
         assertTrue(top("Subtasks") < top("Completed"))
         assertTrue(top("Completed") < top("Show unstarted"))
-        assertEquals(
-            (top("Show completed") - bottom("Show unstarted")).value,
-            (top("Show completed subtasks") - bottom("Show completed")).value,
-            0.5f,
-        )
+        assertTrue(top("Show completed") < top("Completed subtasks"))
+        assertTrue(top("Completed subtasks") < top("Under their parent"))
     }
 
     @Test

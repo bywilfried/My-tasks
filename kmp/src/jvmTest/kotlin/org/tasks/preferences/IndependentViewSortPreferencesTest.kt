@@ -68,6 +68,7 @@ class IndependentViewSortPreferencesTest {
         groceries.showHidden = false
         groceries.showCompleted = false
         groceries.showCompletedSubtasks = false
+        groceries.completedSubtasksInSection = true
         groceries.completedTasksAtBottom = false
         groceries.showEmptyTagGroups = true
         groceries.emptyTagGroupSelection = setOf("fresh")
@@ -88,6 +89,7 @@ class IndependentViewSortPreferencesTest {
         assertFalse(reopened.showHidden)
         assertFalse(reopened.showCompleted)
         assertFalse(reopened.showCompletedSubtasks)
+        assertTrue(reopened.completedSubtasksInSection)
         assertFalse(reopened.completedTasksAtBottom)
         assertTrue(reopened.showEmptyTagGroups)
         assertEquals(setOf("fresh"), reopened.emptyTagGroupSelection)
@@ -158,6 +160,7 @@ class IndependentViewSortPreferencesTest {
         assertTrue(prefs.showHidden)
         assertTrue(prefs.showCompleted)
         assertTrue(prefs.showCompletedSubtasks)
+        assertFalse(prefs.completedSubtasksInSection)
         assertTrue(prefs.completedTasksAtBottom)
         assertFalse(prefs.showEmptyTagGroups)
         assertNull(prefs.emptyTagGroupSelection)

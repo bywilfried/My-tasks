@@ -16,6 +16,7 @@ class DefaultQueryPreferences : QueryPreferences {
     override var showHidden = false
     override var showCompleted = true
     override var showCompletedSubtasks = true
+    override var completedSubtasksInSection = false
     override val alwaysDisplayFullDate = false
     override var completedTasksAtBottom = true
     override var showCompletedSection = true

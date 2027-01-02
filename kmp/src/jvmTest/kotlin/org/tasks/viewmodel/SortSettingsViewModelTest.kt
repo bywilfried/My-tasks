@@ -31,6 +31,24 @@ class SortSettingsViewModelTest {
     )
 
     @Test
+    fun completedSubtaskModeActivatesRequiredSectionAndRespectsHidden() {
+        val preferences = DefaultQueryPreferences().apply { showCompletedSubtasks = false }
+        val vm = SortSettingsViewModel(preferences, reporting, mock())
+        assertEquals(false, vm.state.value.showCompletedSubtasks)
+        vm.setCompletedAtBottom(false)
+        vm.setCompletedSubtasks(SortSettingsViewModel.CompletedSubtasks.IN_COMPLETED)
+        assertEquals(true, vm.state.value.completedSubtasksInSection)
+        assertEquals(true, vm.state.value.showCompletedSection)
+        assertEquals(true, vm.state.value.completedAtBottom)
+        vm.setShowCompletedSection(false)
+        assertEquals(false, vm.state.value.completedSubtasksInSection)
+        assertEquals(true, vm.state.value.showCompletedSubtasks)
+        vm.setCompletedSubtasks(SortSettingsViewModel.CompletedSubtasks.HIDDEN)
+        assertEquals(false, preferences.showCompletedSubtasks)
+        assertEquals(false, preferences.completedSubtasksInSection)
+    }
+
+    @Test
     fun sortChangesFromTheBoardIncludeTheSource() {
         viewModel(source = AnalyticsEvents.SOURCE_BOARD).setSortMode(SortHelper.SORT_DUE)
 

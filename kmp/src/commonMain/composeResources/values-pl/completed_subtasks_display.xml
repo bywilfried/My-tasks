@@ -1,0 +1,8 @@
+<resources>
+    <string name="completed_subtasks_display">Ukończone podzadania</string>
+    <string name="completed_subtasks_parent">Pod zadaniem nadrzędnym</string>
+    <string name="completed_subtasks_section">W sekcji ukończonych</string>
+    <string name="completed_subtasks_hidden">Ukryte</string>
+    <string name="completed_subtasks_section_hint">Sekcja przenosi również ukończone zadania na dół.</string>
+    <string name="completed_subtasks_cancel">Anuluj</string>
+</resources>
