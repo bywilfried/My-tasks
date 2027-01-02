@@ -161,6 +161,7 @@
     <string name="EPr_edit_screen_options">Modifier les options d'affichage</string>
     <string name="date_and_time">Date et heure</string>
     <string name="navigation_drawer">Tiroir de navigation</string>
+    <string name="navigation_drawer_manage_summary">Gérer les listes, étiquettes, filtres et lieux</string>
     <string name="backup_BPr_header">Sauvegardes</string>
     <string name="preferences_advanced">Avancé</string>
     <string name="about">À propos</string>

@@ -31,6 +31,7 @@ import tasks.kmp.generated.resources.debug
 import tasks.kmp.generated.resources.about
 import tasks.kmp.generated.resources.mcp_server
 import tasks.kmp.generated.resources.navigation_drawer
+import tasks.kmp.generated.resources.navigation_drawer_manage_summary
 import tasks.kmp.generated.resources.notifications
 import tasks.kmp.generated.resources.preferences_advanced
 import tasks.kmp.generated.resources.preferences_look_and_feel
@@ -111,9 +112,7 @@ fun MainSettingsScreen(
     onProCardClick: () -> Unit,
     showDesktopLinking: Boolean = false,
     onLinkDesktopClick: () -> Unit = {},
-    manageTagsTitle: String? = null,
-    manageTagsSummary: String? = null,
-    onManageTags: () -> Unit = {},
+    showUnifiedDrawerSettings: Boolean = false,
     onSynchronizationClick: (() -> Unit)? = null,
     bottomContent: @Composable () -> Unit = {},
 ) {
@@ -145,9 +144,7 @@ fun MainSettingsScreen(
             showMcpServer = showMcpServer,
             isDebug = isDebug,
             onSettingsClick = onSettingsClick,
-            manageTagsTitle = manageTagsTitle,
-            manageTagsSummary = manageTagsSummary,
-            onManageTags = onManageTags,
+            showUnifiedDrawerSettings = showUnifiedDrawerSettings,
             onSynchronizationClick = onSynchronizationClick,
         )
 
@@ -163,9 +160,7 @@ fun SettingsCategories(
     showMcpServer: Boolean = false,
     isDebug: Boolean,
     onSettingsClick: (SettingsDestination) -> Unit,
-    manageTagsTitle: String? = null,
-    manageTagsSummary: String? = null,
-    onManageTags: () -> Unit = {},
+    showUnifiedDrawerSettings: Boolean = false,
     onSynchronizationClick: (() -> Unit)? = null,
 ) {
     // Appearance island
@@ -214,16 +209,21 @@ fun SettingsCategories(
                 onClick = { onSettingsClick(SettingsDestination.TaskList) }
             )
         }
-        SettingsItemCard(position = if (manageTagsTitle == null) CardPosition.Last else CardPosition.Middle) {
+        SettingsItemCard(position = if (showUnifiedDrawerSettings) CardPosition.Middle else CardPosition.Last) {
             PreferenceRow(
                 title = stringResource(Res.string.EPr_edit_screen_options),
                 icon = TasksIcons.EDIT,
                 onClick = { onSettingsClick(SettingsDestination.TaskEdit) }
             )
         }
-        if (manageTagsTitle != null) {
+        if (showUnifiedDrawerSettings) {
             SettingsItemCard(position = CardPosition.Last) {
-                PreferenceRow(title = manageTagsTitle, summary = manageTagsSummary, icon = TasksIcons.LIST, onClick = onManageTags)
+                PreferenceRow(
+                    title = stringResource(Res.string.navigation_drawer),
+                    summary = stringResource(Res.string.navigation_drawer_manage_summary),
+                    icon = TasksIcons.MENU,
+                    onClick = { onSettingsClick(SettingsDestination.NavigationDrawer) },
+                )
             }
         }
     }
@@ -255,12 +255,14 @@ fun SettingsCategories(
                 onClick = { onSettingsClick(SettingsDestination.DateAndTime) }
             )
         }
-        SettingsItemCard(position = CardPosition.Middle) {
-            PreferenceRow(
-                title = stringResource(Res.string.navigation_drawer),
-                icon = TasksIcons.MENU,
-                onClick = { onSettingsClick(SettingsDestination.NavigationDrawer) }
-            )
+        if (!showUnifiedDrawerSettings) {
+            SettingsItemCard(position = CardPosition.Middle) {
+                PreferenceRow(
+                    title = stringResource(Res.string.navigation_drawer),
+                    icon = TasksIcons.MENU,
+                    onClick = { onSettingsClick(SettingsDestination.NavigationDrawer) }
+                )
+            }
         }
         SettingsItemCard(position = CardPosition.Middle) {
             PreferenceRow(

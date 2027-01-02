@@ -207,6 +207,7 @@
     <string name="EPr_edit_screen_options">Edit screen options</string>
     <string name="date_and_time">Date and time</string>
     <string name="navigation_drawer">Navigation drawer</string>
+    <string name="navigation_drawer_manage_summary">Manage lists, tags, filters and places</string>
     <string name="customize_drawer">Customize drawer</string>
     <string name="customize_drawer_summary">Drag and drop to rearrange menu items</string>
     <string name="hide_unused_tags">Hide unused tags</string>

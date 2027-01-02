@@ -3089,6 +3089,7 @@ private fun SettingsScreen(
                             environmentLabel = environmentLabel,
                             showBackupWarning = appPlatform.showBackupWarning(),
                             showWidgets = viewModel.supportsWidgets,
+                            showUnifiedDrawerSettings = configuration.isAndroid,
                             showNotifications = configuration.supportsNotifications,
                             showMcpServer = configuration.supportsMcpServer,
                             isDebug = viewModel.isDebug,

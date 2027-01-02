@@ -110,7 +110,6 @@ class MainSettingsComposeFragment : Fragment() {
                 onAccountClick = { account -> handleAccountClick(account) },
                 onAddAccountClick = { addAccount() },
                 onSettingsClick = { destination -> navigateToSettings(destination) },
-                onManageTags = ::showTagManagement,
                 onSynchronizationClick = ::openSynchronizationSettings,
                 synchronizationOnly = synchronizationOnly,
                 showDesktopLinking = configuration.supportsDesktopLinking && !inventory.hasTasksAccount,
