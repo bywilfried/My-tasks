@@ -624,7 +624,7 @@ class Preferences @JvmOverloads constructor(
         get() = getBoolean(R.string.p_show_completed_subtasks, true)
         set(value) { setBoolean(R.string.p_show_completed_subtasks, value) }
     override var completedSubtasksInSection: Boolean
-        get() = getBoolean(R.string.p_completed_subtasks_in_section, false)
+        get() = getBoolean(R.string.p_completed_subtasks_in_section, true)
         set(value) { setBoolean(R.string.p_completed_subtasks_in_section, value) }
 
     override var alwaysDisplayFullDate: Boolean

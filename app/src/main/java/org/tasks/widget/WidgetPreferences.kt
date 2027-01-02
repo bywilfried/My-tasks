@@ -297,7 +297,7 @@ class WidgetPreferences(
         get() = getBoolean(R.string.p_widget_show_completed_subtasks, true)
         set(value) { setBoolean(R.string.p_widget_show_completed_subtasks, value) }
     override var completedSubtasksInSection: Boolean
-        get() = getBoolean(R.string.p_widget_completed_subtasks_in_section, false)
+        get() = getBoolean(R.string.p_widget_completed_subtasks_in_section, true)
         set(value) { setBoolean(R.string.p_widget_completed_subtasks_in_section, value) }
     override val alwaysDisplayFullDate: Boolean
         get() = preferences.alwaysDisplayFullDate

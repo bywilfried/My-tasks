@@ -124,12 +124,13 @@ class WidgetSettingsStateTest {
         first.showCompletedSection = false
         assertFalse(WidgetPreferences(context, preferences, 81).showCompletedSection)
         assertTrue(second.showCompletedSection)
-        first.completedSubtasksInSection = true
-        assertTrue(WidgetPreferences(context, preferences, 81).completedSubtasksInSection)
-        assertFalse(second.completedSubtasksInSection)
+        assertTrue(first.completedSubtasksInSection)
+        first.completedSubtasksInSection = false
+        assertFalse(WidgetPreferences(context, preferences, 81).completedSubtasksInSection)
+        assertTrue(second.completedSubtasksInSection)
         first.delete()
         assertTrue(first.showCompletedSection)
-        assertFalse(first.completedSubtasksInSection)
+        assertTrue(first.completedSubtasksInSection)
     }
 
 }

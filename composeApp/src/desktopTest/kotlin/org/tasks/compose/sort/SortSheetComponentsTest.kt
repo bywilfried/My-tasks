@@ -147,6 +147,7 @@ class SortSheetComponentsTest {
         val preferences = DefaultQueryPreferences().apply {
             completedTasksAtBottom = false
             showCompletedSection = false
+            completedSubtasksInSection = false
         }
         val viewModel = SortSettingsViewModel(
             preferences = preferences,

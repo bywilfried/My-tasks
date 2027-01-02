@@ -95,7 +95,7 @@ class FilterPreferences(
         set(value) = setBoolean(KEY_SHOW_COMPLETED_SUBTASKS, value)
 
     override var completedSubtasksInSection: Boolean
-        get() = getBoolean("completed_subtasks_in_section", false)
+        get() = getBoolean("completed_subtasks_in_section", true)
         set(value) = setBoolean("completed_subtasks_in_section", value)
 
     companion object {
