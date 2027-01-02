@@ -3,4 +3,6 @@
     <string name="manage_drawer_items">Gérer les listes, étiquettes, filtres et lieux</string>
     <string name="manage_drawer_items_summary">Glisser-déposer les éléments ou les en-têtes pour les réorganiser.</string>
     <string name="drawer_drag_section">Déplacer la section</string>
+    <string name="manage_drawer_title">Tiroir de navigation</string>
+    <string name="drawer_show_in_panel">Afficher dans le tiroir</string>
 </resources>

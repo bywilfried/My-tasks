@@ -334,7 +334,10 @@ class MainSettingsComposeFragment : Fragment() {
             SettingsDestination.TaskList -> TaskListPreferences()
             SettingsDestination.TaskEdit -> TaskEditPreferences()
             SettingsDestination.DateAndTime -> DateAndTime()
-            SettingsDestination.NavigationDrawer -> NavigationDrawer()
+            SettingsDestination.NavigationDrawer -> {
+                showTagManagement()
+                return
+            }
             SettingsDestination.Backups -> Backups()
             SettingsDestination.Widgets -> Widgets()
             SettingsDestination.Advanced -> Advanced()

@@ -3,4 +3,6 @@
     <string name="manage_drawer_items">Manage lists, tags, filters and places</string>
     <string name="manage_drawer_items_summary">Drag and drop items or section headers to reorder them.</string>
     <string name="drawer_drag_section">Drag section</string>
+    <string name="manage_drawer_title">Navigation drawer</string>
+    <string name="drawer_show_in_panel">Show in navigation drawer</string>
 </resources>

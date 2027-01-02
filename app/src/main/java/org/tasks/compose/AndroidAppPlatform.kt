@@ -263,6 +263,15 @@ class AndroidAppPlatform @Inject constructor(
 
     override val isXrSupported: Boolean get() = deviceSupportsXr(context)
 
+    override fun openStandaloneSettings(destination: SettingsDestination): Boolean {
+        if (destination != SettingsDestination.NavigationDrawer) return false
+        context.startActivity(
+            Intent(context, org.tasks.activities.NavigationDrawerCustomization::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+        return true
+    }
+
     override fun settingsPane(destination: SettingsDestination) = when (destination) {
         SettingsDestination.TaskList -> fragmentPane(TaskListPreferences::class.java)
         SettingsDestination.TaskEdit -> fragmentPane(TaskEditPreferences::class.java)

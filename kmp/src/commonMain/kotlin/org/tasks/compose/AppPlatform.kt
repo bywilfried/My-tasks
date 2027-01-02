@@ -20,6 +20,8 @@ interface AppPlatform {
 
     val isXrSupported: Boolean get() = false
 
+    fun openStandaloneSettings(destination: SettingsDestination): Boolean = false
+
     fun settingsPane(destination: SettingsDestination): (@Composable (Modifier) -> Unit)? = null
 
     fun taskEditPane(destination: TaskEditDestination): TaskEditPane? = null

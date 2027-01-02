@@ -3155,11 +3155,13 @@ private fun SettingsScreen(
                             },
                             onAddAccountClick = onAddAccountClick,
                             onSettingsClick = { destination ->
-                                scope.launch {
-                                    navigator.navigateTo(
-                                        ListDetailPaneScaffoldRole.Detail,
-                                        destination,
-                                    )
+                                if (!appPlatform.openStandaloneSettings(destination)) {
+                                    scope.launch {
+                                        navigator.navigateTo(
+                                            ListDetailPaneScaffoldRole.Detail,
+                                            destination,
+                                        )
+                                    }
                                 }
                             },
                             onProCardClick = {

@@ -33,10 +33,10 @@ object DrawerSectionOrder {
     fun moves(items: List<FilterListItem>, from: Int, to: Int): List<Pair<Int, Int>> {
         val source = items.getOrNull(from) as? NavigationDrawerSubheader ?: return emptyList()
         if (source.drawerOrderKey == null || to !in items.indices) return emptyList()
-        val targetStart = (to downTo 0).firstOrNull { items[it] !is Filter } ?: return emptyList()
+        val targetStart = (to downTo 0).firstOrNull { items[it].itemType != FilterListItem.Type.ITEM } ?: return emptyList()
         val target = items[targetStart] as? NavigationDrawerSubheader ?: return emptyList()
         if (target.drawerOrderKey == null || targetStart == from) return emptyList()
-        fun end(start: Int): Int = (start + 1 until items.size).firstOrNull { items[it] !is Filter } ?: items.size
+        fun end(start: Int): Int = (start + 1 until items.size).firstOrNull { items[it].itemType != FilterListItem.Type.ITEM } ?: items.size
         val length = end(from) - from
         return if (from < targetStart) {
             List(length) { from to end(targetStart) - 1 }
@@ -53,7 +53,7 @@ object DrawerSectionOrder {
         val blocks = mutableListOf<MutableList<FilterListItem>>()
         for (item in items) {
             val previous = blocks.lastOrNull()
-            if (item is Filter && previous != null && previous.firstOrNull() is NavigationDrawerSubheader) {
+            if (item.itemType == FilterListItem.Type.ITEM && previous != null && previous.firstOrNull() is NavigationDrawerSubheader) {
                 previous.add(item)
             } else {
                 blocks.add(mutableListOf(item))

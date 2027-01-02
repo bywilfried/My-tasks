@@ -103,7 +103,7 @@ class FilterProvider @Inject constructor(
 
     suspend fun drawerCustomizationItems(forceExpand: Boolean = false): List<FilterListItem> =
         DrawerSectionOrder.apply(
-            getAllFilters(showBuiltIn = false, showCreate = true, forceExpand = forceExpand),
+            getAllFilters(showBuiltIn = false, showCreate = true, forceExpand = forceExpand, includeDisabled = true),
             savedDrawerSectionOrder(),
         )
 
@@ -160,8 +160,9 @@ class FilterProvider @Inject constructor(
         showCreate: Boolean,
         showBuiltIn: Boolean,
         forceExpand: Boolean,
+        includeDisabled: Boolean,
     ): List<FilterListItem> =
-            if (!configuration.filtersEnabled) {
+            if (!includeDisabled && !configuration.filtersEnabled) {
                 emptyList()
             } else {
                 val collapsed = !forceExpand && tasksPreferences.get(collapseFilters, false)
@@ -190,8 +191,9 @@ class FilterProvider @Inject constructor(
         showCreate: Boolean,
         hideUnused: Boolean,
         forceExpand: Boolean,
+        includeDisabled: Boolean,
     ): List<FilterListItem> =
-            if (!configuration.tagsEnabled) {
+            if (!includeDisabled && !configuration.tagsEnabled) {
                 emptyList()
             } else {
                 val collapsed = !forceExpand && tasksPreferences.get(collapseTags, false)
@@ -222,8 +224,9 @@ class FilterProvider @Inject constructor(
         showCreate: Boolean,
         hideUnused: Boolean,
         forceExpand: Boolean,
+        includeDisabled: Boolean,
     ): List<FilterListItem> =
-            if (!configuration.placesEnabled) {
+            if (!includeDisabled && !configuration.placesEnabled) {
                 emptyList()
             } else {
                 val collapsed = !forceExpand && tasksPreferences.get(collapsePlaces, false)
@@ -257,6 +260,7 @@ class FilterProvider @Inject constructor(
         forceExpand: Boolean = false,
         showCreateList: Boolean = showCreate,
         showSignIn: Boolean = false,
+        includeDisabled: Boolean = false,
     ): List<FilterListItem> =
             if (showBuiltIn) {
                 arrayListOf(MyTasksFilter.create())
@@ -264,9 +268,9 @@ class FilterProvider @Inject constructor(
                 ArrayList<FilterListItem>()
             }
                     .asSequence()
-                    .plus(addFilters(showCreate, showBuiltIn, forceExpand))
-                    .plus(addTags(showCreate, hideUnused, forceExpand))
-                    .plus(addPlaces(showCreate, hideUnused, forceExpand))
+                    .plus(addFilters(showCreate, showBuiltIn, forceExpand, includeDisabled))
+                    .plus(addTags(showCreate, hideUnused, forceExpand, includeDisabled))
+                    .plus(addPlaces(showCreate, hideUnused, forceExpand, includeDisabled))
                     .plus(caldavFilters(showCreateList, forceExpand, showSignIn))
                     .toList()
                     .plusAllIf(TasksBuildConfig.DEBUG) { getDebugFilters() }

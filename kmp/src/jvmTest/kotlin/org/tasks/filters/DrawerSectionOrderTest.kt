@@ -40,6 +40,26 @@ class DrawerSectionOrderTest {
     }
 
     @Test
+    fun draggingSectionsKeepsVisibilityOptionsWithTheirHeader() {
+        val option = object : FilterListItem {
+            override val itemType = FilterListItem.Type.ITEM
+            override fun areItemsTheSame(other: FilterListItem) = other === this
+        }
+        val source = listOf(filters, tags, option, tag1, places, place)
+        val expected = listOf(filters, places, place, tags, option, tag1)
+        val moved = source.toMutableList()
+        DrawerSectionOrder.moves(moved, 1, 5).forEach { (from, to) ->
+            moved.add(to, moved.removeAt(from))
+        }
+        assertEquals(expected, moved)
+        assertEquals(expected, DrawerSectionOrder.apply(source, listOf("filters", "places", "tags")))
+        DrawerSectionOrder.moves(moved, 3, 0).forEach { (from, to) ->
+            moved.add(to, moved.removeAt(from))
+        }
+        assertEquals(listOf(tags, option, tag1, filters, places, place), moved)
+    }
+
+    @Test
     fun savedOrderMovesWholeSectionsAndKeepsFixedRows() {
         val myTasks = FilterImpl(title = "My tasks")
         val source = listOf(myTasks) + items + SignInPrompt

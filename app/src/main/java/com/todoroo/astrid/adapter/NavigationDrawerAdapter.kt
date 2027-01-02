@@ -39,6 +39,7 @@ class NavigationDrawerAdapter @Inject constructor(
     var dragging = false
     private var revision = 0L
     var startSectionDrag: ((RecyclerView.ViewHolder) -> Unit)? = null
+    var onVisibilityChanged: ((Int, Boolean) -> Unit)? = null
 
     suspend fun submitList(next: ArrayList<FilterListItem>) {
         if (dragging) return
@@ -98,6 +99,7 @@ class NavigationDrawerAdapter @Inject constructor(
         when (holder) {
             is FilterViewHolder -> holder.setPresentationColors(colors.onSurface, colors.onSurfaceVariant)
             is SubheaderViewHolder -> holder.setPresentationColors(colors.onSurface, colors.onSurfaceVariant, colors.accent)
+            is DrawerVisibilityViewHolder -> holder.setPresentationColors(colors.onSurface)
         }
     }
 
@@ -110,6 +112,10 @@ class NavigationDrawerAdapter @Inject constructor(
     override fun getItemCount() = items.size
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        if (viewType == OPTION_VIEW_TYPE) {
+            val view = LayoutInflater.from(parent.context).inflate(R.layout.drawer_visibility_option, parent, false)
+            return DrawerVisibilityViewHolder(view) { key, checked -> onVisibilityChanged?.invoke(key, checked) }
+        }
         val type = FilterListItem.Type.values()[viewType]
         val layout = when (type) {
             FilterListItem.Type.ITEM -> R.layout.filter_adapter_row
@@ -129,6 +135,10 @@ class NavigationDrawerAdapter @Inject constructor(
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val item = getItem(position)
         presentation?.let { styleRow(holder, position, it) }
+        if (item is DrawerVisibilityOption) {
+            (holder as DrawerVisibilityViewHolder).bind(item)
+            return
+        }
         when (item.itemType) {
             FilterListItem.Type.ITEM ->
                 (holder as FilterViewHolder).bind(item as Filter, false, max(item.count, 0))
@@ -138,7 +148,12 @@ class NavigationDrawerAdapter @Inject constructor(
         }
     }
 
-    override fun getItemViewType(position: Int) = getItem(position).itemType.ordinal
+    override fun getItemViewType(position: Int) =
+        if (getItem(position) is DrawerVisibilityOption) OPTION_VIEW_TYPE else getItem(position).itemType.ordinal
+
+    private companion object {
+        const val OPTION_VIEW_TYPE = 2
+    }
 
     private fun getItem(position: Int) = items[position]
 

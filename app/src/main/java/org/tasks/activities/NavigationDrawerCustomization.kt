@@ -51,6 +51,13 @@ import org.tasks.filters.CaldavFilter
 import org.tasks.filters.CustomFilter
 import org.tasks.filters.DrawerSectionOrder
 import org.tasks.filters.NavigationDrawerSubheader
+import com.todoroo.astrid.adapter.DrawerVisibilityOption
+import org.tasks.preferences.DrawerSettings
+import org.tasks.resources.getString as sharedString
+import tasks.kmp.generated.resources.Res
+import tasks.kmp.generated.resources.filter_recently_modified
+import tasks.kmp.generated.resources.hide_unused_tags
+import tasks.kmp.generated.resources.hide_unused_places
 import org.tasks.filters.Filter
 import org.tasks.filters.FilterListItem
 import org.tasks.filters.FilterProvider
@@ -112,7 +119,7 @@ class NavigationDrawerCustomization : ThemedInjectingAppCompatActivity(), Toolba
         }
 
         with(toolbar) {
-            title = getString(R.string.manage_drawer_items)
+            title = getString(R.string.manage_drawer_title)
             // Allow the longer management title to wrap rather than truncating it.
             for (i in 0 until childCount) {
                 (getChildAt(i) as? TextView)?.takeIf { it.text == title }?.apply {
@@ -138,6 +145,13 @@ class NavigationDrawerCustomization : ThemedInjectingAppCompatActivity(), Toolba
             accent = scheme.primary.toArgb(),
         )
         adapter.setOnClick(this::onClick)
+        adapter.onVisibilityChanged = { key, checked ->
+            if (!adapter.dragging) {
+                preferences.setBoolean(key, checked)
+                localBroadcastManager.broadcastRefresh()
+                updateFilters()
+            }
+        }
         binding.recyclerView.layoutManager = LinearLayoutManager(this)
         binding.recyclerView.adapter = adapter
         binding.recyclerView.clipToPadding = false
@@ -174,7 +188,36 @@ class NavigationDrawerCustomization : ThemedInjectingAppCompatActivity(), Toolba
         if (adapter.dragging) return@launch
         val generation = ++filterGeneration
         val items = filterProvider.drawerCustomizationItems()
-        if (!adapter.dragging && generation == filterGeneration) adapter.submitList(ArrayList(items))
+        val settings = preferences.drawerSettings()
+        val merged = buildList {
+            for (item in items) {
+                add(item)
+                if (item is NavigationDrawerSubheader && !item.isCollapsed) {
+                    addAll(visibilityOptions(item.drawerOrderKey, settings))
+                }
+            }
+        }
+        if (!adapter.dragging && generation == filterGeneration) adapter.submitList(ArrayList(merged))
+    }
+
+    private suspend fun visibilityOptions(key: String?, settings: DrawerSettings): List<DrawerVisibilityOption> {
+        val show = getString(R.string.drawer_show_in_panel)
+        return when (key) {
+            DrawerSectionOrder.FILTERS -> listOf(
+                DrawerVisibilityOption(R.string.p_filters_enabled, show, settings.filtersEnabled),
+                DrawerVisibilityOption(R.string.p_show_today_filter, getString(R.string.today), settings.todayFilter, settings.filtersEnabled, nested = true),
+                DrawerVisibilityOption(R.string.p_show_recently_modified_filter, sharedString(Res.string.filter_recently_modified), settings.recentlyModifiedFilter, settings.filtersEnabled, nested = true),
+            )
+            DrawerSectionOrder.TAGS -> listOf(
+                DrawerVisibilityOption(R.string.p_tags_enabled, show, settings.tagsEnabled),
+                DrawerVisibilityOption(R.string.p_tags_hide_unused, sharedString(Res.string.hide_unused_tags), settings.hideUnusedTags, settings.tagsEnabled, nested = true),
+            )
+            DrawerSectionOrder.PLACES -> listOf(
+                DrawerVisibilityOption(R.string.p_places_enabled, show, settings.placesEnabled),
+                DrawerVisibilityOption(R.string.p_places_hide_unused, sharedString(Res.string.hide_unused_places), settings.hideUnusedPlaces, settings.placesEnabled, nested = true),
+            )
+            else -> emptyList()
+        }
     }
 
     private fun pushTagOrder() {
