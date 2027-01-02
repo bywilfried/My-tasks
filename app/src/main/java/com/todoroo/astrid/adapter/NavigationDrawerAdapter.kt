@@ -13,21 +13,15 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.asCoroutineDispatcher
-import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.tasks.R
-import org.tasks.activities.DragAndDropDiffer
 import org.tasks.billing.Inventory
 import org.tasks.filters.Filter
 import org.tasks.filters.FilterListItem
 import org.tasks.filters.NavigationDrawerSubheader
 import org.tasks.themes.ColorProvider
-import java.util.LinkedList
 import java.util.Locale
-import java.util.Queue
-import java.util.concurrent.Executors
 import javax.inject.Inject
 import kotlin.math.max
 
@@ -37,16 +31,30 @@ class NavigationDrawerAdapter @Inject constructor(
     private val inventory: Inventory,
     private val colorProvider: ColorProvider,
     private val subheaderClickHandler: SubheaderClickHandler,
-) : RecyclerView.Adapter<RecyclerView.ViewHolder>(),
-    DragAndDropDiffer<FilterListItem, ArrayList<FilterListItem>> {
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private lateinit var onClick: (FilterListItem?) -> Unit
-    override val channel = Channel<ArrayList<FilterListItem>>(Channel.UNLIMITED)
-    override val updates: Queue<Pair<ArrayList<FilterListItem>, DiffUtil.DiffResult?>> = LinkedList()
-    override val scope: CoroutineScope =
-        CoroutineScope(Executors.newSingleThreadExecutor().asCoroutineDispatcher() + Job())
-    override var items = initializeDiffer(ArrayList())
-    override var dragging = false
+    var items = ArrayList<FilterListItem>()
+        private set
+    var dragging = false
+    private var revision = 0L
+    var startSectionDrag: ((RecyclerView.ViewHolder) -> Unit)? = null
+
+    suspend fun submitList(next: ArrayList<FilterListItem>) {
+        if (dragging) return
+        val generation = ++revision
+        val old = items.toList()
+        val diff = withContext(Dispatchers.Default) { DiffUtil.calculateDiff(DiffCallback(old, next)) }
+        if (dragging || generation != revision) return
+        items = next
+        diff.dispatchUpdatesTo(this)
+    }
+
+    fun moveItem(from: Int, to: Int) {
+        revision++
+        items.add(to, items.removeAt(from))
+        notifyItemMoved(from, to)
+    }
 
     private data class PresentationColors(
         val card: Int,
@@ -97,10 +105,6 @@ class NavigationDrawerAdapter @Inject constructor(
         this.onClick = onClick
     }
 
-    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
-        super.dispose()
-    }
-
     override fun getItemId(position: Int) = position.toLong()
 
     override fun getItemCount() = items.size
@@ -115,7 +119,7 @@ class NavigationDrawerAdapter @Inject constructor(
         return when (type) {
             FilterListItem.Type.ITEM -> FilterViewHolder(
                         view, true, locale, activity, inventory, colorProvider) { onClickFilter(it) }
-            FilterListItem.Type.SUBHEADER -> SubheaderViewHolder(view, subheaderClickHandler)
+            FilterListItem.Type.SUBHEADER -> SubheaderViewHolder(view, subheaderClickHandler) { holder -> startSectionDrag?.invoke(holder) }
         }
     }
 
@@ -138,9 +142,6 @@ class NavigationDrawerAdapter @Inject constructor(
 
     private fun getItem(position: Int) = items[position]
 
-    override fun diff(last: ArrayList<FilterListItem>, next: ArrayList<FilterListItem>) =
-            DiffUtil.calculateDiff(DiffCallback(last, next))
-
     private class DiffCallback(val old: List<FilterListItem>, val new: List<FilterListItem>) : DiffUtil.Callback() {
         override fun getOldListSize() = old.size
 
@@ -153,15 +154,4 @@ class NavigationDrawerAdapter @Inject constructor(
             old[oldPosition] == new[newPosition]
     }
 
-    override fun onChanged(position: Int, count: Int, payload: Any?) =
-            notifyItemRangeChanged(position, count, payload)
-
-    override fun onMoved(fromPosition: Int, toPosition: Int) =
-            notifyItemMoved(fromPosition, toPosition)
-
-    override fun onInserted(position: Int, count: Int) =
-            notifyItemRangeInserted(position, count)
-
-    override fun onRemoved(position: Int, count: Int) =
-            notifyItemRangeRemoved(position, count)
 }

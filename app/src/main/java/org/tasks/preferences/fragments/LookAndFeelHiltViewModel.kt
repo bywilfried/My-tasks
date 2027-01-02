@@ -59,7 +59,9 @@ class LookAndFeelHiltViewModel @Inject constructor(
     override val launcherColor: Int
         get() = getLauncherColor(
             context,
-            if (BuildConfig.DEBUG && launcherIndex == ThemeColor.DEFAULT_LAUNCHER) 2 else launcherIndex,
+            if (launcherIndex == ThemeColor.DEFAULT_LAUNCHER) {
+                if (BuildConfig.DEBUG) 2 else 6
+            } else launcherIndex,
         ).pickerColor
 
     override val dynamicColorAvailable: Boolean get() = DynamicColors.isDynamicColorAvailable()
@@ -125,7 +127,7 @@ class LookAndFeelHiltViewModel @Inject constructor(
 
     fun canSelectLauncher(index: Int): Boolean =
         index in ThemeColor.LAUNCHERS.indices &&
-            (index == ThemeColor.WHITE_LAUNCHER || inventory.purchasedThemes() || getLauncherColor(context, index).isFree)
+            (index == ThemeColor.DEFAULT_LAUNCHER || index == ThemeColor.WHITE_LAUNCHER || inventory.purchasedThemes() || getLauncherColor(context, index).isFree)
 
     fun handleLauncherPickerResult(context: Context, selectedIndex: Int) {
         if (!canSelectLauncher(selectedIndex) || selectedIndex == currentLauncherIndex) return

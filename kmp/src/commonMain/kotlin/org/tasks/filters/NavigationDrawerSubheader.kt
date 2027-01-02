@@ -17,6 +17,7 @@ data class NavigationDrawerSubheader(
     val openTaskApp: OpenTaskApp? = null,
     val collapsible: Boolean = true,
     val subtitle: StringResource? = null,
+    val drawerOrderKey: String? = null,
 ) : FilterListItem {
     override fun areItemsTheSame(other: FilterListItem): Boolean {
         return other is NavigationDrawerSubheader && subheaderType == other.subheaderType && id == other.id

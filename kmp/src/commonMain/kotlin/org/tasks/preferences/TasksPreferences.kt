@@ -106,6 +106,7 @@ class TasksPreferences(private val dataStore: DataStore<Preferences>) {
     }
 
     companion object {
+        val drawerSectionOrder = stringPreferencesKey("drawer_section_order")
         val collapseFilters = booleanPreferencesKey("drawer_collapse_filters")
         val collapseTags = booleanPreferencesKey("drawer_collapse_tags")
         val showDebugFilters = booleanPreferencesKey("show_debug_filters")

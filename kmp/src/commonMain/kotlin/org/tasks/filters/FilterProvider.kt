@@ -70,7 +70,10 @@ class FilterProvider @Inject constructor(
     }
 
     suspend fun drawerItems(): List<FilterListItem> =
-        getAllFilters(showCreate = true, hideUnused = true, showSignIn = true)
+        DrawerSectionOrder.apply(
+            getAllFilters(showCreate = true, hideUnused = true, showSignIn = true),
+            savedDrawerSectionOrder(),
+        )
 
     suspend fun allLists(): List<Filter> =
         caldavFilters(showCreate = false, forceExpand = true)
@@ -99,7 +102,29 @@ class FilterProvider @Inject constructor(
             getAllFilters(showCreate = false, forceExpand = true, hideUnused = true)
 
     suspend fun drawerCustomizationItems(forceExpand: Boolean = false): List<FilterListItem> =
-            getAllFilters(showBuiltIn = false, showCreate = true, forceExpand = forceExpand)
+        DrawerSectionOrder.apply(
+            getAllFilters(showBuiltIn = false, showCreate = true, forceExpand = forceExpand),
+            savedDrawerSectionOrder(),
+        )
+
+    /** Include disabled sections so their position is preserved when re-enabled. */
+    private suspend fun drawerSectionKeys(): List<String> =
+        DrawerSectionOrder.keys(
+            listOf(DrawerSectionOrder.FILTERS, DrawerSectionOrder.TAGS, DrawerSectionOrder.PLACES) +
+                caldavDao.getAccounts().map { DrawerSectionOrder.account(it.uuid, it.id) },
+            savedDrawerSectionOrder(),
+        )
+
+    suspend fun setDrawerSectionOrder(keys: List<String>) =
+        tasksPreferences.set(TasksPreferences.drawerSectionOrder, DrawerSectionOrder.encode(keys))
+
+    suspend fun setVisibleDrawerSectionOrder(keys: List<String>) {
+        val all = drawerSectionKeys()
+        setDrawerSectionOrder(DrawerSectionOrder.mergeVisible(all, keys))
+    }
+
+    private suspend fun savedDrawerSectionOrder() =
+        DrawerSectionOrder.decode(tasksPreferences.get(TasksPreferences.drawerSectionOrder, ""))
 
     private suspend fun getDebugFilters(): List<FilterListItem> =
             if (TasksBuildConfig.DEBUG && tasksPreferences.get(showDebugFilters, false)) {
@@ -154,6 +179,7 @@ class FilterProvider @Inject constructor(
                         if (showCreate && configuration.canCreateFilters) REQUEST_NEW_FILTER else 0,
                         icon = TasksIcons.FILTER_LIST,
                         childCount = children.size,
+                        drawerOrderKey = DrawerSectionOrder.FILTERS,
                     )
                 )
                         .apply { if (collapsed) return this }
@@ -185,6 +211,7 @@ class FilterProvider @Inject constructor(
                         if (showCreate && configuration.canCreateTags) REQUEST_NEW_TAGS else 0,
                         icon = TasksIcons.LABEL,
                         childCount = children.size,
+                        drawerOrderKey = DrawerSectionOrder.TAGS,
                     )
                 )
                         .apply { if (collapsed) return this }
@@ -216,6 +243,7 @@ class FilterProvider @Inject constructor(
                         if (showCreate && configuration.canCreatePlaces) REQUEST_NEW_PLACE else 0,
                         icon = TasksIcons.PLACE,
                         childCount = children.size,
+                        drawerOrderKey = DrawerSectionOrder.PLACES,
                     )
                 )
                         .apply { if (collapsed) return this }
@@ -319,6 +347,7 @@ class FilterProvider @Inject constructor(
                 openTaskApp = openTaskApp,
                 collapsible = !hideCollapse,
                 subtitle = subtitle,
+                drawerOrderKey = DrawerSectionOrder.account(account.uuid, account.id),
             )
         )
             .apply { if (collapsed) return this }

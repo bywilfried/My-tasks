@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="manage_drawer_items">Gérer les listes, étiquettes, filtres et lieux</string>
-    <string name="manage_drawer_items_summary">Glisser-déposer pour réorganiser les éléments.</string>
+    <string name="manage_drawer_items_summary">Glisser-déposer les éléments ou les en-têtes pour les réorganiser.</string>
+    <string name="drawer_drag_section">Déplacer la section</string>
 </resources>

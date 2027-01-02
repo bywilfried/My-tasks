@@ -30,8 +30,13 @@ import androidx.recyclerview.widget.RecyclerView
 import co.touchlab.kermit.Logger
 import com.todoroo.astrid.adapter.FilterViewHolder
 import com.todoroo.astrid.adapter.NavigationDrawerAdapter
+import com.todoroo.astrid.adapter.SubheaderViewHolder
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.tasks.LocalBroadcastManager
 import org.tasks.R
 import org.tasks.analytics.Firebase
@@ -44,6 +49,8 @@ import org.tasks.data.listSettingsClass
 import org.tasks.databinding.ActivityTagOrganizerBinding
 import org.tasks.filters.CaldavFilter
 import org.tasks.filters.CustomFilter
+import org.tasks.filters.DrawerSectionOrder
+import org.tasks.filters.NavigationDrawerSubheader
 import org.tasks.filters.Filter
 import org.tasks.filters.FilterListItem
 import org.tasks.filters.FilterProvider
@@ -74,6 +81,8 @@ class NavigationDrawerCustomization : ThemedInjectingAppCompatActivity(), Toolba
     private lateinit var binding: ActivityTagOrganizerBinding
     private lateinit var toolbar: Toolbar
     private val refreshReceiver = RefreshReceiver()
+    private var savingOrder = false
+    private var filterGeneration = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -145,6 +154,9 @@ class NavigationDrawerCustomization : ThemedInjectingAppCompatActivity(), Toolba
 
         val itemTouchHelper = ItemTouchHelper(ItemTouchHelperCallback())
         itemTouchHelper.attachToRecyclerView(binding.recyclerView)
+        adapter.startSectionDrag = { holder ->
+            if (!savingOrder && !adapter.dragging) itemTouchHelper.startDrag(holder)
+        }
     }
 
     override fun onPause() {
@@ -159,9 +171,10 @@ class NavigationDrawerCustomization : ThemedInjectingAppCompatActivity(), Toolba
     }
 
     private fun updateFilters() = lifecycleScope.launch {
-        filterProvider
-                .drawerCustomizationItems()
-                .let { adapter.submitList(ArrayList(it)) }
+        if (adapter.dragging) return@launch
+        val generation = ++filterGeneration
+        val items = filterProvider.drawerCustomizationItems()
+        if (!adapter.dragging && generation == filterGeneration) adapter.submitList(ArrayList(items))
     }
 
     private fun pushTagOrder() {
@@ -205,8 +218,10 @@ class NavigationDrawerCustomization : ThemedInjectingAppCompatActivity(), Toolba
                 caldavDao.resetOrders()
                 tagDataDao.resetOrders()
                 locationDao.resetOrders()
+                filterProvider.setDrawerSectionOrder(emptyList())
                 pushTagOrder()
                 updateFilters()
+                localBroadcastManager.broadcastRefresh()
             }
             true
         } else {
@@ -224,74 +239,94 @@ class NavigationDrawerCustomization : ThemedInjectingAppCompatActivity(), Toolba
     }
 
     private inner class ItemTouchHelperCallback : Callback() {
-        private var from = -1
-        private var to = -1
+        private var changed = false
 
-        override fun getMovementFlags(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) =
-                if (viewHolder.itemViewType == 0) ALLOW_DRAGGING else NO_MOVEMENT
+        override fun getMovementFlags(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder): Int {
+            if (savingOrder) return NO_MOVEMENT
+            val item = adapter.items.getOrNull(viewHolder.bindingAdapterPosition)
+            return when {
+                item is Filter -> ALLOW_DRAGGING
+                item is NavigationDrawerSubheader && item.drawerOrderKey != null -> ALLOW_DRAGGING
+                else -> NO_MOVEMENT
+            }
+        }
 
         override fun onSelectedChanged(viewHolder: RecyclerView.ViewHolder?, actionState: Int) {
             super.onSelectedChanged(viewHolder, actionState)
             if (actionState == ACTION_STATE_DRAG) {
                 adapter.dragging = true
-                (viewHolder as FilterViewHolder).setMoving(true)
+                filterGeneration++
+                changed = false
+                viewHolder?.itemView?.isSelected = true
             }
         }
 
         override fun onMove(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder, target: RecyclerView.ViewHolder): Boolean {
-            if (target !is FilterViewHolder) {
-                return false
-            }
-            val sourceFilter = (viewHolder as FilterViewHolder).filter
-            val targetFilter = target.filter
-            if (sourceFilter::class.java != targetFilter::class.java) {
-                return false
-            }
-            if (sourceFilter is CaldavFilter && targetFilter is CaldavFilter) {
-                if (sourceFilter.account != targetFilter.account) {
+            val from = viewHolder.bindingAdapterPosition
+            val to = target.bindingAdapterPosition
+            val source = adapter.items.getOrNull(from) ?: return false
+            val destination = adapter.items.getOrNull(to) ?: return false
+            if (source is NavigationDrawerSubheader) {
+                val moves = DrawerSectionOrder.moves(adapter.items, from, to)
+                if (moves.isEmpty()) return false
+                moves.forEach { (start, end) -> adapter.moveItem(start, end) }
+            } else {
+                if (source !is Filter || destination !is Filter || source::class.java != destination::class.java) {
                     return false
                 }
+                if (source is CaldavFilter && destination is CaldavFilter && source.account != destination.account) {
+                    return false
+                }
+                if (from == to) return false
+                adapter.moveItem(from, to)
             }
-            val sourcePosition = viewHolder.adapterPosition
-            if (from == -1) {
-                from = sourcePosition
-            }
-            to = target.adapterPosition
-
-            adapter.notifyItemMoved(sourcePosition, to)
+            changed = true
             return true
         }
 
         override fun clearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
             super.clearView(recyclerView, viewHolder)
-
-            (viewHolder as FilterViewHolder).setMoving(false)
-
-            if (from != to) {
-                firebase.logEvent(R.string.event_settings_click, R.string.param_type to "drawer_reorder")
-                lifecycleScope.launch {
-                    adapter.items
-                            .apply {
-                                removeAt(from)
-                                add(to, viewHolder.filter)
-                            }
-                            .filter(getPredicate(viewHolder.filter))
-                            // TODO: use transaction, or shift positions with a single query
-                            .forEachIndexed { order, filter ->
-                                if (filter is Filter) {
-                                    setOrder(order, filter)
-                                }
-                            }
-                    if (viewHolder.filter is TagFilter) {
-                        pushTagOrder()
+            viewHolder.itemView.isSelected = false
+            val moved = changed
+            changed = false
+            if (!moved) {
+                adapter.dragging = false
+                updateFilters()
+                return
+            }
+            savingOrder = true
+            val snapshot = adapter.items.toList()
+            val draggedFilter = (viewHolder as? FilterViewHolder)?.filter
+            firebase.logEvent(R.string.event_settings_click, R.string.param_type to "drawer_reorder")
+            lifecycleScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                try {
+                    if (viewHolder is SubheaderViewHolder) {
+                        val keys = snapshot.filterIsInstance<NavigationDrawerSubheader>().mapNotNull { it.drawerOrderKey }
+                        // A drop is saved even if the user immediately returns to the drawer.
+                        withContext(NonCancellable) {
+                            filterProvider.setVisibleDrawerSectionOrder(keys)
+                            localBroadcastManager.broadcastRefresh()
+                        }
+                    } else if (draggedFilter != null) {
+                        val filter = draggedFilter
+                        snapshot.filter(getPredicate(filter)).filterIsInstance<Filter>().forEachIndexed { order, row ->
+                            setOrder(order, row)
+                        }
+                        if (filter is TagFilter) pushTagOrder()
+                        localBroadcastManager.broadcastRefresh()
                     }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Logger.e(e) { "failed to save drawer order" }
+                } finally {
+                    savingOrder = false
+                    adapter.dragging = false
+                    // Refresh rounded group boundaries after moving a block.
+                    adapter.notifyDataSetChanged()
                     updateFilters()
                 }
             }
-
-            adapter.dragging = false
-            from = -1
-            to = -1
         }
 
         private fun getPredicate(item: FilterListItem): (FilterListItem) -> Boolean = { f ->
